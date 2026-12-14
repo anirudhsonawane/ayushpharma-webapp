@@ -1,0 +1,478 @@
+/* =========================================
+   MONUMENTAL WORDMARK
+
+   MASTER DESIGN CONTROLS
+========================================= */
+
+.monumental-footer {
+  --footer-background: #102f80;
+  --footer-foreground: #f5f4ef;
+
+  --footer-padding-x: clamp(24px, 4.5vw, 100px);
+  --footer-padding-y: clamp(36px, 6vh, 90px);
+
+  --footer-border: rgba(245, 244, 239, 0.3);
+
+  --footer-heading-font: "Surgena", Arial, sans-serif;
+  --footer-body-font: "Soiren", Arial, sans-serif;
+
+  --footer-hover-duration: 0.45s;
+
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  min-width: 0;
+
+  background: #f5f4ef;
+  color: var(--footer-foreground);
+}
+
+.monumental-footer *,
+.monumental-footer *::before,
+.monumental-footer *::after {
+  box-sizing: border-box;
+}
+
+html.is-loading .monumental-footer {
+  display: none;
+}
+
+/* =========================================
+   FOOTER CURTAIN
+========================================= */
+
+.monumental-footer-curtain {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-height: 100svh;
+
+  padding: var(--footer-padding-y) var(--footer-padding-x) 24px;
+
+  background: var(--footer-background);
+
+  overflow: hidden;
+}
+
+/* =========================================
+   TOP — CONTACT CTA
+========================================= */
+
+.monumental-footer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 32px;
+
+  padding-bottom: clamp(30px, 5vh, 70px);
+}
+
+.monumental-footer-copy {
+  min-width: 0;
+}
+
+.monumental-footer-eyebrow {
+  margin: 0 0 24px;
+
+  font-family: var(--footer-body-font);
+  font-size: clamp(10px, 0.85vw, 14px);
+  font-weight: 400;
+
+  letter-spacing: 0.22em;
+  line-height: 1.5;
+}
+
+/* =========================================
+   EDITORIAL TYPOGRAPHY
+========================================= */
+
+.monumental-footer-heading {
+  margin: 0;
+
+  font-family: var(--footer-heading-font);
+  font-size: clamp(42px, 7vw, 130px);
+  font-weight: 400;
+
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+
+.monumental-footer-heading-mask {
+  display: block;
+
+  padding-bottom: 0.1em;
+
+  overflow: hidden;
+}
+
+.monumental-footer-heading-line {
+  display: block;
+}
+
+/* =========================================
+   CIRCULAR CONTACT BUTTON
+========================================= */
+
+.monumental-footer-cta {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: clamp(64px, 10vw, 160px);
+  aspect-ratio: 1;
+
+  border: 1px solid var(--footer-foreground);
+  border-radius: 50%;
+
+  background: var(--footer-foreground);
+  color: var(--footer-background);
+
+  text-decoration: none;
+
+  transition:
+    background-color var(--footer-hover-duration) ease,
+    color var(--footer-hover-duration) ease,
+    transform var(--footer-hover-duration) ease;
+}
+
+.monumental-footer-cta svg {
+  width: 40%;
+  height: 40%;
+
+  transition: transform var(--footer-hover-duration)
+    cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .monumental-footer-cta:hover {
+    background: transparent;
+    color: var(--footer-foreground);
+
+    transform: scale(1.035);
+  }
+
+  .monumental-footer-cta:hover svg {
+    transform: translate(4px, -4px);
+  }
+}
+
+/* =========================================
+   MIDDLE — INFORMATION
+========================================= */
+
+.monumental-footer-information {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  align-items: start;
+
+  gap: 32px;
+
+  padding-block: 28px;
+
+  border-top: 1px solid var(--footer-border);
+
+  font-family: var(--footer-body-font);
+  font-size: clamp(13px, 1.05vw, 17px);
+  line-height: 1.5;
+}
+
+.monumental-footer-navigation {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 12px 24px;
+
+  max-width: 520px;
+}
+
+.monumental-footer-location {
+  display: flex;
+  flex-direction: column;
+
+  justify-self: end;
+
+  gap: 12px;
+}
+
+.monumental-footer-location a {
+  overflow-wrap: anywhere;
+}
+
+.monumental-footer-navigation a,
+.monumental-footer-location a,
+.monumental-footer-back-top {
+  position: relative;
+
+  width: fit-content;
+
+  color: inherit;
+  text-decoration: none;
+}
+
+.monumental-footer-navigation a::after,
+.monumental-footer-location a::after,
+.monumental-footer-back-top::after {
+  content: "";
+
+  position: absolute;
+
+  right: 0;
+  bottom: -3px;
+  left: 0;
+
+  height: 1px;
+
+  background: currentColor;
+
+  transform: scaleX(0);
+  transform-origin: right;
+
+  transition: transform var(--footer-hover-duration)
+    cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.monumental-footer-navigation a:hover::after,
+.monumental-footer-location a:hover::after,
+.monumental-footer-back-top:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* =========================================
+   MONUMENTAL BRAND TYPOGRAPHY
+========================================= */
+
+.monumental-footer-brand {
+  width: 100%;
+
+  margin-top: auto;
+
+  padding-top: clamp(30px, 6vh, 100px);
+  padding-bottom: 20px;
+}
+
+.monumental-footer-brand-mask,
+.monumental-footer-subtitle-mask {
+  width: 100%;
+
+  overflow: hidden;
+}
+
+.monumental-footer-wordmark,
+.monumental-footer-subtitle {
+  width: 100%;
+}
+
+.monumental-footer-wordmark svg,
+.monumental-footer-subtitle svg {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  overflow: hidden;
+}
+
+.monumental-footer-wordmark text {
+  fill: var(--footer-foreground);
+
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 900;
+  font-size: 260px;
+
+  letter-spacing: -0.045em;
+}
+
+.monumental-footer-subtitle {
+  margin-top: 12px;
+}
+
+.monumental-footer-subtitle text {
+  fill: var(--footer-foreground);
+
+  font-family: var(--footer-body-font);
+  font-size: 24px;
+  font-weight: 500;
+
+  letter-spacing: 0.2em;
+}
+
+/* =========================================
+   BOTTOM — COPYRIGHT
+========================================= */
+
+.monumental-footer-bottom {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 24px;
+
+  padding-top: 22px;
+
+  border-top: 1px solid var(--footer-border);
+
+  font-family: var(--footer-body-font);
+  font-size: clamp(10px, 0.85vw, 13px);
+  line-height: 1.5;
+}
+
+.monumental-footer-bottom p {
+  margin: 0;
+
+  opacity: 0.85;
+}
+
+.monumental-footer-back-top {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  flex-shrink: 0;
+}
+
+.monumental-footer-back-top span {
+  display: inline-block;
+
+  font-size: 18px;
+
+  transition: transform 0.35s ease;
+}
+
+.monumental-footer-back-top:hover span {
+  transform: translateY(-4px);
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+.monumental-footer a:focus-visible {
+  outline: 2px solid var(--footer-foreground);
+  outline-offset: 6px;
+}
+
+.monumental-footer:focus-within .monumental-footer-curtain {
+  clip-path: none !important;
+}
+
+.monumental-footer:focus-within .monumental-footer-heading-line,
+.monumental-footer:focus-within .monumental-footer-wordmark,
+.monumental-footer:focus-within .monumental-footer-subtitle {
+  transform: none !important;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1024px) {
+  .monumental-footer-curtain {
+    min-height: 80svh;
+  }
+
+  .monumental-footer-heading {
+    font-size: clamp(48px, 8vw, 90px);
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+  .monumental-footer {
+    --footer-padding-x: 20px;
+    --footer-padding-y: 42px;
+  }
+
+  .monumental-footer-curtain {
+    min-height: auto;
+
+    padding-bottom: 20px;
+  }
+
+  .monumental-footer-top {
+    align-items: flex-end;
+
+    gap: 14px;
+
+    padding-bottom: 32px;
+  }
+
+  .monumental-footer-eyebrow {
+    margin-bottom: 20px;
+
+    font-size: 9px;
+    letter-spacing: 0.15em;
+  }
+
+  .monumental-footer-heading {
+    font-size: clamp(30px, 8vw, 48px);
+  }
+
+  .monumental-footer-cta {
+    width: 48px;
+  }
+
+  .monumental-footer-information {
+    grid-template-columns: 1fr;
+
+    gap: 26px;
+
+    padding-block: 24px;
+  }
+
+  .monumental-footer-navigation {
+    gap: 14px 20px;
+  }
+
+  .monumental-footer-location {
+    justify-self: start;
+
+    gap: 8px;
+  }
+
+  .monumental-footer-brand {
+    padding-top: 42px;
+    padding-bottom: 20px;
+  }
+
+  .monumental-footer-subtitle {
+    margin-top: 8px;
+  }
+
+  .monumental-footer-bottom {
+    align-items: flex-start;
+
+    gap: 16px;
+
+    padding-top: 16px;
+
+    font-size: 10px;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .monumental-footer *,
+  .monumental-footer *::before,
+  .monumental-footer *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

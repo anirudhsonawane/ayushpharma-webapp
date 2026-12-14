@@ -2,6 +2,8 @@ import LandingPage from "../components/landing-pg/landing-page";
 
 import AboutUs from "../components/aboutUS/about-us";
 
+import Footer from "../components/footer/footer";
+
 /* =========================================
    AYUSH PHARMA & ENGINEERING
 
@@ -10,32 +12,22 @@ import AboutUs from "../components/aboutUS/about-us";
 
 export default function Home() {
   return (
-    <div className="ayush-cascade-track">
-      {/* =================================
-          ABOUT US NAVIGATION ANCHOR
+    <>
+      {/* EXISTING GSAP SCROLL EXPERIENCE */}
 
-          Maintains compatibility with
-          existing #about navigation.
-      ================================= */}
+      <div className="ayush-cascade-track">
+        <span id="about" className="ayush-about-anchor" aria-hidden="true" />
 
-      <span id="about" className="ayush-about-anchor" aria-hidden="true" />
+        <div className="ayush-cascade-viewport">
+          <LandingPage />
 
-      {/* =================================
-          SHARED STICKY VIEWPORT
-
-          GSAP controls the curved reveal
-          and section snapping.
-      ================================= */}
-
-      <div className="ayush-cascade-viewport">
-        {/* HOMEPAGE */}
-
-        <LandingPage />
-
-        {/* ABOUT US */}
-
-        <AboutUs />
+          <AboutUs />
+        </div>
       </div>
-    </div>
+
+      {/* INDEPENDENT MONUMENTAL FOOTER */}
+
+      <Footer />
+    </>
   );
 }
