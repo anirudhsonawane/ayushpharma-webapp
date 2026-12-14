@@ -45,6 +45,9 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
    6 = Founder Profile
    7 = Our Methodology
    8 = Trusted Clients
+
+   FOOTER:
+   Independent native scroll section.
 ========================================= */
 
 export const ABOUT_SCROLL_SEGMENTS = 8;
@@ -73,8 +76,6 @@ const ABOUT_MOTION = {
     markers: false,
   },
 
-  /* NEW LAYERED PARALLAX */
-
   parallax: {
     homeTravel: 29,
 
@@ -89,8 +90,6 @@ const ABOUT_MOTION = {
     aboutContentStart: 0.22,
   },
 
-  /* EXISTING ABOUT BACKGROUND */
-
   background: {
     initialScale: 1.1,
     initialY: 3,
@@ -100,16 +99,12 @@ const ABOUT_MOTION = {
     ease: "power2.out",
   },
 
-  /* EXISTING ABOUT HEADING */
-
   heading: {
     start: 0.48,
     duration: 0.435,
 
     ease: "power4.out",
   },
-
-  /* EXISTING SIGNATURE */
 
   signature: {
     start: 0.65,
@@ -122,8 +117,6 @@ const ABOUT_MOTION = {
 
 /* =========================================
    SERVICES -> WHY CHOOSE US
-
-   EXISTING STAGGERED CONTENT EXCHANGE
 ========================================= */
 
 export const CONTENT_EXCHANGE_MOTION = {
@@ -154,6 +147,23 @@ export const CONTENT_EXCHANGE_MOTION = {
     start: 0.2,
     end: 1,
   },
+};
+
+/* =========================================
+   NAVIGATION CONFIGURATION
+
+   Footer navigation uses these same
+   logical scroll destinations.
+========================================= */
+
+const NAVIGATION_STOPS: Record<string, number> = {
+  "#home": 0,
+  "#about": 1,
+  "#services": 3,
+  "#experts": 6,
+  "#founder-profile-title": 6,
+  "#methodology": 7,
+  "#trusted-clients": 8,
 };
 
 /* =========================================
@@ -210,7 +220,9 @@ function saveProperties(
 ): SavedProperty[] {
   return properties.map((property) => ({
     property,
+
     value: element.style.getPropertyValue(property),
+
     priority: element.style.getPropertyPriority(property),
   }));
 }
@@ -288,11 +300,17 @@ export function initializeAboutMotion({
   }
 
   const track: HTMLElement = trackElement;
+
   const services: HTMLElement = servicesElement;
+
   const company: HTMLElement = companyElement;
+
   const founder: HTMLElement = founderElement;
+
   const methodology: HTMLElement = methodologyElement;
+
   const trustedClients: HTMLElement = trustedClientsElement;
+
   const heading: HTMLElement = headingElement;
 
   /* =======================================
@@ -300,14 +318,18 @@ export function initializeAboutMotion({
   ======================================= */
 
   const home: HTMLElement = homepage;
+
   const heroBackground: HTMLElement = homeBackground;
+
   const heroContent: HTMLElement = homeContent;
 
   const homeLayers: HTMLElement[] = [heroBackground, heroContent];
 
   const viewport = home.parentElement;
 
-  if (!viewport) return () => {};
+  if (!viewport) {
+    return () => {};
+  }
 
   const stickyViewport: HTMLElement = viewport;
 
@@ -319,7 +341,9 @@ export function initializeAboutMotion({
 
   const aboutIntro = stage.querySelector<HTMLElement>(".about-intro");
 
-  /* EXISTING SERVICES EXCHANGE */
+  /* =======================================
+     SERVICES CONTENT EXCHANGE
+  ======================================= */
 
   const servicesHeader =
     services.querySelector<HTMLElement>(".services-header");
@@ -330,10 +354,15 @@ export function initializeAboutMotion({
 
   const exchangeElements: HTMLElement[] = [
     ...(servicesHeader ? [servicesHeader] : []),
+
     ...servicesTiles,
   ];
 
-  /* EXISTING PHYSICAL PANELS */
+  /* =======================================
+     EXISTING PHYSICAL PANELS
+
+     Footer remains outside this array.
+  ======================================= */
 
   const panels: HTMLElement[] = [
     stage,
@@ -373,13 +402,16 @@ export function initializeAboutMotion({
 
     let wheelDirection: ScrollDirection = 1;
 
-    // A wheel burst may consume only one transition, including its momentum.
     let wheelConsumed = false;
+
     let wheelReverseTravel = 0;
 
     const touchDevice = navigator.maxTouchPoints > 0;
+
     let viewportWidth = stickyViewport.clientWidth;
+
     let viewportHeight = stickyViewport.clientHeight;
+
     let destinationIndex: number | null = null;
 
     let wheelTimer: number | undefined;
@@ -512,16 +544,54 @@ export function initializeAboutMotion({
 
     track.classList.add("ayush-cascade-ready");
 
-    // Keep the existing 100svh layout. Reserve vertical swipes for the
-    // cascade, but leave horizontal panning and pinch zoom available.
-    function enableTouchInput() {
-      if (touchDevice && CSS.supports("touch-action", "pan-x pinch-zoom")) {
-        stickyViewport.style.setProperty("touch-action", "pan-x pinch-zoom");
+    /* ===================================
+         FOOTER COMPATIBILITY
+
+         Resolve the independently rendered
+         Monumental Wordmark footer.
+      =================================== */
+
+    function getFooter() {
+      const footer = document.getElementById("contact");
+
+      if (!footer || track.contains(footer)) {
+        return null;
+      }
+
+      return footer;
+    }
+
+    /* ===================================
+         MOBILE TOUCH HANDOFF
+
+         Existing cascade:
+         Controlled vertical swipes.
+
+         Final Trusted Clients stop:
+         Allow native vertical scrolling
+         into the independent footer.
+      =================================== */
+
+    function enableTouchInput(allowNativeVertical = false) {
+      if (!touchDevice || !CSS.supports("touch-action", "pan-x pinch-zoom")) {
+        return;
+      }
+
+      const touchAction = allowNativeVertical
+        ? "manipulation"
+        : "pan-x pinch-zoom";
+
+      if (
+        stickyViewport.style.getPropertyValue("touch-action") !== touchAction
+      ) {
+        stickyViewport.style.setProperty("touch-action", touchAction);
       }
     }
 
     enableTouchInput();
+
     viewportWidth = stickyViewport.clientWidth;
+
     viewportHeight = stickyViewport.clientHeight;
 
     /* ===================================
@@ -543,11 +613,13 @@ export function initializeAboutMotion({
     const trustedClientsReveal = initializeTrustedClientsReveal(trustedClients);
 
     /* ===================================
-         EXISTING EDITORIAL PARALLAX BACKDROP
+         EXISTING PARALLAX BACKDROP
       =================================== */
 
     function setParallaxBackdrop(active: boolean) {
-      if (parallaxBackdropActive === active) return;
+      if (parallaxBackdropActive === active) {
+        return;
+      }
 
       parallaxBackdropActive = active;
 
@@ -629,7 +701,9 @@ export function initializeAboutMotion({
       company.style.opacity = String(canvasProgress);
     }
 
-    /* RESTORE METHODOLOGY */
+    /* ===================================
+         RESTORE METHODOLOGY
+      =================================== */
 
     function restoreMethodologyReveal() {
       if (!methodologyRevealActive) return;
@@ -642,8 +716,7 @@ export function initializeAboutMotion({
     /* ===================================
          MASTER PHYSICAL PANEL RENDERER
 
-         ALL SUBSEQUENT TRANSITIONS
-         REMAIN UNCHANGED
+         All original transitions preserved.
       =================================== */
 
     function renderVerticalReveal(value: number) {
@@ -738,7 +811,9 @@ export function initializeAboutMotion({
 
       setParallaxBackdrop(isServicesParallax);
 
-      /* PHYSICAL PANEL STATES */
+      /* =================================
+           PHYSICAL PANEL STATES
+        ================================= */
 
       panels.forEach((panel, index) => {
         const isLower = index === lowerIndex;
@@ -905,11 +980,7 @@ export function initializeAboutMotion({
     }
 
     /* ===================================
-         NEW — LAYERED PARALLAX
-
-         HOMEPAGE -> ABOUT US 01
-
-         Restore all temporary layer styles.
+         RESTORE HOMEPAGE PARALLAX
       =================================== */
 
     function restoreHomeParallax() {
@@ -918,7 +989,10 @@ export function initializeAboutMotion({
       restoreProperties(section, originalAboutStack);
 
       restoreProperties(stickyViewport, originalViewportStyles);
-      if (!disposed) enableTouchInput();
+
+      if (!disposed) {
+        enableTouchInput();
+      }
 
       homeLayers.forEach((layer, index) => {
         restoreProperties(layer, originalHomeStyles[index]);
@@ -934,13 +1008,9 @@ export function initializeAboutMotion({
     }
 
     /* ===================================
-         LAYERED PARALLAX RENDERER
+         HOMEPAGE -> ABOUT US 01
 
-         01. Homepage moves upward slowly.
-         02. Homepage scales down subtly.
-         03. About Us rises above the hero.
-         04. Typography moves independently.
-         05. Navbar remains unaffected.
+         EXISTING LAYERED PARALLAX
       =================================== */
 
     function renderHomeParallax(value: number) {
@@ -952,9 +1022,7 @@ export function initializeAboutMotion({
 
       const active = progress > 0 && !complete;
 
-      /* =================================
-           START / END STATES
-        ================================= */
+      /* START / END STATES */
 
       if (!active) {
         if (homeParallaxActive) {
@@ -978,14 +1046,7 @@ export function initializeAboutMotion({
         return;
       }
 
-      /* =================================
-           INITIALIZE TEMPORARY LAYERING
-
-           The current ocean background is
-           reused behind the moving layers.
-
-           No new image or gradient required.
-        ================================= */
+      /* INITIALIZE TEMPORARY LAYERING */
 
       if (!homeParallaxActive) {
         const backgroundStyles = getComputedStyle(heroBackground);
@@ -1004,8 +1065,6 @@ export function initializeAboutMotion({
         stickyViewport.style.backgroundRepeat =
           backgroundStyles.backgroundRepeat;
 
-        /* Keep the navbar above both pages */
-
         home.style.isolation = "auto";
 
         home.style.zIndex = "auto";
@@ -1021,16 +1080,9 @@ export function initializeAboutMotion({
         homeParallaxActive = true;
       }
 
-      /* Disable the old bubble swipe mask */
-
       track.style.setProperty("--ayush-home-mask", "inset(0%)");
 
-      /* =================================
-           OUTGOING HOMEPAGE
-
-           Scale: 1 -> 0.965
-           Vertical movement: 0 -> -29%
-        ================================= */
+      /* OUTGOING HOMEPAGE */
 
       const scale = 1 + (motion.homeScale - 1) * progress;
 
@@ -1057,18 +1109,11 @@ export function initializeAboutMotion({
 
       heroContent.inert = true;
 
-      /* =================================
-           INCOMING ABOUT US
-
-           Move from below the viewport
-           to the exact original position.
-        ================================= */
+      /* INCOMING ABOUT US */
 
       section.style.setProperty("translate", `0 ${(1 - progress) * 100}%`);
 
-      /* =================================
-           RESPONSIVE PARALLAX DISTANCES
-        ================================= */
+      /* RESPONSIVE PARALLAX DISTANCES */
 
       const width = stage.clientWidth;
 
@@ -1079,38 +1124,28 @@ export function initializeAboutMotion({
 
       const settle = phase(progress, motion.aboutContentStart, 1);
 
-      /* =================================
-           HOMEPAGE HEADLINE PARALLAX
-        ================================= */
+      /* HOMEPAGE HEADLINE */
 
       heroCopy?.style.setProperty(
         "translate",
         `0 ${-distance(motion.copyTravel) * progress}px`,
       );
 
-      /* =================================
-           AYUSH PHARMA WORDMARK PARALLAX
-        ================================= */
+      /* HOMEPAGE WORDMARK */
 
       heroWordmark?.style.setProperty(
         "translate",
         `0 ${-distance(motion.wordmarkTravel) * progress}px`,
       );
 
-      /* =================================
-           ABOUT US HEADING PARALLAX
-        ================================= */
+      /* ABOUT US HEADING */
 
       heading.style.setProperty(
         "translate",
         `0 ${distance(motion.aboutHeadingTravel) * (1 - settle)}px`,
       );
 
-      /* =================================
-           ABOUT US RIGHT-SIDE CONTENT
-
-           Moves at a separate depth.
-        ================================= */
+      /* ABOUT US INTRO */
 
       aboutIntro?.style.setProperty(
         "translate",
@@ -1122,9 +1157,6 @@ export function initializeAboutMotion({
 
     /* ===================================
          EXISTING ABOUT US REVEAL TIMELINE
-
-         Background movement, heading mask
-         and signature reveal are preserved.
       =================================== */
 
     gsap.set(background, {
@@ -1211,6 +1243,9 @@ export function initializeAboutMotion({
 
     /* ===================================
          SCROLL BOUNDARIES
+
+         The footer is intentionally excluded
+         from the eight logical scroll stops.
       =================================== */
 
     function getScrollBounds(trigger = master) {
@@ -1226,7 +1261,9 @@ export function initializeAboutMotion({
 
       return {
         start,
+
         end,
+
         distance: end - start,
       };
     }
@@ -1234,8 +1271,8 @@ export function initializeAboutMotion({
     /* ===================================
          SINGLE SOURCE OF TRUTH
 
-         New parallax renderer replaces
-         the previous curved surface mask.
+         NEW:
+         Native footer touch-scroll handoff.
       =================================== */
 
     function syncFromScroll(force = false, trigger = master) {
@@ -1265,17 +1302,32 @@ export function initializeAboutMotion({
 
       const firstSegment = clamp(logical);
 
-      /* Preserve original About reveal */
+      /* ORIGINAL ABOUT REVEAL */
 
       homeTimeline.progress(firstSegment, true);
 
-      /* Preserve every subsequent section */
+      /* EXISTING SUBSEQUENT SECTIONS */
 
       renderVerticalReveal(Math.max(0, logical - 1));
 
-      /* NEW LAYERED PARALLAX */
+      /* EXISTING LAYERED PARALLAX */
 
       renderHomeParallax(firstSegment);
+
+      /* ===============================
+           NEW — FOOTER TOUCH HANDOFF
+
+           At Trusted Clients, restore
+           native vertical scrolling.
+
+           When scrolling back into the
+           cascade, restore controlled
+           GSAP touch behaviour.
+        =============================== */
+
+      const reachedFinalStop = logical >= segmentCount - 0.00001;
+
+      enableTouchInput(reachedFinalStop && Boolean(getFooter()));
 
       lastLogicalPosition = logical;
     }
@@ -1313,8 +1365,12 @@ export function initializeAboutMotion({
 
       if (!bounds) return null;
 
-      return Array.from({ length: segmentCount + 1 }, (_, index) =>
-        Math.round(bounds.start + (bounds.distance * index) / segmentCount),
+      return Array.from(
+        {
+          length: segmentCount + 1,
+        },
+        (_, index) =>
+          Math.round(bounds.start + (bounds.distance * index) / segmentCount),
       );
     }
 
@@ -1330,10 +1386,13 @@ export function initializeAboutMotion({
           (stop) => stop > current + config.tolerance,
         );
 
-        if (index < 0) return null;
+        if (index < 0) {
+          return null;
+        }
 
         return {
           position: stops[index],
+
           segment: index - 1,
         };
       }
@@ -1342,6 +1401,7 @@ export function initializeAboutMotion({
         if (stops[index] < current - config.tolerance) {
           return {
             position: stops[index],
+
             segment: index,
           };
         }
@@ -1352,6 +1412,9 @@ export function initializeAboutMotion({
 
     /* ===================================
          TRANSITION VALIDATION
+
+         Scrolling beyond the final cascade
+         stop is handled natively.
       =================================== */
 
     function canTransition(direction: ScrollDirection) {
@@ -1399,7 +1462,9 @@ export function initializeAboutMotion({
       }
 
       wheelTravel = 0;
+
       wheelConsumed = false;
+
       wheelReverseTravel = 0;
 
       pendingDirection = null;
@@ -1414,9 +1479,14 @@ export function initializeAboutMotion({
         wheelTimer = undefined;
 
         wheelTravel = 0;
+
         wheelConsumed = false;
+
         wheelReverseTravel = 0;
-        if (!scrollTween) scheduleNativeSettle();
+
+        if (!scrollTween) {
+          scheduleNativeSettle();
+        }
       }, config.gestureIdleDelay);
     }
 
@@ -1426,7 +1496,9 @@ export function initializeAboutMotion({
       const activeTween = scrollTween;
 
       scrollTween = null;
+
       pendingDirection = null;
+
       destinationIndex = null;
 
       activeTween?.kill();
@@ -1435,20 +1507,24 @@ export function initializeAboutMotion({
     /* ===================================
          ONE SCROLL = ONE FULL TRANSITION
 
-         Independent timings for every
-         existing scroll segment.
+         Existing individual timings remain
+         unchanged in both directions.
       =================================== */
 
     function transitionTo(direction: ScrollDirection) {
-      if (!isControllerAvailable()) return;
-
-      // Keep only the latest requested direction.
-      if (scrollTween) {
-        pendingDirection = direction;
+      if (!isControllerAvailable()) {
         return;
       }
 
-      if (!canTransition(direction)) return;
+      if (scrollTween) {
+        pendingDirection = direction;
+
+        return;
+      }
+
+      if (!canTransition(direction)) {
+        return;
+      }
 
       const next = getDestination(direction);
 
@@ -1457,6 +1533,7 @@ export function initializeAboutMotion({
       clearSettleTimer();
 
       const destination = next.position;
+
       destinationIndex = next.segment + (direction === 1 ? 1 : 0);
 
       const motion =
@@ -1505,25 +1582,29 @@ export function initializeAboutMotion({
 
           scrollTween = null;
 
-          // Resolve against current bounds (e.g. after orientation changes).
           const currentStop =
             destinationIndex === null
               ? destination
               : (getStops()?.[destinationIndex] ?? destination);
+
           destinationIndex = null;
+
           window.scrollTo(0, currentStop);
 
           ScrollTrigger.update();
 
           syncFromScroll(true);
 
-          // Complete this section before consuming the next gesture.
           const queued = pendingDirection;
+
           pendingDirection = null;
 
           if (queued !== null && canTransition(queued)) {
             transitionTo(queued);
-            if (scrollTween) return;
+
+            if (scrollTween) {
+              return;
+            }
           }
 
           scheduleNativeSettle();
@@ -1535,7 +1616,9 @@ export function initializeAboutMotion({
           }
 
           scrollTween = null;
+
           destinationIndex = null;
+
           resetWheelGesture();
 
           syncFromScroll(true);
@@ -1549,6 +1632,9 @@ export function initializeAboutMotion({
 
     /* ===================================
          NESTED SCROLL COMPATIBILITY
+
+         data-native-scroll also supports
+         the Monumental Wordmark footer.
       =================================== */
 
     function shouldIgnoreInput(event: Event, direction: ScrollDirection) {
@@ -1574,7 +1660,9 @@ export function initializeAboutMotion({
 
         const scrollable = /auto|scroll|overlay/.test(style.overflowY);
 
-        if (!scrollable) continue;
+        if (!scrollable) {
+          continue;
+        }
 
         if (node.scrollHeight <= node.clientHeight + 1) {
           continue;
@@ -1637,7 +1725,13 @@ export function initializeAboutMotion({
         return;
       }
 
-      // Allow native scrolling at the ends of the cascade.
+      /* ===============================
+           NATIVE FOOTER SCROLL
+
+           Do not capture wheel input
+           beyond the cascade boundary.
+        =============================== */
+
       if (!event.cancelable || (!scrollTween && !canTransition(direction))) {
         return;
       }
@@ -1647,31 +1741,45 @@ export function initializeAboutMotion({
       clearSettleTimer();
 
       const magnitude = Math.abs(delta);
+
       refreshWheelGesture();
 
       if (direction !== wheelDirection) {
         if (wheelConsumed) {
-          // Ignore minor direction fluctuations in the momentum tail.
           wheelReverseTravel += magnitude;
-          if (wheelReverseTravel < config.wheelReverseThreshold) return;
+
+          if (wheelReverseTravel < config.wheelReverseThreshold) {
+            return;
+          }
+
           wheelTravel = wheelReverseTravel;
+
           wheelConsumed = false;
         } else {
           wheelTravel = magnitude;
         }
+
         wheelDirection = direction;
+
         wheelReverseTravel = 0;
       } else {
         wheelReverseTravel = 0;
-        // A same-direction burst cannot queue another transition.
-        if (wheelConsumed) return;
+
+        if (wheelConsumed) {
+          return;
+        }
+
         wheelTravel += magnitude;
       }
 
-      if (wheelTravel < config.wheelThreshold) return;
+      if (wheelTravel < config.wheelThreshold) {
+        return;
+      }
 
       wheelConsumed = true;
+
       wheelTravel = 0;
+
       transitionTo(direction);
     }
 
@@ -1686,7 +1794,10 @@ export function initializeAboutMotion({
         return;
       }
 
-      if (!event.composedPath().includes(stickyViewport)) return;
+      if (!event.composedPath().includes(stickyViewport)) {
+        return;
+      }
+
       if (
         event
           .composedPath()
@@ -1697,8 +1808,9 @@ export function initializeAboutMotion({
                 "input, textarea, select, [contenteditable], [role='dialog'], .ape-menu-panel, [data-native-scroll]",
               ),
           )
-      )
+      ) {
         return;
+      }
 
       const touch = event.touches[0];
 
@@ -1716,12 +1828,19 @@ export function initializeAboutMotion({
     function handleTouchMove(event: TouchEvent) {
       if (event.touches.length !== 1) {
         touchGesture = null;
+
         return;
       }
-      if (!touchGesture || !isControllerAvailable()) return;
+
+      if (!touchGesture || !isControllerAvailable()) {
+        return;
+      }
 
       if (touchGesture.consumed) {
-        if (event.cancelable) event.preventDefault();
+        if (event.cancelable) {
+          event.preventDefault();
+        }
+
         return;
       }
 
@@ -1732,25 +1851,41 @@ export function initializeAboutMotion({
       const deltaY = touchGesture.startY - touch.clientY;
 
       if (Math.abs(deltaX) > Math.abs(deltaY)) {
-        if (Math.abs(deltaX) >= 12) touchGesture = null;
+        if (Math.abs(deltaX) >= 12) {
+          touchGesture = null;
+        }
+
         return;
       }
-      if (deltaY === 0) return;
+
+      if (deltaY === 0) {
+        return;
+      }
 
       const direction: ScrollDirection = deltaY > 0 ? 1 : -1;
 
       if (shouldIgnoreInput(event, direction)) {
         touchGesture = null;
+
         return;
       }
 
+      /* ===============================
+           TRUSTED CLIENTS -> FOOTER
+
+           Permit the browser to handle
+           normal mobile scrolling.
+        =============================== */
+
       if (!scrollTween && !canTransition(direction)) {
         touchGesture = null;
+
         return;
       }
-      // Do not fight the browser if native scrolling already took over.
+
       if (!event.cancelable) {
         touchGesture = null;
+
         return;
       }
 
@@ -1801,6 +1936,7 @@ export function initializeAboutMotion({
 
         case " ":
           direction = event.shiftKey ? -1 : 1;
+
           break;
 
         default:
@@ -1835,6 +1971,9 @@ export function initializeAboutMotion({
 
     /* ===================================
          NATIVE SCROLL SETTLEMENT
+
+         Never snap the user out of the
+         independent footer.
       =================================== */
 
     function scheduleNativeSettle() {
@@ -1859,6 +1998,8 @@ export function initializeAboutMotion({
       }
 
       const current = window.scrollY;
+
+      /* OUTSIDE CASCADE */
 
       if (
         current < bounds.start ||
@@ -1938,7 +2079,15 @@ export function initializeAboutMotion({
     }
 
     /* ===================================
-         EXISTING NAVBAR COMPATIBILITY
+         UPDATED NAVIGATION CONTROLLER
+
+         Supports:
+
+         Homepage navigation
+         Hamburger menu navigation
+         Footer navigation
+         Contact CTA
+         Back to top
       =================================== */
 
     function handleNavigationClick(event: MouseEvent) {
@@ -1960,23 +2109,69 @@ export function initializeAboutMotion({
       }
 
       const link = target.closest<HTMLAnchorElement>(
-        'a[href="#home"], a[href="#about"], a[href="#services"], a[href="#methodology"], a[href="#trusted-clients"]',
+        [
+          'a[href="#home"]',
+          'a[href="#about"]',
+          'a[href="#services"]',
+          'a[href="#experts"]',
+          'a[href="#founder-profile-title"]',
+          'a[href="#methodology"]',
+          'a[href="#trusted-clients"]',
+          'a[href="#contact"]',
+        ].join(", "),
       );
 
       if (!link) return;
 
-      stopTransition();
+      if (!isControllerAvailable()) {
+        return;
+      }
 
-      resetWheelGesture();
+      const hash = link.hash;
 
-      const logicalStop =
-        link.hash === "#services"
-          ? 3
-          : link.hash === "#methodology"
-            ? 7
-            : link.hash === "#trusted-clients"
-              ? 8
-              : null;
+      /* ===============================
+           CONTACT / FOOTER NAVIGATION
+
+           The footer is not a logical
+           cascade stop.
+        =============================== */
+
+      if (hash === "#contact") {
+        const footer = getFooter();
+
+        if (!footer) {
+          return;
+        }
+
+        event.preventDefault();
+
+        stopTransition();
+
+        resetWheelGesture();
+
+        touchGesture = null;
+
+        const footerPosition =
+          footer.getBoundingClientRect().top + window.scrollY;
+
+        window.scrollTo({
+          top: footerPosition,
+
+          behavior: "instant",
+        });
+
+        ScrollTrigger.update();
+
+        syncFromScroll(true);
+
+        return;
+      }
+
+      /* ===============================
+           EXISTING CASCADE NAVIGATION
+        =============================== */
+
+      const logicalStop = NAVIGATION_STOPS[hash] ?? null;
 
       if (logicalStop === null) {
         return;
@@ -1984,13 +2179,29 @@ export function initializeAboutMotion({
 
       const stops = getStops();
 
-      if (!stops || !isControllerAvailable()) {
+      if (!stops) {
+        return;
+      }
+
+      const destination = stops[logicalStop];
+
+      if (destination === undefined) {
         return;
       }
 
       event.preventDefault();
 
-      window.scrollTo(0, stops[logicalStop]);
+      stopTransition();
+
+      resetWheelGesture();
+
+      touchGesture = null;
+
+      window.scrollTo({
+        top: destination,
+
+        behavior: "instant",
+      });
 
       ScrollTrigger.update();
 
@@ -2059,27 +2270,36 @@ export function initializeAboutMotion({
 
     function handleResize() {
       const nextWidth = stickyViewport.clientWidth;
-      const nextHeight = stickyViewport.clientHeight;
-      if (nextWidth === viewportWidth && nextHeight === viewportHeight) return;
-      viewportWidth = nextWidth;
-      viewportHeight = nextHeight;
 
-      // Mobile browser chrome and orientation changes must not kill a swipe.
-      if (scrollTween || touchGesture) {
-        ScrollTrigger.refresh();
+      const nextHeight = stickyViewport.clientHeight;
+
+      if (nextWidth === viewportWidth && nextHeight === viewportHeight) {
         return;
       }
+
+      viewportWidth = nextWidth;
+
+      viewportHeight = nextHeight;
+
+      if (scrollTween || touchGesture) {
+        ScrollTrigger.refresh();
+
+        return;
+      }
+
       recoverController();
     }
 
     function handleFocus() {
-      if (!scrollTween && !touchGesture) recoverController();
+      if (!scrollTween && !touchGesture) {
+        recoverController();
+      }
     }
 
     function handleBlur() {
-      // Mobile Safari may blur the window while changing browser chrome.
-      // visibilitychange/pagehide already handle actual suspension.
-      if (!touchDevice) suspendController();
+      if (!touchDevice) {
+        suspendController();
+      }
     }
 
     /* ===================================
@@ -2116,7 +2336,9 @@ export function initializeAboutMotion({
       signal,
     });
 
-    window.addEventListener("keydown", handleKeyDown, { signal });
+    window.addEventListener("keydown", handleKeyDown, {
+      signal,
+    });
 
     window.addEventListener("scroll", handleNativeScroll, {
       passive: true,
@@ -2148,15 +2370,25 @@ export function initializeAboutMotion({
       signal,
     });
 
-    window.addEventListener("blur", handleBlur, { signal });
+    window.addEventListener("blur", handleBlur, {
+      signal,
+    });
 
-    window.addEventListener("focus", handleFocus, { signal });
+    window.addEventListener("focus", handleFocus, {
+      signal,
+    });
 
-    window.addEventListener("pagehide", suspendController, { signal });
+    window.addEventListener("pagehide", suspendController, {
+      signal,
+    });
 
-    window.addEventListener("pageshow", recoverController, { signal });
+    window.addEventListener("pageshow", recoverController, {
+      signal,
+    });
 
-    document.addEventListener("visibilitychange", handleVisibility, { signal });
+    document.addEventListener("visibilitychange", handleVisibility, {
+      signal,
+    });
 
     ScrollTrigger.addEventListener("refresh", handleRefresh);
 
@@ -2179,9 +2411,9 @@ export function initializeAboutMotion({
     /* ===================================
          COMPLETE CONTROLLER CLEANUP
 
-         Prevent duplicate listeners,
-         stale transforms and incorrect
-         page layering during React HMR.
+         React HMR safety.
+         Restore original styles.
+         Remove all temporary listeners.
       =================================== */
 
     return () => {
@@ -2197,13 +2429,13 @@ export function initializeAboutMotion({
 
       homeTimeline.kill();
 
-      /* Restore temporary styles */
+      /* RESTORE TEMPORARY STYLES */
 
       restoreContentExchange();
 
       restoreMethodologyReveal();
 
-      /* Destroy existing visual modules */
+      /* DESTROY EXISTING VISUAL MODULES */
 
       trustedClientsReveal.destroy();
 
@@ -2219,7 +2451,7 @@ export function initializeAboutMotion({
 
       aboutContentMotion.destroy();
 
-      /* Restore exchange styles */
+      /* RESTORE EXCHANGE STYLES */
 
       exchangeElements.forEach((element, index) => {
         restoreProperties(element, originalExchangeStyles[index]);
@@ -2233,29 +2465,29 @@ export function initializeAboutMotion({
 
       methodologyRevealActive = false;
 
-      /* Restore track */
+      /* RESTORE TRACK */
 
       track.classList.remove("ayush-cascade-ready");
 
       restoreProperties(track, originalTrackStyles);
 
-      /* Restore section backdrop */
+      /* RESTORE SECTION BACKDROP */
 
       restoreProperties(section, originalSectionStyles);
 
       parallaxBackdropActive = false;
 
-      /* Restore physical panels */
+      /* RESTORE PHYSICAL PANELS */
 
       panels.forEach((panel, index) => {
         restoreProperties(panel, originalPanelStyles[index]);
       });
 
-      /* Restore layered parallax styles */
+      /* RESTORE LAYERED PARALLAX */
 
       restoreHomeParallax();
 
-      /* Restore interaction states */
+      /* RESTORE INTERACTION STATES */
 
       services.inert = originalServicesInert;
 
@@ -2263,7 +2495,7 @@ export function initializeAboutMotion({
 
       trustedClients.inert = originalTrustedClientsInert;
 
-      /* Restore background video state */
+      /* RESTORE BACKGROUND VIDEO */
 
       stage.toggleAttribute("data-about-covered", originalCovered);
     };
