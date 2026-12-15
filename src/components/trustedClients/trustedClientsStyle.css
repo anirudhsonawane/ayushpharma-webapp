@@ -3,6 +3,12 @@
 
    SEAMLESS EDITORIAL CAROUSEL
    OCEAN BLUE & TEAL
+
+   UPDATED:
+   - Remove horizontal rendering seam
+   - Preserve 45vh section composition
+   - Preserve continuous logo rotation
+   - No hover or magnification
 ========================================= */
 
 .about-editorial-unit.trusted-clients-stage {
@@ -10,7 +16,9 @@
 
   --trusted-section-height: 45svh;
 
-  /* UPDATED BRAND COLOURS */
+  --trusted-seam-overlap: 2px;
+
+  /* BRAND COLOURS */
 
   --trusted-background: #ffffff;
   --trusted-navy: #071a3d;
@@ -23,7 +31,7 @@
   --trusted-tile-background: #f3f8fa;
   --trusted-tile-active: #071a3d;
 
-  /* ORIGINAL CUSTOM FONTS */
+  /* CUSTOM FONTS */
 
   --trusted-font: var(--about-font, "Surgena", Arial, sans-serif);
 
@@ -34,7 +42,7 @@
     sans-serif
   );
 
-  /* ORIGINAL TYPOGRAPHY */
+  /* TYPOGRAPHY */
 
   --trusted-heading-size: clamp(26px, min(4.6vw, 6.8svh), 76px);
 
@@ -42,16 +50,17 @@
 
   --trusted-description-size: clamp(12px, min(1.25vw, 2.4svh), 21px);
 
-  /* ORIGINAL VERTICAL SPACING */
+  /* VERTICAL SPACING */
 
   --trusted-content-gap: clamp(5px, 1.25svh, 20px);
 
   --trusted-header-gap: clamp(5px, 0.8svh, 12px);
 
   --trusted-padding-top: 1svh;
+
   --trusted-padding-bottom: 1.8svh;
 
-  /* ORIGINAL CAROUSEL CONTROLS */
+  /* CAROUSEL CONTROLS */
 
   --trusted-dock-width: 84%;
 
@@ -63,9 +72,10 @@
 
   --trusted-tile-radius: clamp(6px, 0.95vw, 17px);
 
-  /* EXISTING ANIMATION VARIABLES */
+  /* ANIMATION VARIABLES */
 
   --trusted-content-reveal: 1;
+
   --trusted-card-scale: 1;
 
   position: relative;
@@ -80,9 +90,13 @@
   min-height: 0;
 
   margin: 0;
+
   padding: 0;
 
-  border: 0;
+  border: none;
+
+  outline: none;
+
   border-radius: 0;
 
   box-shadow: none;
@@ -101,10 +115,31 @@
 }
 
 /* =========================================
-   EXISTING CASCADE INTEGRATION
+   SEAMLESS METHODOLOGY CONNECTION
 
-   Preserve the 45vh section height
-   and existing Layered Parallax.
+   Both sections are rendered on separate
+   transformed compositor layers.
+
+   Safari may expose a fractional-pixel
+   seam between those layers.
+
+   A two-pixel overlap removes the seam
+   without changing the visible layout.
+========================================= */
+
+.about-editorial-unit.methodology-stage,
+.about-editorial-unit.trusted-clients-stage {
+  border: 0;
+
+  outline: 0;
+
+  box-shadow: none;
+
+  background-color: #ffffff;
+}
+
+/* =========================================
+   CASCADE INTEGRATION
 ========================================= */
 
 .ayush-cascade-ready .about-page > .about-editorial-unit.trusted-clients-stage {
@@ -114,14 +149,19 @@
 
   width: 100%;
 
-  height: 45%;
+  /* IMPORTANT: REMOVE COMPOSITOR SEAM */
+
+  height: calc(45% + var(--trusted-seam-overlap));
 
   min-height: 0;
 
   margin: 0;
+
   padding: 0;
 
   border: 0;
+
+  outline: 0;
 
   background: var(--trusted-background);
 
@@ -132,6 +172,8 @@
   transform-origin: center bottom;
 
   backface-visibility: hidden;
+
+  -webkit-backface-visibility: hidden;
 }
 
 /* =========================================
@@ -157,14 +199,17 @@
   flex-direction: column;
 
   justify-content: center;
+
   align-items: center;
 
   gap: var(--trusted-content-gap);
 
   width: 100%;
+
   height: 100%;
 
   min-width: 0;
+
   min-height: 0;
 
   margin: 0;
@@ -176,6 +221,9 @@
   background: transparent;
 
   border: none;
+
+  outline: none;
+
   border-radius: 0;
 
   box-shadow: none;
@@ -212,7 +260,7 @@
 }
 
 /* =========================================
-   EYEBROW — TRUSTED BY LEADERS
+   EYEBROW
 ========================================= */
 
 .trusted-clients-stage .trusted-clients-eyebrow {
@@ -253,8 +301,6 @@
   color: var(--trusted-navy);
 }
 
-/* TEAL PUNCTUATION */
-
 .trusted-clients-punctuation {
   color: var(--trusted-accent);
 }
@@ -284,10 +330,7 @@
 }
 
 /* =========================================
-   ORIGINAL HORIZONTAL EDGE FADE
-
-   Logos appear and disappear
-   smoothly at both ends.
+   HORIZONTAL EDGE FADE
 ========================================= */
 
 .trusted-clients-dock[data-dock-ready="true"] {
@@ -310,8 +353,6 @@
 
 /* =========================================
    CAROUSEL TRACK
-
-   Original static fallback.
 ========================================= */
 
 .trusted-clients-track {
@@ -320,17 +361,19 @@
   display: flex;
 
   justify-content: space-evenly;
+
   align-items: center;
 
   gap: 1vw;
 
   width: 100%;
+
   height: 100%;
 
   min-width: 0;
 }
 
-/* HIDE REPEATED STATIC COPIES */
+/* STATIC FALLBACK COPIES */
 
 .trusted-client-slot:not([data-copy="1"]) {
   display: none;
@@ -352,9 +395,11 @@
   place-items: center;
 
   left: 50%;
+
   top: 50%;
 
   width: var(--trusted-dock-base);
+
   height: var(--trusted-dock-base);
 
   transform: translate3d(calc(-50% + var(--dock-x, 0px)), -50%, 0);
@@ -367,14 +412,15 @@
 /* =========================================
    LOGO SLOT
 
-   No hover effect.
+   No hover effects.
    No magnification.
-   No pointer cursor.
 ========================================= */
 
 .trusted-client-slot {
   --dock-scale: 1;
+
   --dock-focus: 0;
+
   --dock-x: 0px;
 
   position: relative;
@@ -384,11 +430,13 @@
   place-items: center;
 
   width: var(--trusted-dock-base);
+
   height: var(--trusted-dock-base);
 
   flex-shrink: 0;
 
   margin: 0;
+
   padding: 0;
 
   border: 0;
@@ -399,10 +447,7 @@
 }
 
 /* =========================================
-   INDIVIDUAL LOGO TILE
-
-   Updated subtle ice-blue surface
-   against the pure white background.
+   LOGO TILE
 ========================================= */
 
 .trusted-client-tile {
@@ -415,6 +460,7 @@
   place-items: center;
 
   width: 100%;
+
   height: 100%;
 
   border: none;
@@ -437,11 +483,9 @@
 }
 
 /* =========================================
-   EXISTING ACTIVE LAYER
+   ACTIVE LAYER
 
-   Retained for motion compatibility.
-   Current motion controller keeps
-   --dock-focus at 0.
+   Retained for existing compatibility.
 ========================================= */
 
 .trusted-client-tile::before {
@@ -476,6 +520,7 @@
   place-items: center;
 
   width: 62%;
+
   height: 62%;
 
   pointer-events: none;
@@ -486,18 +531,18 @@
 }
 
 /* =========================================
-   ACTUAL CLIENT LOGO ASSETS
-
-   Original brand colours preserved.
+   ORIGINAL CLIENT LOGO ASSETS
 ========================================= */
 
 .trusted-client-logo {
   display: block;
 
   width: 100%;
+
   height: 100%;
 
   max-width: 100%;
+
   max-height: 100%;
 
   object-fit: contain;
@@ -510,10 +555,6 @@
 
   -webkit-user-drag: none;
 }
-
-/* =========================================
-   ORIGINAL LOGO LAYERS
-========================================= */
 
 .trusted-client-logo-original {
   opacity: calc(1 - var(--dock-focus));
@@ -555,19 +596,16 @@
 
 /* =========================================
    STATIC FALLBACK
-
-   Original logo sizes and colours.
 ========================================= */
 
 .trusted-clients-dock:not([data-dock-ready="true"]) .trusted-client-slot {
   --dock-scale: 1 !important;
+
   --dock-focus: 0 !important;
 }
 
 /* =========================================
    SECTION DESCRIPTION
-
-   Match the Methodology body colour.
 ========================================= */
 
 .trusted-clients-stage .trusted-clients-description {
@@ -594,8 +632,6 @@
 
 /* =========================================
    PLAYBACK CONTROL
-
-   Existing hidden state preserved.
 ========================================= */
 
 .trusted-clients-playback {
@@ -604,6 +640,7 @@
 
 .trusted-clients-playback > svg {
   width: 12px;
+
   height: 12px;
 
   flex-shrink: 0;
@@ -628,9 +665,11 @@
   position: absolute;
 
   width: 1px;
+
   height: 1px;
 
   margin: -1px;
+
   padding: 0;
 
   overflow: hidden;
@@ -645,7 +684,7 @@
 }
 
 /* =========================================
-   ORIGINAL TABLET RESPONSIVE
+   TABLET RESPONSIVE
 ========================================= */
 
 @media (min-width: 701px) and (max-width: 1050px) {
@@ -661,10 +700,7 @@
 }
 
 /* =========================================
-   ORIGINAL MOBILE RESPONSIVE
-
-   Five visible logos with continuous
-   rotation through the carousel.
+   MOBILE RESPONSIVE
 ========================================= */
 
 @media (max-width: 700px) {
@@ -684,6 +720,7 @@
     --trusted-content-gap: clamp(6px, 1.2svh, 12px);
 
     --trusted-padding-top: 1svh;
+
     --trusted-padding-bottom: 1svh;
   }
 
@@ -717,7 +754,7 @@
 }
 
 /* =========================================
-   ORIGINAL SHORT VIEWPORTS
+   SHORT VIEWPORTS
 ========================================= */
 
 @media (max-height: 550px) {
@@ -727,6 +764,7 @@
     --trusted-header-gap: 3px;
 
     --trusted-padding-top: 3px;
+
     --trusted-padding-bottom: 3px;
 
     --trusted-heading-size: clamp(18px, min(4.3vw, 6.2svh), 42px);
