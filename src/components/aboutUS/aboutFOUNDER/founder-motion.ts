@@ -5,18 +5,20 @@ import gsap from "gsap";
 
    FOUNDER MOTION SYSTEM
 
-   01. Cinematic Centre-Out Entrance
+   01. Dramatic Portrait Aperture Reveal
    02. Shared Portrait Split
 
-   All animations are controlled by the
-   existing centralized scroll engine.
+   Controlled exclusively by the
+   centralized GSAP scroll engine.
 
    No independent ScrollTrigger.
-   No additional wheel listeners.
+   No additional scroll listeners.
 ========================================= */
 
 export const FOUNDER_MOTION = {
-  /* SHARED PORTRAIT TRANSITION */
+  /* =======================================
+     SHARED PORTRAIT TRANSITION
+  ======================================= */
 
   forwardDuration: 2.6,
   reverseDuration: 2.6,
@@ -26,64 +28,97 @@ export const FOUNDER_MOTION = {
   /* =======================================
      WHY US -> FOUNDER INTRODUCTION
 
-     Smooth Centre-Out Split
+     DRAMATIC PORTRAIT APERTURE
   ======================================= */
 
   entrance: {
-    forwardDuration: 1.4,
+    forwardDuration: 1.8,
     reverseDuration: 1.5,
 
-    ease: "power2.inOut",
+    ease: "power3.inOut",
 
-    apertureEnd: 1,
+    /* CANVAS OPENING */
 
-    textStart: 0.12,
-    textEnd: 0.82,
+    apertureEnd: 0.88,
 
-    detailsStart: 0.32,
+    /* OVERSIZED TYPOGRAPHY */
+
+    textStart: 0.16,
+    textEnd: 0.87,
+
+    titleTravel: 32,
+
+    /* GRADIENT STATEMENT BANDS */
+
+    detailsStart: 0.38,
+
+    bandTravel: 18,
+    bandVerticalTravel: 14,
+
+    /* PORTRAIT EMERGENCE */
 
     portraitEnd: 1,
 
-    portraitScale: 1.045,
+    portraitScale: 1.16,
+
+    portraitTravel: 5,
+
+    /* PREVIOUS SECTION */
 
     aboutScale: 1,
     aboutOpacity: 1,
 
-    titleTravel: 10,
-    bandTravel: 7,
-    detailTravel: 12,
+    /* FOUNDER IDENTITY */
 
-    mobilePortraitScale: 1.025,
-    mobileTitleTravel: 6,
+    detailStart: 0.62,
+    detailTravel: 16,
+
+    /* RESPONSIVE MOTION */
+
+    mobilePortraitScale: 1.06,
+
+    mobilePortraitTravel: 3,
+
+    mobileTitleTravel: 16,
+
+    mobileBandTravel: 10,
+
+    mobileBandVerticalTravel: 8,
   },
 
   /* =======================================
      SHARED PORTRAIT MOVEMENT
 
-     Existing values retained.
+     FOUNDER -> FOUNDER PROFILE
+
+     Existing choreography preserved.
   ======================================= */
 
   portrait: {
     start: 0.02,
     duration: 0.86,
+
     ease: "sine.inOut",
   },
 
   typography: {
     start: 0,
     duration: 0.42,
+
     ease: "power2.inOut",
   },
 
   canvas: {
     start: 0.12,
     duration: 0.62,
+
     ease: "sine.inOut",
   },
 
   panel: {
     start: 0.44,
     duration: 0.41,
+
     ease: "power2.out",
   },
 
@@ -98,23 +133,40 @@ export const FOUNDER_MOTION = {
 
 const INITIAL_STATE = {
   "--founder-travel": 0,
+
   "--founder-out": 0,
+
   "--founder-wipe": 0,
+
   "--founder-panel": 0,
+
   "--founder-role": 0,
+
   "--founder-title": 0,
+
   "--founder-message": 0,
+
   "--founder-body": 0,
+
   "--founder-detail": 0,
 };
 
 /* =========================================
-   SHARED UTILITIES
+   SHARED MOTION UTILITIES
 ========================================= */
 
 function clamp(value: number) {
   return Math.max(0, Math.min(1, value));
 }
+
+/* =========================================
+   NORMALIZED PHASE INTERPOLATION
+
+   Used for individual content layers.
+
+   The primary aperture follows the
+   master scroll progress directly.
+========================================= */
 
 function phase(value: number, start: number, end: number) {
   const progress = clamp((value - start) / Math.max(0.00001, end - start));
@@ -124,18 +176,32 @@ function phase(value: number, start: number, end: number) {
 
 /* =========================================
    TEMPORARY INLINE STYLE MANAGEMENT
+
+   Prevent interference with:
+
+   - Shared Portrait animation
+   - Reverse Depth Exchange
+   - Existing CSS transforms
+   - React component cleanup
 ========================================= */
 
 type SavedStyle = {
   value: string;
+
   priority: string;
 };
 
 function createStyleScope() {
   const originals = new Map<HTMLElement, Map<string, SavedStyle>>();
 
+  /* =======================================
+     SAVE AND APPLY TEMPORARY PROPERTY
+  ======================================= */
+
   function set(element: HTMLElement | null, property: string, value: string) {
-    if (!element) return;
+    if (!element) {
+      return;
+    }
 
     let properties = originals.get(element);
 
@@ -157,7 +223,7 @@ function createStyleScope() {
   }
 
   /* =======================================
-     RESTORE ORIGINAL INLINE STYLES
+     RESTORE ORIGINAL STYLES
   ======================================= */
 
   function restore() {
@@ -176,26 +242,34 @@ function createStyleScope() {
 
   return {
     set,
+
     restore,
   };
 }
 
 /* =========================================
-   WHY US -> FOUNDER INTRODUCTION
+   WHY US -> MEET THE FOUNDER
 
-   CINEMATIC CENTRE-OUT SPLIT
+   DRAMATIC PORTRAIT APERTURE REVEAL
 
-   IMPORTANT:
+   PHASE 01:
+   Central portrait emergence.
 
-   The scroll engine already applies
-   GSAP power2.inOut easing.
+   PHASE 02:
+   Full-width blue canvas expansion.
 
-   The aperture must therefore follow
-   the supplied progress directly.
+   PHASE 03:
+   Oversized typography travels
+   outwards from the centre.
 
-   Applying another easing function
-   to the complete aperture produces
-   excessive acceleration and delay.
+   PHASE 04:
+   Gradient bands settle into position.
+
+   PHASE 05:
+   Founder identity reveals.
+
+   All phases follow the same
+   master GSAP scroll progress.
 ========================================= */
 
 export function initializeFounderEntrance(
@@ -231,24 +305,20 @@ export function initializeFounderEntrance(
     section.querySelectorAll<HTMLElement>(
       [
         ".founder-cover-header",
+
         ".founder-cover-index",
+
         ".founder-cover-circles-right",
       ].join(", "),
     ),
   );
 
+  const mobilePreference = window.matchMedia("(max-width: 600px)");
+
   let destroyed = false;
 
   /* =======================================
-     RESPONSIVE PORTRAIT SCALE
-  ======================================= */
-
-  function isMobile() {
-    return window.matchMedia("(max-width: 600px)").matches;
-  }
-
-  /* =======================================
-     RESTORE THE COMPLETE FOUNDER DESIGN
+     RESTORE COMPLETE FOUNDER DESIGN
   ======================================= */
 
   function restore() {
@@ -267,10 +337,13 @@ export function initializeFounderEntrance(
     const p = clamp(value);
 
     /* =====================================
-       EXACT ENDPOINTS
+       EXACT TRANSITION ENDPOINTS
 
-       Remove all temporary styles before
-       the shared portrait animation begins.
+       Clear temporary styles before
+       the next animation begins.
+
+       Required for reverse navigation
+       and Shared Portrait synchronization.
     ===================================== */
 
     if (destroyed || p <= 0 || p >= 1) {
@@ -279,16 +352,18 @@ export function initializeFounderEntrance(
       return p <= 0 ? "inset(0% 50% 0% 50%)" : "none";
     }
 
-    const mobile = isMobile();
+    const mobile = mobilePreference.matches;
 
     /* =====================================
-       01 — CENTRE-OUT APERTURE
+       01 — CINEMATIC APERTURE
 
-       Progress is already eased by GSAP.
+       Opens simultaneously towards
+       the left and right viewport edges.
 
-       No secondary quintic easing.
-       No abrupt acceleration.
-       No delayed opening.
+       GSAP master easing is already
+       applied by scroll-controller.ts.
+
+       Do not compound the easing.
     ===================================== */
 
     const opening = clamp(p / config.apertureEnd);
@@ -296,37 +371,70 @@ export function initializeFounderEntrance(
     const side = (1 - opening) * 50;
 
     /* =====================================
-       02 — PORTRAIT SETTLEMENT
+       02 — DRAMATIC PORTRAIT EMERGENCE
 
-       Keep the portrait in its existing
-       position and use a restrained zoom.
+       Desktop:
+       1.16 scale -> 1.00 scale
 
-       Avoid excessive scaling that clips
-       the founder's head or shoulders.
+       Mobile:
+       1.06 scale -> 1.00 scale
+
+       The portrait rises gently
+       into its original position.
     ===================================== */
 
     const initialScale = mobile
       ? config.mobilePortraitScale
       : config.portraitScale;
 
-    const portraitProgress = clamp(p / config.portraitEnd);
+    const portraitTravel = mobile
+      ? config.mobilePortraitTravel
+      : config.portraitTravel;
+
+    const portraitProgress = phase(p, 0, config.portraitEnd);
 
     const portraitScale = 1 + (initialScale - 1) * (1 - portraitProgress);
 
-    scope.set(portrait, "transform-origin", "center bottom");
+    const portraitOffset = portraitTravel * (1 - portraitProgress);
 
-    scope.set(portrait, "transform", `scale(${portraitScale.toFixed(5)})`);
+    scope.set(
+      portrait,
 
-    scope.set(portrait, "will-change", "transform");
+      "transform-origin",
+
+      "center bottom",
+    );
+
+    scope.set(
+      portrait,
+
+      "transform",
+
+      `translate3d(
+        0,
+        ${portraitOffset.toFixed(5)}%,
+        0
+      ) scale(${portraitScale.toFixed(5)})`,
+    );
+
+    scope.set(
+      portrait,
+
+      "will-change",
+
+      "transform",
+    );
 
     /* =====================================
-       03 — LEFT AND RIGHT TYPOGRAPHY
+       03 — TYPOGRAPHIC EXPANSION
 
-       MEET / THE FOUNDER
+       MEET      <- PORTRAIT -> THE FOUNDER
 
-       Reveal the text while the aperture
-       opens, instead of waiting until
-       the entire canvas becomes visible.
+       Both titles originate closer
+       to the centre and move outward.
+
+       This creates the dramatic
+       cinematic expansion effect.
     ===================================== */
 
     const textProgress = phase(p, config.textStart, config.textEnd);
@@ -335,74 +443,237 @@ export function initializeFounderEntrance(
 
     const titleOffset = (1 - textProgress) * titleTravel;
 
-    scope.set(leftTitle, "opacity", String(textProgress));
+    /* LEFT TITLE — MEET */
 
-    scope.set(rightTitle, "opacity", String(textProgress));
+    scope.set(
+      leftTitle,
 
-    scope.set(leftTitle, "transform", `translate3d(${-titleOffset}%, 0, 0)`);
+      "opacity",
 
-    scope.set(rightTitle, "transform", `translate3d(${titleOffset}%, 0, 0)`);
+      String(textProgress),
+    );
 
-    scope.set(leftTitle, "will-change", "transform, opacity");
+    scope.set(
+      leftTitle,
 
-    scope.set(rightTitle, "will-change", "transform, opacity");
+      "transform",
+
+      `translate3d(
+        ${titleOffset.toFixed(5)}%,
+        0,
+        0
+      )`,
+    );
+
+    scope.set(
+      leftTitle,
+
+      "will-change",
+
+      "transform, opacity",
+    );
+
+    /* RIGHT TITLE — THE FOUNDER */
+
+    scope.set(
+      rightTitle,
+
+      "opacity",
+
+      String(textProgress),
+    );
+
+    scope.set(
+      rightTitle,
+
+      "transform",
+
+      `translate3d(
+        ${(-titleOffset).toFixed(5)}%,
+        0,
+        0
+      )`,
+    );
+
+    scope.set(
+      rightTitle,
+
+      "will-change",
+
+      "transform, opacity",
+    );
 
     /* =====================================
-       04 — GRADIENT STATEMENT BANDS
+       04 — GRADIENT STATEMENT PANELS
 
-       Separate progress windows provide
-       a small editorial stagger.
+       The left and right statement
+       bands emerge from behind
+       the founder portrait.
+
+       A short stagger separates
+       both content reveals.
     ===================================== */
 
-    const leftBandProgress = phase(p, config.detailsStart, 0.88);
+    const leftBandProgress = phase(
+      p,
 
-    const rightBandProgress = phase(p, config.detailsStart + 0.06, 0.94);
+      config.detailsStart,
 
-    const leftBandOffset = (1 - leftBandProgress) * config.bandTravel;
+      0.94,
+    );
 
-    const rightBandOffset = (1 - rightBandProgress) * config.bandTravel;
+    const rightBandProgress = phase(
+      p,
 
-    scope.set(leftBand, "opacity", String(leftBandProgress));
+      config.detailsStart + 0.06,
 
-    scope.set(rightBand, "opacity", String(rightBandProgress));
+      0.97,
+    );
 
-    scope.set(leftBand, "transform", `translate3d(${-leftBandOffset}%, 0, 0)`);
+    const bandTravel = mobile ? config.mobileBandTravel : config.bandTravel;
 
-    scope.set(rightBand, "transform", `translate3d(${rightBandOffset}%, 0, 0)`);
+    const bandVerticalTravel = mobile
+      ? config.mobileBandVerticalTravel
+      : config.bandVerticalTravel;
 
-    scope.set(leftBand, "will-change", "transform, opacity");
+    const leftBandOffset = (1 - leftBandProgress) * bandTravel;
 
-    scope.set(rightBand, "will-change", "transform, opacity");
+    const rightBandOffset = (1 - rightBandProgress) * bandTravel;
+
+    const leftBandY = (1 - leftBandProgress) * bandVerticalTravel;
+
+    const rightBandY = (1 - rightBandProgress) * bandVerticalTravel;
+
+    /* LEFT GRADIENT STATEMENT */
+
+    scope.set(
+      leftBand,
+
+      "opacity",
+
+      String(leftBandProgress),
+    );
+
+    scope.set(
+      leftBand,
+
+      "transform",
+
+      `translate3d(
+        ${leftBandOffset.toFixed(5)}%,
+        ${leftBandY.toFixed(5)}px,
+        0
+      )`,
+    );
+
+    scope.set(
+      leftBand,
+
+      "will-change",
+
+      "transform, opacity",
+    );
+
+    /* RIGHT GRADIENT STATEMENT */
+
+    scope.set(
+      rightBand,
+
+      "opacity",
+
+      String(rightBandProgress),
+    );
+
+    scope.set(
+      rightBand,
+
+      "transform",
+
+      `translate3d(
+        ${(-rightBandOffset).toFixed(5)}%,
+        ${rightBandY.toFixed(5)}px,
+        0
+      )`,
+    );
+
+    scope.set(
+      rightBand,
+
+      "will-change",
+
+      "transform, opacity",
+    );
 
     /* =====================================
-       05 — FOUNDER NAME AND DESIGNATION
+       05 — FOUNDER IDENTITY
 
-       Final subtle content settlement.
+       ANAND UTTAM SONAWANE
+       FOUNDER
+
+       Appears during the final
+       editorial settlement.
     ===================================== */
 
     details.forEach((element, index) => {
-      const start = 0.36 + index * 0.035;
+      const start = Math.min(
+        0.85,
 
-      const progress = phase(p, start, 1);
+        config.detailStart + index * 0.035,
+      );
 
-      const offset = (1 - progress) * config.detailTravel;
+      const progress = phase(
+        p,
 
-      scope.set(element, "opacity", String(progress));
+        start,
 
-      scope.set(element, "translate", `0 ${offset.toFixed(4)}px`);
+        1,
+      );
 
-      scope.set(element, "will-change", "translate, opacity");
+      const travel = mobile ? config.detailTravel * 0.5 : config.detailTravel;
+
+      const offset = (1 - progress) * travel;
+
+      scope.set(
+        element,
+
+        "opacity",
+
+        String(progress),
+      );
+
+      scope.set(
+        element,
+
+        "translate",
+
+        `0 ${offset.toFixed(5)}px`,
+      );
+
+      scope.set(
+        element,
+
+        "will-change",
+
+        "translate, opacity",
+      );
     });
 
     /* =====================================
-       06 — RETURN APERTURE MASK
+       06 — RETURN MASTER APERTURE MASK
 
-       Applied by scroll-controller.ts
-       to the actual founder canvas.
+       Applied to the Founder stage
+       by scroll-controller.ts.
 
-       Why Us remains fully visible
-       behind the opening split.
+       The outgoing Why Us section
+       remains visible outside the mask.
+
+       No empty background.
+       No competing timeline.
     ===================================== */
+
+    if (opening >= 1) {
+      return "none";
+    }
 
     return (
       `inset(0% ` + `${side.toFixed(5)}% ` + `0% ` + `${side.toFixed(5)}%)`
@@ -410,11 +681,13 @@ export function initializeFounderEntrance(
   }
 
   /* =======================================
-     ENTRANCE CLEANUP
+     COMPLETE ENTRANCE CLEANUP
   ======================================= */
 
   function destroy() {
-    if (destroyed) return;
+    if (destroyed) {
+      return;
+    }
 
     destroyed = true;
 
@@ -423,6 +696,7 @@ export function initializeFounderEntrance(
 
   return {
     render,
+
     destroy,
   };
 }
@@ -430,13 +704,15 @@ export function initializeFounderEntrance(
 /* =========================================
    FOUNDER INTRODUCTION -> FOUNDER PROFILE
 
-   SHARED PORTRAIT TRANSITION
+   SHARED PORTRAIT SPLIT
 
-   Existing choreography and animation
-   timings are retained.
+   Existing choreography preserved.
 
-   The centre-out white canvas mask is
-   handled by quiet-luxury-motion.ts.
+   The white canvas split remains
+   controlled by quiet-luxury-motion.ts.
+
+   Reverse scrolling remains controlled
+   by reverse-depth-motion.ts.
 ========================================= */
 
 export function initializeFounderMotion(section: HTMLElement) {
@@ -445,7 +721,7 @@ export function initializeFounderMotion(section: HTMLElement) {
   const profileElement = section.querySelector<HTMLElement>(".founder-profile");
 
   /* =======================================
-     VALIDATE REQUIRED ELEMENTS
+     REQUIRED ELEMENT VALIDATION
   ======================================= */
 
   if (!coverElement || !profileElement) {
@@ -462,15 +738,32 @@ export function initializeFounderMotion(section: HTMLElement) {
 
   const profile: HTMLElement = profileElement;
 
+  /* =======================================
+     ORIGINAL ACCESSIBILITY STATE
+  ======================================= */
+
   const initialCoverAria = cover.getAttribute("aria-hidden");
 
   const initialProfileAria = profile.getAttribute("aria-hidden");
 
   /* =======================================
-     ORIGINAL CSS VARIABLE STATE
+     INITIAL GSAP VARIABLES
   ======================================= */
 
-  gsap.set(section, INITIAL_STATE);
+  gsap.set(
+    section,
+
+    INITIAL_STATE,
+  );
+
+  /* =======================================
+     SHARED PORTRAIT TIMELINE
+
+     Paused intentionally.
+
+     Progress is supplied by
+     the master scroll controller.
+  ======================================= */
 
   const timeline = gsap.timeline({
     paused: true,
@@ -486,6 +779,7 @@ export function initializeFounderMotion(section: HTMLElement) {
 
   timeline.to(
     section,
+
     {
       "--founder-out": 1,
 
@@ -500,12 +794,12 @@ export function initializeFounderMotion(section: HTMLElement) {
   /* =======================================
      02 — SHARED PORTRAIT MOVEMENT
 
-     Portrait moves from the centre
-     to its existing profile position.
+     Centre -> Existing profile position
   ======================================= */
 
   timeline.to(
     section,
+
     {
       "--founder-travel": 1,
 
@@ -518,11 +812,12 @@ export function initializeFounderMotion(section: HTMLElement) {
   );
 
   /* =======================================
-     03 — WHITE CANVAS SPLIT REVEAL
+     03 — WHITE PROFILE CANVAS SPLIT
   ======================================= */
 
   timeline.to(
     section,
+
     {
       "--founder-wipe": 1,
 
@@ -535,11 +830,12 @@ export function initializeFounderMotion(section: HTMLElement) {
   );
 
   /* =======================================
-     04 — PORTRAIT BACKDROP
+     04 — PORTRAIT BACKDROP REVEAL
   ======================================= */
 
   timeline.to(
     section,
+
     {
       "--founder-panel": 1,
 
@@ -557,6 +853,7 @@ export function initializeFounderMotion(section: HTMLElement) {
 
   timeline.to(
     section,
+
     {
       "--founder-role": 1,
 
@@ -569,11 +866,12 @@ export function initializeFounderMotion(section: HTMLElement) {
   );
 
   /* =======================================
-     06 — FOUNDER TITLE
+     06 — FOUNDER PROFILE TITLE
   ======================================= */
 
   timeline.to(
     section,
+
     {
       "--founder-title": 1,
 
@@ -591,6 +889,7 @@ export function initializeFounderMotion(section: HTMLElement) {
 
   timeline.to(
     section,
+
     {
       "--founder-message": 1,
 
@@ -603,11 +902,12 @@ export function initializeFounderMotion(section: HTMLElement) {
   );
 
   /* =======================================
-     08 — DESCRIPTION REVEAL
+     08 — FOUNDER DESCRIPTION
   ======================================= */
 
   timeline.to(
     section,
+
     {
       "--founder-body": 1,
 
@@ -625,6 +925,7 @@ export function initializeFounderMotion(section: HTMLElement) {
 
   timeline.to(
     section,
+
     {
       "--founder-detail": 1,
 
@@ -646,8 +947,14 @@ export function initializeFounderMotion(section: HTMLElement) {
 
   let destroyed = false;
 
+  /* =======================================
+     MASTER PROGRESS RENDERER
+  ======================================= */
+
   function render(value: number) {
-    if (destroyed) return;
+    if (destroyed) {
+      return;
+    }
 
     const progress = clamp(value);
 
@@ -660,7 +967,7 @@ export function initializeFounderMotion(section: HTMLElement) {
     timeline.progress(progress).pause();
 
     /* =====================================
-       CURRENT FOUNDER VIEW
+       FOUNDER VIEW STATE
     ===================================== */
 
     const view =
@@ -677,7 +984,7 @@ export function initializeFounderMotion(section: HTMLElement) {
     }
 
     /* =====================================
-       ACCESSIBILITY SYNCHRONIZATION
+       ACCESSIBILITY STATE
     ===================================== */
 
     const coverHidden = progress >= 0.5;
@@ -685,32 +992,48 @@ export function initializeFounderMotion(section: HTMLElement) {
     const profileHidden = progress < 0.5;
 
     if (cover.getAttribute("aria-hidden") !== String(coverHidden)) {
-      cover.setAttribute("aria-hidden", String(coverHidden));
+      cover.setAttribute(
+        "aria-hidden",
+
+        String(coverHidden),
+      );
     }
 
     if (profile.getAttribute("aria-hidden") !== String(profileHidden)) {
-      profile.setAttribute("aria-hidden", String(profileHidden));
+      profile.setAttribute(
+        "aria-hidden",
+
+        String(profileHidden),
+      );
     }
   }
 
-  /* INITIAL FOUNDER COVER STATE */
+  /* =======================================
+     INITIAL COVER VIEW
+  ======================================= */
 
   render(0);
 
   /* =======================================
-     SHARED PORTRAIT CLEANUP
+     COMPLETE SHARED PORTRAIT CLEANUP
   ======================================= */
 
   function destroy() {
-    if (destroyed) return;
+    if (destroyed) {
+      return;
+    }
 
     destroyed = true;
 
     timeline.kill();
 
+    /* REMOVE GSAP VARIABLES */
+
     Object.keys(INITIAL_STATE).forEach((property) => {
       section.style.removeProperty(property);
     });
+
+    /* RESET VIEW STATE */
 
     section.removeAttribute("data-founder-view");
 
@@ -719,7 +1042,11 @@ export function initializeFounderMotion(section: HTMLElement) {
     if (initialCoverAria === null) {
       cover.removeAttribute("aria-hidden");
     } else {
-      cover.setAttribute("aria-hidden", initialCoverAria);
+      cover.setAttribute(
+        "aria-hidden",
+
+        initialCoverAria,
+      );
     }
 
     /* RESTORE PROFILE ACCESSIBILITY */
@@ -727,12 +1054,17 @@ export function initializeFounderMotion(section: HTMLElement) {
     if (initialProfileAria === null) {
       profile.removeAttribute("aria-hidden");
     } else {
-      profile.setAttribute("aria-hidden", initialProfileAria);
+      profile.setAttribute(
+        "aria-hidden",
+
+        initialProfileAria,
+      );
     }
   }
 
   return {
     render,
+
     destroy,
   };
 }
