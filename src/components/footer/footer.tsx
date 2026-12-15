@@ -17,7 +17,7 @@ const FOOTER_CONTENT = {
 
   location: "Maharashtra, India",
 
-  email: "anirudhdigital@gmail.com",
+  email: "info@ayushpharmaeng.com",
 };
 
 const NAVIGATION = [
@@ -136,12 +136,7 @@ export default function Footer() {
           <div className="monumental-footer-subtitle-mask">
             <div className="monumental-footer-subtitle">
               <svg viewBox="0 0 1000 32" aria-hidden="true" focusable="false">
-                <text
-                  x="0"
-                  y="25"
-                  textLength="1000"
-                  lengthAdjust="spacing"
-                >
+                <text x="0" y="25" textLength="1000" lengthAdjust="spacing">
                   {FOOTER_CONTENT.subtitle}
                 </text>
               </svg>
