@@ -10,17 +10,11 @@ import {
 
 import { initializeCompanyMotion } from "../companyOverview/company-motion";
 
-import {
-  initializeAboutContentMotion,
-} from "./about-content-motion";
+import { initializeAboutContentMotion } from "./about-content-motion";
 
-import {
-  initializeServicesMotion,
-} from "../services/services-motion";
+import { initializeServicesMotion } from "../services/services-motion";
 
-import {
-  initializeMethodologyMotion,
-} from "../methodology/methodology-motion";
+import { initializeMethodologyMotion } from "../methodology/methodology-motion";
 
 import {
   TRUSTED_CLIENTS_MOTION,
@@ -30,7 +24,8 @@ import {
 import { initializeFooterMotion } from "../footer/footer-motion";
 import {
   QUIET_LUXURY_MOTION,
-  swissPanelMask,
+  initializeAboutServicesExchange,
+  initializeFounderSplit,
   depthExchange,
   paperUnstack,
   initializeChromaticWash,
@@ -339,7 +334,9 @@ export function initializeAboutMotion({
 
   const stickyViewport: HTMLElement = viewport;
   const footer = viewport.querySelector<HTMLElement>(".monumental-footer");
-  const clientCard = trustedClients.querySelector<HTMLElement>(".trusted-clients-card");
+  const clientCard = trustedClients.querySelector<HTMLElement>(
+    ".trusted-clients-card",
+  );
   if (!footer || !clientCard) return () => {};
   const footerPanel: HTMLElement = footer;
 
@@ -594,8 +591,18 @@ export function initializeAboutMotion({
     const methodologyMotion = initializeMethodologyMotion(methodology, founder);
 
     const trustedClientsReveal = initializeTrustedClientsReveal(trustedClients);
-    const footerMotion = initializeFooterMotion(footerPanel, section, clientCard);
+    const footerMotion = initializeFooterMotion(
+      footerPanel,
+      section,
+      clientCard,
+    );
     const chromaticWash = initializeChromaticWash(section);
+    const aboutServicesExchange = initializeAboutServicesExchange(
+      stage,
+      heading,
+      exchangeConfig,
+    );
+    const founderSplit = initializeFounderSplit(founder);
 
     /* ===================================
          EXISTING PARALLAX BACKDROP
@@ -754,6 +761,7 @@ export function initializeAboutMotion({
       const servicesProgress = clamp(progress - 1);
 
       servicesMotion.render(servicesProgress);
+      aboutServicesExchange.render(servicesProgress);
 
       /* SERVICES -> WHY CHOOSE US */
 
@@ -821,21 +829,16 @@ export function initializeAboutMotion({
         let willChange = "auto";
 
         if (isServicesParallax) {
+          const depth = depthExchange(servicesProgress);
           if (index === 0) {
             zIndex = 1;
-
-            transform = "none";
-
-            transformOrigin = "center center";
-
+            transform = depth.outgoing;
             willChange = "transform";
           }
-
           if (index === 1) {
             zIndex = 2;
-
-            mask = swissPanelMask(servicesProgress, viewportWidth <= 600 ? 3 : 6);
-            willChange = "clip-path";
+            transform = depth.incoming;
+            willChange = "transform";
           }
         } else if (isContentExchange) {
           const depth = depthExchange(exchangeProgress);
@@ -887,15 +890,12 @@ export function initializeAboutMotion({
           }
         }
 
-        if (index === 0) {
-          panel.style.opacity = isServicesParallax
-            ? String(1 - phase(servicesProgress, 0, 0.5))
-            : originalPanelStyles[index].find((item) => item.property === "opacity")?.value ?? "";
-        }
         if (index === 3) {
           panel.style.opacity = isFounderEntrance
             ? String(smooth(founderProgress))
-            : originalPanelStyles[index].find((item) => item.property === "opacity")?.value ?? "";
+            : (originalPanelStyles[index].find(
+                (item) => item.property === "opacity",
+              )?.value ?? "");
         }
         panel.style.zIndex = String(zIndex);
 
@@ -2362,6 +2362,8 @@ export function initializeAboutMotion({
       master?.kill();
       footerMotion.destroy();
       chromaticWash.destroy();
+      aboutServicesExchange.destroy();
+      founderSplit.destroy();
 
       homeTimeline.kill();
 
