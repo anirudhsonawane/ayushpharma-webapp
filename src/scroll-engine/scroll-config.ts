@@ -13,6 +13,23 @@
    7 = Our Methodology
    8 = Trusted Clients
    9 = Monumental Footer
+
+   UPDATED:
+
+   Founder Introduction <-> Founder Profile
+
+   Forward:
+   Shared Portrait Split
+
+   Reverse:
+   Original Shared Portrait Split,
+   played backwards.
+
+   No duplicate founder portrait.
+   No separate reverse snapshot.
+   No Depth Exchange for this segment.
+
+   All other transitions preserved.
 ========================================= */
 
 export const ABOUT_SCROLL_SEGMENTS = 9;
@@ -37,23 +54,31 @@ export const ABOUT_MOTION = {
 
     ease: "power2.inOut",
 
-    /* WHEEL AND TRACKPAD */
+    /* =====================================
+       WHEEL AND TRACKPAD
+    ===================================== */
 
     wheelThreshold: 12,
 
     wheelReverseThreshold: 36,
 
-    /* MOBILE TOUCH */
+    /* =====================================
+       MOBILE TOUCH
+    ===================================== */
 
     touchThreshold: 25,
 
-    /* SCROLL BUFFER */
+    /* =====================================
+       SCROLL BUFFER
+    ===================================== */
 
     gestureIdleDelay: 180,
 
     settleDelay: 180,
 
-    /* SCROLL POSITION ACCURACY */
+    /* =====================================
+       SCROLL POSITION ACCURACY
+    ===================================== */
 
     tolerance: 2,
 
@@ -126,9 +151,9 @@ export const ABOUT_MOTION = {
 /* =========================================
    CONTENT EXCHANGE CONFIGURATION
 
-   About Us 02 -> Services
+   About Us 02 -> Our Services
 
-   Services -> Why Choose Us
+   Our Services -> Why Choose Us
 
    Existing values preserved.
 ========================================= */
@@ -140,7 +165,9 @@ export const CONTENT_EXCHANGE_MOTION = {
 
   ease: "none",
 
-  /* HEADING EXIT */
+  /* =======================================
+     HEADING EXIT
+  ======================================= */
 
   heading: {
     start: 0,
@@ -150,7 +177,9 @@ export const CONTENT_EXCHANGE_MOTION = {
     travel: 15,
   },
 
-  /* STAGGERED CONTENT EXIT */
+  /* =======================================
+     STAGGERED CONTENT EXIT
+  ======================================= */
 
   cards: {
     start: 0,
@@ -162,7 +191,9 @@ export const CONTENT_EXCHANGE_MOTION = {
     travel: 12,
   },
 
-  /* INCOMING CANVAS */
+  /* =======================================
+     INCOMING CANVAS
+  ======================================= */
 
   canvas: {
     start: 0.25,
@@ -170,7 +201,9 @@ export const CONTENT_EXCHANGE_MOTION = {
     end: 0.78,
   },
 
-  /* COMPANY OVERVIEW */
+  /* =======================================
+     COMPANY OVERVIEW
+  ======================================= */
 
   company: {
     start: 0.2,
@@ -184,10 +217,10 @@ export const CONTENT_EXCHANGE_MOTION = {
 
    Shared between:
 
-   Navbar
-   Hamburger menu
-   Footer navigation
-   Back to top
+   - Navbar
+   - Hamburger menu
+   - Footer navigation
+   - Back to top
 ========================================= */
 
 export const NAVIGATION_STOPS: Record<string, number> = {
@@ -220,7 +253,11 @@ export const NAVIGATION_STOPS: Record<string, number> = {
 
 export const QUIET_LUXURY_MOTION = [
   /* =======================================
-     01 — HOMEPAGE -> ABOUT US 01
+     SEGMENT 0
+
+     HOMEPAGE -> ABOUT US 01
+
+     MAGNETIC CANVAS
   ======================================= */
 
   {
@@ -232,7 +269,13 @@ export const QUIET_LUXURY_MOTION = [
   },
 
   /* =======================================
-     02 — ABOUT US 01 -> ABOUT US 02
+     SEGMENT 1
+
+     ABOUT US 01 -> ABOUT US 02
+
+     TYPOGRAPHIC HANDOFF
+
+     Original reverse animation retained.
   ======================================= */
 
   {
@@ -244,7 +287,11 @@ export const QUIET_LUXURY_MOTION = [
   },
 
   /* =======================================
-     03 — ABOUT US 02 -> SERVICES
+     SEGMENT 2
+
+     ABOUT US 02 -> OUR SERVICES
+
+     DEPTH EXCHANGE
   ======================================= */
 
   {
@@ -256,7 +303,11 @@ export const QUIET_LUXURY_MOTION = [
   },
 
   /* =======================================
-     04 — SERVICES -> WHY CHOOSE US
+     SEGMENT 3
+
+     OUR SERVICES -> WHY CHOOSE US
+
+     DEPTH EXCHANGE
   ======================================= */
 
   {
@@ -268,17 +319,19 @@ export const QUIET_LUXURY_MOTION = [
   },
 
   /* =======================================
-     05 — WHY CHOOSE US -> FOUNDER
+     SEGMENT 4
 
-     UPDATED
+     WHY CHOOSE US -> MEET THE FOUNDER
 
-     Dramatic Portrait Aperture Reveal
+     DRAMATIC PORTRAIT APERTURE REVEAL
 
-     Portrait emergence
-     Cinematic canvas expansion
-     Outward typography movement
-     Staggered statement panels
-     Founder identity settlement
+     - Central portrait emergence
+     - Cinematic canvas expansion
+     - Outward typography movement
+     - Staggered gradient panels
+     - Founder identity settlement
+
+     Existing dramatic entrance preserved.
   ======================================= */
 
   {
@@ -290,7 +343,37 @@ export const QUIET_LUXURY_MOTION = [
   },
 
   /* =======================================
-     06 — FOUNDER -> FOUNDER PROFILE
+     SEGMENT 5
+
+     MEET THE FOUNDER <-> OUR VISION
+
+     SHARED PORTRAIT SPLIT
+
+     FORWARD:
+
+     - Portrait travels centre -> left.
+     - Portrait settles into profile.
+     - White canvas opens.
+     - Founder introduction retracts.
+     - Our Vision content appears.
+
+     REVERSE:
+
+     - Our Vision content retracts.
+     - White canvas closes.
+     - Portrait travels left -> centre.
+     - Original founder typography returns.
+     - Original gradient panels return.
+
+     IMPORTANT:
+
+     Both directions use the same
+     existing GSAP shared portrait
+     timeline.
+
+     No reverse Depth Exchange.
+     No duplicate portrait snapshot.
+     No independent animation.
   ======================================= */
 
   {
@@ -302,7 +385,11 @@ export const QUIET_LUXURY_MOTION = [
   },
 
   /* =======================================
-     07 — FOUNDER PROFILE -> METHODOLOGY
+     SEGMENT 6
+
+     FOUNDER PROFILE -> METHODOLOGY
+
+     PAPER UNSTACK
   ======================================= */
 
   {
@@ -314,7 +401,11 @@ export const QUIET_LUXURY_MOTION = [
   },
 
   /* =======================================
-     08 — METHODOLOGY -> TRUSTED CLIENTS
+     SEGMENT 7
+
+     METHODOLOGY -> TRUSTED CLIENTS
+
+     VELOCITY LAYERS
   ======================================= */
 
   {
@@ -326,7 +417,11 @@ export const QUIET_LUXURY_MOTION = [
   },
 
   /* =======================================
-     09 — TRUSTED CLIENTS -> FOOTER
+     SEGMENT 8
+
+     TRUSTED CLIENTS -> FOOTER
+
+     MONUMENTAL LOCK
   ======================================= */
 
   {
@@ -341,8 +436,14 @@ export const QUIET_LUXURY_MOTION = [
 /* =========================================
    GLOBAL REVERSE SCROLL CONFIGURATION
 
-   All reverse transitions use
-   the unified Depth Exchange effect.
+   Default reverse animation:
+
+   DEPTH EXCHANGE
+
+   Applied to all eligible transitions.
+
+   Individual exceptions are configured
+   below.
 ========================================= */
 
 export const REVERSE_DEPTH_MOTION = {
@@ -354,25 +455,63 @@ export const REVERSE_DEPTH_MOTION = {
 /* =========================================
    REVERSE TIMING EXCEPTIONS
 
+   These segments use their original
+   forward timing when scrolling upwards.
+
+   SEGMENT 1:
+
    About Us 02 -> About Us 01
 
-   Preserve the original reverse
-   duration and choreography.
+   Duration: 1.2 seconds
+   Ease: none
+
+   SEGMENT 5:
+
+   Our Vision -> Meet the Founder
+
+   Duration: 1.4 seconds
+   Ease: power2.inOut
+
+   This ensures that the founder portrait
+   travels back to the centre at exactly
+   the same speed as its opening movement.
 ========================================= */
 
-export const REVERSE_TIMING_EXCEPTIONS: readonly number[] = [1];
+export const REVERSE_TIMING_EXCEPTIONS: readonly number[] = [
+  1,
+
+  5,
+];
 
 /* =========================================
    REVERSE RENDER EXCEPTIONS
 
-   Segment 1:
-   Original About Us reverse animation.
+   These segments bypass the global
+   reverse Depth Exchange renderer.
 
-   Segment 2:
+   Instead, scroll-controller.ts uses
+   renderScene(logical), which renders
+   the original transition according
+   to the current master progress.
+
+   SEGMENT 1:
+   Preserve original About Us reverse.
+
+   SEGMENT 2:
    Already uses Depth Exchange.
 
-   Segment 3:
+   SEGMENT 3:
    Already uses Depth Exchange.
+
+   SEGMENT 5:
+   Restore the original Shared Portrait
+   Split animation in reverse.
+
+   The portrait remains mounted in the
+   same physical founder stage throughout
+   the transition.
+
+   No temporary snapshot is created.
 ========================================= */
 
 export const REVERSE_RENDER_EXCEPTIONS: readonly number[] = [
@@ -381,4 +520,6 @@ export const REVERSE_RENDER_EXCEPTIONS: readonly number[] = [
   2,
 
   3,
+
+  5,
 ];
