@@ -22,12 +22,10 @@ export default function Home() {
           <LandingPage />
 
           <AboutUs />
+
+          <Footer />
         </div>
       </div>
-
-      {/* INDEPENDENT MONUMENTAL FOOTER */}
-
-      <Footer />
     </>
   );
 }

@@ -1,7 +1,3 @@
-import { useLayoutEffect, useRef } from "react";
-
-import { initializeFooterMotion } from "./footer-motion";
-
 import "./footerStyle.css";
 
 /* =========================================
@@ -54,22 +50,10 @@ function ArrowIcon() {
 ========================================= */
 
 export default function Footer() {
-  const footerRef = useRef<HTMLElement>(null);
-
-  useLayoutEffect(() => {
-    const footer = footerRef.current;
-
-    if (!footer) return;
-
-    return initializeFooterMotion(footer);
-  }, []);
-
   return (
     <footer
-      ref={footerRef}
       className="monumental-footer"
       id="contact"
-      data-native-scroll
       aria-labelledby="footer-heading"
     >
       <div className="monumental-footer-curtain">
@@ -156,7 +140,7 @@ export default function Footer() {
                   x="0"
                   y="25"
                   textLength="1000"
-                  lengthAdjust="spacingAndGlyphs"
+                  lengthAdjust="spacing"
                 >
                   {FOOTER_CONTENT.subtitle}
                 </text>

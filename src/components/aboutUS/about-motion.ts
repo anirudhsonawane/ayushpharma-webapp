@@ -4,7 +4,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 
 import {
-  FOUNDER_MOTION,
   initializeFounderMotion,
   initializeFounderEntrance,
 } from "./aboutFOUNDER/founder-motion";
@@ -12,17 +11,14 @@ import {
 import { initializeCompanyMotion } from "../companyOverview/company-motion";
 
 import {
-  ABOUT_CONTENT_MOTION,
   initializeAboutContentMotion,
 } from "./about-content-motion";
 
 import {
-  SERVICES_MOTION,
   initializeServicesMotion,
 } from "../services/services-motion";
 
 import {
-  METHODOLOGY_MOTION,
   initializeMethodologyMotion,
 } from "../methodology/methodology-motion";
 
@@ -30,6 +26,15 @@ import {
   TRUSTED_CLIENTS_MOTION,
   initializeTrustedClientsReveal,
 } from "../trustedClients/trustedClients-motion";
+
+import { initializeFooterMotion } from "../footer/footer-motion";
+import {
+  QUIET_LUXURY_MOTION,
+  swissPanelMask,
+  depthExchange,
+  paperUnstack,
+  initializeChromaticWash,
+} from "./quiet-luxury-motion";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
@@ -46,11 +51,11 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
    7 = Our Methodology
    8 = Trusted Clients
 
-   FOOTER:
-   Independent native scroll section.
+   9 = Monumental Footer
 ========================================= */
 
-export const ABOUT_SCROLL_SEGMENTS = 8;
+export const ABOUT_SCROLL_SEGMENTS = 9;
+const CLIENTS_STOP = 8;
 
 /* =========================================
    MASTER ANIMATION CONTROLS
@@ -77,9 +82,9 @@ const ABOUT_MOTION = {
   },
 
   parallax: {
-    homeTravel: 29,
+    homeTravel: 36,
 
-    homeScale: 0.965,
+    homeScale: 0.98,
 
     copyTravel: 0.06,
     wordmarkTravel: 0.03,
@@ -164,6 +169,7 @@ const NAVIGATION_STOPS: Record<string, number> = {
   "#founder-profile-title": 6,
   "#methodology": 7,
   "#trusted-clients": 8,
+  "#contact": 9,
 };
 
 /* =========================================
@@ -332,6 +338,10 @@ export function initializeAboutMotion({
   }
 
   const stickyViewport: HTMLElement = viewport;
+  const footer = viewport.querySelector<HTMLElement>(".monumental-footer");
+  const clientCard = trustedClients.querySelector<HTMLElement>(".trusted-clients-card");
+  if (!footer || !clientCard) return () => {};
+  const footerPanel: HTMLElement = footer;
 
   const heroCopy = home.querySelector<HTMLElement>(".landing-editorial-copy");
 
@@ -544,34 +554,7 @@ export function initializeAboutMotion({
 
     track.classList.add("ayush-cascade-ready");
 
-    /* ===================================
-         FOOTER COMPATIBILITY
-
-         Resolve the independently rendered
-         Monumental Wordmark footer.
-      =================================== */
-
-    function getFooter() {
-      const footer = document.getElementById("contact");
-
-      if (!footer || track.contains(footer)) {
-        return null;
-      }
-
-      return footer;
-    }
-
-    /* ===================================
-         MOBILE TOUCH HANDOFF
-
-         Existing cascade:
-         Controlled vertical swipes.
-
-         Final Trusted Clients stop:
-         Allow native vertical scrolling
-         into the independent footer.
-      =================================== */
-
+    // Allow native scrolling inside the footer only at the final stop.
     function enableTouchInput(allowNativeVertical = false) {
       if (!touchDevice || !CSS.supports("touch-action", "pan-x pinch-zoom")) {
         return;
@@ -611,6 +594,8 @@ export function initializeAboutMotion({
     const methodologyMotion = initializeMethodologyMotion(methodology, founder);
 
     const trustedClientsReveal = initializeTrustedClientsReveal(trustedClients);
+    const footerMotion = initializeFooterMotion(footerPanel, section, clientCard);
+    const chromaticWash = initializeChromaticWash(section);
 
     /* ===================================
          EXISTING PARALLAX BACKDROP
@@ -692,13 +677,8 @@ export function initializeAboutMotion({
         tile.style.willChange = "transform, opacity";
       });
 
-      const canvasProgress = phase(
-        progress,
-        exchangeConfig.canvas.start,
-        exchangeConfig.canvas.end,
-      );
-
-      company.style.opacity = String(canvasProgress);
+      // Incoming canvas remains opaque; its content has its own reveal.
+      company.style.opacity = "1";
     }
 
     /* ===================================
@@ -720,7 +700,7 @@ export function initializeAboutMotion({
       =================================== */
 
     function renderVerticalReveal(value: number) {
-      const progress = Math.max(0, Math.min(segmentCount - 1, value));
+      const progress = Math.max(0, Math.min(CLIENTS_STOP - 1, value));
 
       const panelProgress =
         progress <= 4
@@ -773,7 +753,7 @@ export function initializeAboutMotion({
 
       const servicesProgress = clamp(progress - 1);
 
-      const servicesParallax = servicesMotion.render(servicesProgress);
+      servicesMotion.render(servicesProgress);
 
       /* SERVICES -> WHY CHOOSE US */
 
@@ -789,7 +769,9 @@ export function initializeAboutMotion({
 
       /* WHY CHOOSE US -> FOUNDER */
 
-      const founderMask = founderEntrance.render(clamp(progress - 3));
+      const founderProgress = clamp(progress - 3);
+      founderEntrance.render(founderProgress);
+      chromaticWash.render(founderProgress);
 
       /* SHARED FOUNDER PORTRAIT */
 
@@ -799,7 +781,8 @@ export function initializeAboutMotion({
 
       const methodologyProgress = clamp(progress - 5);
 
-      const methodologyOpacity = methodologyMotion.render(methodologyProgress);
+      methodologyMotion.render(methodologyProgress);
+      if (isMethodologyReveal) founder.removeAttribute("data-methodology-exit");
 
       /* METHODOLOGY -> TRUSTED CLIENTS */
 
@@ -809,7 +792,7 @@ export function initializeAboutMotion({
 
       const clientsEntranceY = (1 - clientsTravel) * 100;
 
-      setParallaxBackdrop(isServicesParallax);
+      setParallaxBackdrop(isServicesParallax || isContentExchange);
 
       /* =================================
            PHYSICAL PANEL STATES
@@ -841,7 +824,7 @@ export function initializeAboutMotion({
           if (index === 0) {
             zIndex = 1;
 
-            transform = servicesParallax.outgoingTransform;
+            transform = "none";
 
             transformOrigin = "center center";
 
@@ -851,33 +834,32 @@ export function initializeAboutMotion({
           if (index === 1) {
             zIndex = 2;
 
-            transform = servicesParallax.incomingTransform;
-
-            willChange = "transform";
+            mask = swissPanelMask(servicesProgress, viewportWidth <= 600 ? 3 : 6);
+            willChange = "clip-path";
           }
         } else if (isContentExchange) {
+          const depth = depthExchange(exchangeProgress);
           if (index === 1) {
             zIndex = 2;
+            transform = depth.outgoing;
+            willChange = "transform";
           }
-
           if (index === 2) {
             zIndex = 3;
-
-            willChange = "opacity";
+            transform = depth.incoming;
+            willChange = "transform";
           }
         } else if (isFounderEntrance && index === 3) {
-          mask = founderMask;
-
-          willChange = "clip-path";
+          // A full-canvas dissolve under the brief blue wash.
+          willChange = "opacity";
         } else if (isMethodologyReveal) {
           if (index === 3) {
-            zIndex = 4;
-          }
-
-          if (index === 4) {
             zIndex = 5;
-
-            willChange = "opacity";
+            transform = paperUnstack(methodologyProgress);
+            willChange = "transform";
+          }
+          if (index === 4) {
+            zIndex = 4;
           }
         } else if (isClientsRegion) {
           if (index === 4) {
@@ -905,6 +887,16 @@ export function initializeAboutMotion({
           }
         }
 
+        if (index === 0) {
+          panel.style.opacity = isServicesParallax
+            ? String(1 - phase(servicesProgress, 0, 0.5))
+            : originalPanelStyles[index].find((item) => item.property === "opacity")?.value ?? "";
+        }
+        if (index === 3) {
+          panel.style.opacity = isFounderEntrance
+            ? String(smooth(founderProgress))
+            : originalPanelStyles[index].find((item) => item.property === "opacity")?.value ?? "";
+        }
         panel.style.zIndex = String(zIndex);
 
         panel.style.visibility = isVisible ? "visible" : "hidden";
@@ -937,7 +929,7 @@ export function initializeAboutMotion({
       if (isMethodologyReveal) {
         methodologyRevealActive = true;
 
-        methodology.style.opacity = String(methodologyOpacity);
+        methodology.style.opacity = "1";
 
         founder.style.pointerEvents = "none";
 
@@ -1244,8 +1236,7 @@ export function initializeAboutMotion({
     /* ===================================
          SCROLL BOUNDARIES
 
-         The footer is intentionally excluded
-         from the eight logical scroll stops.
+         Nine logical scroll transitions share the same track.
       =================================== */
 
     function getScrollBounds(trigger = master) {
@@ -1272,7 +1263,7 @@ export function initializeAboutMotion({
          SINGLE SOURCE OF TRUTH
 
          NEW:
-         Native footer touch-scroll handoff.
+         Shared footer segment.
       =================================== */
 
     function syncFromScroll(force = false, trigger = master) {
@@ -1313,12 +1304,13 @@ export function initializeAboutMotion({
       /* EXISTING LAYERED PARALLAX */
 
       renderHomeParallax(firstSegment);
+      footerMotion.render(clamp(logical - CLIENTS_STOP));
 
       /* ===============================
            NEW — FOOTER TOUCH HANDOFF
 
-           At Trusted Clients, restore
-           native vertical scrolling.
+           At the final footer stop, permit
+           native scrolling of tall content.
 
            When scrolling back into the
            cascade, restore controlled
@@ -1327,7 +1319,7 @@ export function initializeAboutMotion({
 
       const reachedFinalStop = logical >= segmentCount - 0.00001;
 
-      enableTouchInput(reachedFinalStop && Boolean(getFooter()));
+      enableTouchInput(reachedFinalStop);
 
       lastLogicalPosition = logical;
     }
@@ -1536,25 +1528,9 @@ export function initializeAboutMotion({
 
       destinationIndex = next.segment + (direction === 1 ? 1 : 0);
 
-      const motion =
-        next.segment === 0
-          ? ABOUT_MOTION.scroll
-          : next.segment === 1
-            ? ABOUT_CONTENT_MOTION
-            : next.segment === 2
-              ? SERVICES_MOTION
-              : next.segment === 3
-                ? CONTENT_EXCHANGE_MOTION
-                : next.segment === 4
-                  ? FOUNDER_MOTION.entrance
-                  : next.segment === 5
-                    ? FOUNDER_MOTION
-                    : next.segment === 6
-                      ? METHODOLOGY_MOTION
-                      : TRUSTED_CLIENTS_MOTION;
-
-      const duration =
-        direction === 1 ? motion.forwardDuration : motion.reverseDuration;
+      const motion = QUIET_LUXURY_MOTION[next.segment];
+      if (!motion) return;
+      const duration = motion.duration;
 
       const tween = gsap.to(window, {
         scrollTo: {
@@ -1633,8 +1609,8 @@ export function initializeAboutMotion({
     /* ===================================
          NESTED SCROLL COMPATIBILITY
 
-         data-native-scroll also supports
-         the Monumental Wordmark footer.
+         Allow nested scrollable panels to consume
+         input while they can still scroll.
       =================================== */
 
     function shouldIgnoreInput(event: Event, direction: ScrollDirection) {
@@ -1873,8 +1849,8 @@ export function initializeAboutMotion({
       /* ===============================
            TRUSTED CLIENTS -> FOOTER
 
-           Permit the browser to handle
-           normal mobile scrolling.
+           Permit native scrolling only when
+           no cascade transition is available.
         =============================== */
 
       if (!scrollTween && !canTransition(direction)) {
@@ -1973,7 +1949,7 @@ export function initializeAboutMotion({
          NATIVE SCROLL SETTLEMENT
 
          Never snap the user out of the
-         independent footer.
+         footer’s internal scroll area.
       =================================== */
 
     function scheduleNativeSettle() {
@@ -2128,48 +2104,6 @@ export function initializeAboutMotion({
       }
 
       const hash = link.hash;
-
-      /* ===============================
-           CONTACT / FOOTER NAVIGATION
-
-           The footer is not a logical
-           cascade stop.
-        =============================== */
-
-      if (hash === "#contact") {
-        const footer = getFooter();
-
-        if (!footer) {
-          return;
-        }
-
-        event.preventDefault();
-
-        stopTransition();
-
-        resetWheelGesture();
-
-        touchGesture = null;
-
-        const footerPosition =
-          footer.getBoundingClientRect().top + window.scrollY;
-
-        window.scrollTo({
-          top: footerPosition,
-
-          behavior: "instant",
-        });
-
-        ScrollTrigger.update();
-
-        syncFromScroll(true);
-
-        return;
-      }
-
-      /* ===============================
-           EXISTING CASCADE NAVIGATION
-        =============================== */
 
       const logicalStop = NAVIGATION_STOPS[hash] ?? null;
 
@@ -2426,6 +2360,8 @@ export function initializeAboutMotion({
       ScrollTrigger.removeEventListener("refresh", handleRefresh);
 
       master?.kill();
+      footerMotion.destroy();
+      chromaticWash.destroy();
 
       homeTimeline.kill();
 
