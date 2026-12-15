@@ -1,6 +1,8 @@
+> Historical implementation notes. The current scroll architecture and transition configuration are documented in `SCROLL-ENGINE.md`; earlier design descriptions and test results below refer to prior versions.
+
 # Quiet Luxury motion direction
 
-Baseline: corrected footer project. Only `src/components/aboutUS/about-motion.ts` and `src/components/aboutUS/quiet-luxury-motion.ts` have changed in the source. The existing master ScrollTrigger controls all nine segments; existing visual modules remain progress renderers. Home parallax is refined for Magnetic Canvas, About Us retains its typographic handoff, Services gains a six-column (three on mobile) Swiss Panel Grid, company entrance uses Depth Exchange, founder introduction uses a blue Chromatic Wash with a full canvas dissolve, shared portrait remains one portrait, founder exit uses Paper Unstack, existing clients layered motion is retained as Velocity Layers, and the coordinated footer is retained as Monumental Lock. No new dependencies or content changes.
+Baseline: corrected footer project. Only `src/scroll-engine/scroll-controller.ts` and `src/scroll-engine/quiet-luxury-motion.ts` have changed in the source. The existing master ScrollTrigger controls all nine segments; existing visual modules remain progress renderers. Home parallax is refined for Magnetic Canvas, About Us retains its typographic handoff, Services gains a six-column (three on mobile) Swiss Panel Grid, company entrance uses Depth Exchange, founder introduction uses a blue Chromatic Wash with a full canvas dissolve, shared portrait remains one portrait, founder exit uses Paper Unstack, existing clients layered motion is retained as Velocity Layers, and the coordinated footer is retained as Monumental Lock. No new dependencies or content changes.
 
 All durations: 1.3, 1.2, 1.4, 1.5, 1.4, 1.4, 1.3, 1.4, 1.8 seconds. The forward and reverse timing table is centralized in quiet-luxury-motion.ts.
 

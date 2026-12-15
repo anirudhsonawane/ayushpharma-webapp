@@ -6,243 +6,53 @@ import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import {
   initializeFounderMotion,
   initializeFounderEntrance,
-} from "./aboutFOUNDER/founder-motion";
+} from "../components/aboutUS/aboutFOUNDER/founder-motion";
 
-import { initializeCompanyMotion } from "../companyOverview/company-motion";
+import { initializeCompanyMotion } from "../components/companyOverview/company-motion";
 
-import { initializeAboutContentMotion } from "./about-content-motion";
+import { initializeAboutContentMotion } from "../components/aboutUS/about-content-motion";
 
-import { initializeServicesMotion } from "../services/services-motion";
+import { initializeServicesMotion } from "../components/services/services-motion";
 
-import { initializeMethodologyMotion } from "../methodology/methodology-motion";
+import { initializeMethodologyMotion } from "../components/methodology/methodology-motion";
 
 import {
   TRUSTED_CLIENTS_MOTION,
   initializeTrustedClientsReveal,
-} from "../trustedClients/trustedClients-motion";
+} from "../components/trustedClients/trustedClients-motion";
 
-import { initializeFooterMotion } from "../footer/footer-motion";
+import { initializeFooterMotion } from "../components/footer/footer-motion";
 import {
-  QUIET_LUXURY_MOTION,
   initializeAboutServicesExchange,
   initializeFounderSplit,
   depthExchange,
   paperUnstack,
-  initializeChromaticWash,
 } from "./quiet-luxury-motion";
+import {
+  createReverseDepthExchange,
+} from "./reverse-depth-motion";
+
+import {
+  ABOUT_SCROLL_SEGMENTS,
+  CLIENTS_STOP,
+  ABOUT_MOTION,
+  CONTENT_EXCHANGE_MOTION,
+  NAVIGATION_STOPS,
+  QUIET_LUXURY_MOTION,
+  REVERSE_DEPTH_MOTION,
+  REVERSE_TIMING_EXCEPTIONS,
+  REVERSE_RENDER_EXCEPTIONS,
+} from "./scroll-config";
+import type { AboutMotionElements, ScrollDirection, TouchGesture } from "./scroll-types";
+import { clamp, smooth, phase, remap, saveProperties, restoreProperties } from "./scroll-utils";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
-
-/* =========================================
-   AYUSH — MASTER SCROLL CONTROLLER
-
-   0 = Homepage
-   1 = About Us 01
-   2 = About Us 02
-   3 = Our Services
-   4 = Why Choose Us
-   5 = Founder Introduction
-   6 = Founder Profile
-   7 = Our Methodology
-   8 = Trusted Clients
-
-   9 = Monumental Footer
-========================================= */
-
-export const ABOUT_SCROLL_SEGMENTS = 9;
-const CLIENTS_STOP = 8;
-
-/* =========================================
-   MASTER ANIMATION CONTROLS
-========================================= */
-
-const ABOUT_MOTION = {
-  scroll: {
-    distance: 0.85,
-
-    forwardDuration: 1.6,
-    reverseDuration: 1.6,
-
-    ease: "power2.inOut",
-
-    wheelThreshold: 12,
-    wheelReverseThreshold: 36,
-    touchThreshold: 25,
-
-    gestureIdleDelay: 180,
-    settleDelay: 180,
-
-    tolerance: 2,
-    markers: false,
-  },
-
-  parallax: {
-    homeTravel: 36,
-
-    homeScale: 0.98,
-
-    copyTravel: 0.06,
-    wordmarkTravel: 0.03,
-
-    aboutHeadingTravel: 0.08,
-    aboutCopyTravel: 0.13,
-
-    aboutContentStart: 0.22,
-  },
-
-  background: {
-    initialScale: 1.1,
-    initialY: 3,
-
-    duration: 0.95,
-
-    ease: "power2.out",
-  },
-
-  heading: {
-    start: 0.48,
-    duration: 0.435,
-
-    ease: "power4.out",
-  },
-
-  signature: {
-    start: 0.65,
-    duration: 0.35,
-    distance: 18,
-
-    ease: "power3.out",
-  },
-};
-
-/* =========================================
-   SERVICES -> WHY CHOOSE US
-========================================= */
-
-export const CONTENT_EXCHANGE_MOTION = {
-  forwardDuration: 1.2,
-  reverseDuration: 1.2,
-
-  ease: "none",
-
-  heading: {
-    start: 0,
-    end: 0.4,
-    travel: 15,
-  },
-
-  cards: {
-    start: 0,
-    duration: 0.38,
-    stagger: 0.035,
-    travel: 12,
-  },
-
-  canvas: {
-    start: 0.25,
-    end: 0.78,
-  },
-
-  company: {
-    start: 0.2,
-    end: 1,
-  },
-};
-
-/* =========================================
-   NAVIGATION CONFIGURATION
-
-   Footer navigation uses these same
-   logical scroll destinations.
-========================================= */
-
-const NAVIGATION_STOPS: Record<string, number> = {
-  "#home": 0,
-  "#about": 1,
-  "#services": 3,
-  "#experts": 6,
-  "#founder-profile-title": 6,
-  "#methodology": 7,
-  "#trusted-clients": 8,
-  "#contact": 9,
-};
-
-/* =========================================
-   TYPES
-========================================= */
-
-type AboutMotionElements = {
-  section: HTMLElement;
-  stage: HTMLElement;
-  background: HTMLElement;
-  headingWords: HTMLElement[];
-  signature: HTMLElement;
-};
-
-type ScrollDirection = 1 | -1;
-
-type TouchGesture = {
-  startX: number;
-  startY: number;
-  consumed: boolean;
-};
-
-type SavedProperty = {
-  property: string;
-  value: string;
-  priority: string;
-};
-
-/* =========================================
-   UTILITIES
-========================================= */
-
-function clamp(value: number) {
-  return Math.max(0, Math.min(1, value));
-}
-
-function smooth(value: number) {
-  const progress = clamp(value);
-
-  return progress * progress * (3 - 2 * progress);
-}
-
-function phase(progress: number, start: number, end: number) {
-  return smooth((progress - start) / Math.max(0.00001, end - start));
-}
-
-function remap(progress: number, start: number, end: number) {
-  return clamp((progress - start) / Math.max(0.00001, end - start));
-}
-
-function saveProperties(
-  element: HTMLElement,
-  properties: string[],
-): SavedProperty[] {
-  return properties.map((property) => ({
-    property,
-
-    value: element.style.getPropertyValue(property),
-
-    priority: element.style.getPropertyPriority(property),
-  }));
-}
-
-function restoreProperties(element: HTMLElement, properties: SavedProperty[]) {
-  properties.forEach(({ property, value, priority }) => {
-    if (value) {
-      element.style.setProperty(property, value, priority);
-    } else {
-      element.style.removeProperty(property);
-    }
-  });
-}
 
 /* =========================================
    INITIALIZE MASTER SCROLL CONTROLLER
 ========================================= */
 
-export function initializeAboutMotion({
+export function initializeScrollController({
   section,
   stage,
   background,
@@ -400,6 +210,10 @@ export function initializeAboutMotion({
     let recoveryFrame: number | null = null;
 
     let lastLogicalPosition = -1;
+    let activeVisualSegment = -1;
+    let visualDirection: ScrollDirection = 1;
+    const reverseDepth = createReverseDepthExchange(section);
+    let reverseSnapshotSegment = -1;
 
     let scrollTween: gsap.core.Tween | null = null;
 
@@ -596,7 +410,7 @@ export function initializeAboutMotion({
       section,
       clientCard,
     );
-    const chromaticWash = initializeChromaticWash(section);
+
     const aboutServicesExchange = initializeAboutServicesExchange(
       stage,
       heading,
@@ -778,8 +592,7 @@ export function initializeAboutMotion({
       /* WHY CHOOSE US -> FOUNDER */
 
       const founderProgress = clamp(progress - 3);
-      founderEntrance.render(founderProgress);
-      chromaticWash.render(founderProgress);
+      const founderMask = founderEntrance.render(founderProgress);
 
       /* SHARED FOUNDER PORTRAIT */
 
@@ -853,8 +666,8 @@ export function initializeAboutMotion({
             willChange = "transform";
           }
         } else if (isFounderEntrance && index === 3) {
-          // A full-canvas dissolve under the brief blue wash.
-          willChange = "opacity";
+          mask = founderMask;
+          willChange = "clip-path";
         } else if (isMethodologyReveal) {
           if (index === 3) {
             zIndex = 5;
@@ -892,7 +705,7 @@ export function initializeAboutMotion({
 
         if (index === 3) {
           panel.style.opacity = isFounderEntrance
-            ? String(smooth(founderProgress))
+            ? "1"
             : (originalPanelStyles[index].find(
                 (item) => item.property === "opacity",
               )?.value ?? "");
@@ -1266,6 +1079,124 @@ export function initializeAboutMotion({
          Shared footer segment.
       =================================== */
 
+    /* Render the approved forward choreography at any logical position.
+       Reverse transitions reuse these stable endpoint states. */
+    function renderScene(logical: number) {
+      const firstSegment = clamp(logical);
+      homeTimeline.progress(firstSegment, true);
+      renderVerticalReveal(Math.max(0, logical - 1));
+      renderHomeParallax(firstSegment);
+      footerMotion.render(clamp(logical - CLIENTS_STOP));
+    }
+
+    function clearReverseVisual() {
+      reverseDepth.clear();
+      reverseSnapshotSegment = -1;
+    }
+
+    function renderReverseDepth(segment: number, p: number) {
+      // Undo only the previous frame's temporary geometry before rendering.
+      reverseDepth.restoreFrame();
+      const depth = depthExchange(p);
+
+      // The founder cover and profile share one DOM scene. Capture only
+      // the outgoing profile; the real portrait and client carousel stay mounted.
+      if (segment === 5 && reverseSnapshotSegment !== segment) {
+        reverseDepth.removeSnapshot();
+        renderScene(segment + 1);
+        reverseDepth.capture(founder);
+        reverseSnapshotSegment = segment;
+      }
+
+      // Keep the destination's internal animation at its completed state.
+      renderScene(segment);
+      if (segment >= 4 && segment <= 7) {
+        reverseDepth.set(
+          section,
+          "background-color",
+          segment === 5 ? "#071a3d" : "#ffffff",
+        );
+        reverseDepth.set(section, "background-image", "none");
+      }
+      switch (segment) {
+        case 0: {
+          // About Us 01 slides down; the homepage settles underneath.
+          homeTimeline.progress(1, true);
+          reverseDepth.set(
+            stickyViewport,
+            "background-color",
+            getComputedStyle(heroBackground).backgroundColor,
+          );
+          reverseDepth.set(home, "z-index", "auto");
+          reverseDepth.set(section, "z-index", "2");
+          reverseDepth.set(section, "translate", "none");
+          homeLayers.forEach((layer) => {
+            reverseDepth.set(layer, "translate", `0 ${-8 * p}%`);
+            reverseDepth.set(layer, "scale", String(1 - 0.045 * p));
+          });
+          reverseDepth.panel(section, depth.incoming, 2);
+          break;
+        }
+        case 4:
+          // Why Us remains fully composed; founder exits as a full canvas.
+          founderEntrance.render(1);
+          founderMotion.render(0);
+          reverseDepth.panel(company, depth.outgoing, 3);
+          reverseDepth.panel(founder, depth.incoming, 4);
+          break;
+        case 5:
+          // Founder cover and profile share one physical portrait. The
+          // temporary outgoing profile is decorative and inaccessible.
+          reverseDepth.panel(founder, depth.outgoing, 4);
+          reverseDepth.moveSnapshot(depth.incoming, 5);
+          break;
+        case 6:
+          methodologyMotion.render(1);
+          reverseDepth.panel(founder, depth.outgoing, 4);
+          reverseDepth.panel(methodology, depth.incoming, 5);
+          break;
+        case 7: {
+          // The clients strip occupies only 45% of the viewport. A full-page
+          // clone would repeat Methodology. Exchange these live layers at
+          // their real seam, with a restrained depth shift inside Methodology.
+          const height = clientsConfig.sectionHeight;
+          trustedClientsReveal.render(p);
+          reverseDepth.panel(
+            methodology,
+            `translate3d(0, ${-height * p}%, 0)`,
+            5,
+          );
+          reverseDepth.panel(
+            trustedClients,
+            `translate3d(0, ${(1 - p) * 100}%, 0)`,
+            6,
+          );
+          const content = methodology.querySelector<HTMLElement>(
+            ".methodology-content",
+          );
+          if (content) {
+            reverseDepth.set(
+              content,
+              "scale",
+              String(1 - 0.045 * Math.sin(Math.PI * p)),
+            );
+            reverseDepth.set(content, "transform-origin", "center center");
+          }
+          break;
+        }
+        case 8:
+          // Complete the existing footer renderer before exchanging the
+          // two full-size canvases; no independent footer ScrollTrigger.
+          footerMotion.render(1);
+          reverseDepth.panel(section, depth.outgoing, 1);
+          reverseDepth.panel(footerPanel, depth.incoming, 1);
+          reverseDepth.set(stickyViewport, "background-color", "#ffffff");
+          reverseDepth.set(footerPanel, "overflow", "hidden");
+          reverseDepth.disable(footerPanel);
+          break;
+      }
+    }
+
     function syncFromScroll(force = false, trigger = master) {
       if (!isControllerAvailable() || !trigger) {
         return;
@@ -1291,20 +1222,35 @@ export function initializeAboutMotion({
         return;
       }
 
-      const firstSegment = clamp(logical);
+      // Lock the visual direction per segment, not per wheel event.
+      // A queued reversal or resize cannot swap effects mid-transition.
+      const segment = Math.floor(logical);
+      const fraction = logical - segment;
+      const interior = fraction > 0 && segment < segmentCount;
 
-      /* ORIGINAL ABOUT REVEAL */
-
-      homeTimeline.progress(firstSegment, true);
-
-      /* EXISTING SUBSEQUENT SECTIONS */
-
-      renderVerticalReveal(Math.max(0, logical - 1));
-
-      /* EXISTING LAYERED PARALLAX */
-
-      renderHomeParallax(firstSegment);
-      footerMotion.render(clamp(logical - CLIENTS_STOP));
+      if (!interior) {
+        clearReverseVisual();
+        activeVisualSegment = -1;
+        renderScene(logical);
+      } else {
+        if (activeVisualSegment !== segment) {
+          clearReverseVisual();
+          activeVisualSegment = segment;
+          visualDirection =
+            lastLogicalPosition >= 0 && logical < lastLogicalPosition ? -1 : 1;
+        }
+        // About Us 02 -> About Us 01 is deliberately unchanged.
+        // Segments 2 and 3 already use the requested Depth Exchange.
+        const customReverse =
+          visualDirection === -1 &&
+          !REVERSE_RENDER_EXCEPTIONS.includes(segment);
+        if (customReverse) {
+          renderReverseDepth(segment, fraction);
+        } else {
+          clearReverseVisual();
+          renderScene(logical);
+        }
+      }
 
       /* ===============================
            NEW — FOOTER TOUCH HANDOFF
@@ -1530,7 +1476,11 @@ export function initializeAboutMotion({
 
       const motion = QUIET_LUXURY_MOTION[next.segment];
       if (!motion) return;
-      const duration = motion.duration;
+      const timing =
+        direction === -1 && !REVERSE_TIMING_EXCEPTIONS.includes(next.segment)
+          ? REVERSE_DEPTH_MOTION
+          : motion;
+      const duration = timing.duration;
 
       const tween = gsap.to(window, {
         scrollTo: {
@@ -1541,7 +1491,7 @@ export function initializeAboutMotion({
 
         duration,
 
-        ease: motion.ease,
+        ease: timing.ease,
 
         overwrite: "auto",
 
@@ -2360,8 +2310,8 @@ export function initializeAboutMotion({
       ScrollTrigger.removeEventListener("refresh", handleRefresh);
 
       master?.kill();
+      reverseDepth.destroy();
       footerMotion.destroy();
-      chromaticWash.destroy();
       aboutServicesExchange.destroy();
       founderSplit.destroy();
 

@@ -3,7 +3,8 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import { ABOUT_SCROLL_SEGMENTS, initializeAboutMotion } from "./about-motion";
+import { ABOUT_SCROLL_SEGMENTS } from "../../scroll-engine/scroll-config";
+import { initializeScrollController } from "../../scroll-engine/scroll-controller";
 
 import Services from "../services/services";
 
@@ -500,7 +501,7 @@ export default function AboutUs() {
         return;
       }
 
-      cleanupMotion = initializeAboutMotion({
+      cleanupMotion = initializeScrollController({
         section,
         stage,
         background,

@@ -1,3 +1,5 @@
+> Historical implementation notes. The current scroll architecture and transition configuration are documented in `SCROLL-ENGINE.md`; earlier design descriptions and test results below refer to prior versions.
+
 # Footer integration — coordinated GSAP parallax
 
 The supplied project now uses nine master transitions (ten stops). Trusted Clients remains stop 8; the Monumental Wordmark footer is stop 9. Its 1.8-second transition is driven by the existing master scroll controller, with a five-percent overlap and separate client-content and wordmark motion. No independent footer ScrollTrigger remains. Other section timing values and the continuously moving client carousel were not changed.
@@ -5,7 +7,7 @@ The supplied project now uses nine master transitions (ten stops). Trusted Clien
 ## Changed source files
 
 - `src/app/page.tsx`: place Footer inside the shared sticky viewport.
-- `src/components/aboutUS/about-motion.ts`: integrate stop 9, preserve existing panel indexing, map contact navigation, hand off to internal footer scrolling at the final stop, and restore state on cleanup.
+- `src/scroll-engine/scroll-controller.ts`: integrate stop 9, preserve existing panel indexing, map contact navigation, hand off to internal footer scrolling at the final stop, and restore state on cleanup.
 - `src/components/footer/footer-motion.ts`: reversible timeline renderer controlled by the master scroll progress.
 - `src/components/footer/footer.tsx`: remove independent animation initialization; avoid distorting subtitle glyphs.
 - `src/components/footer/footerStyle.css`: coordinated layer positioning, responsive height, and scrollable footer when content exceeds the viewport.
