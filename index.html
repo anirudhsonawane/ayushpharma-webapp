@@ -40,13 +40,28 @@
 
       window.__introFallbackTriggered = false;
 
-      window.__loaderFallback = setTimeout(() => {
+      function emergencyIntroFallback() {
+        const html = document.documentElement;
+
+        if (!html.classList.contains("is-loading")) {
+          return;
+        }
+
+        /*
+      Do not force the intro to finish
+      while the website is opening in
+      a background tab.
+    */
+
+        if (document.hidden) {
+          window.__loaderFallback = setTimeout(emergencyIntroFallback, 1000);
+
+          return;
+        }
+
         window.__introFallbackTriggered = true;
 
-        document.documentElement.classList.remove(
-          "is-loading",
-          "is-kinetic-ready",
-        );
+        html.classList.remove("is-loading", "is-kinetic-ready");
 
         const loader = document.getElementById("preloader");
 
@@ -61,7 +76,9 @@
         }
 
         window.dispatchEvent(new CustomEvent("intro:complete"));
-      }, 8000);
+      }
+
+      window.__loaderFallback = setTimeout(emergencyIntroFallback, 15000);
     </script>
 
     <style>

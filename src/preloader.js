@@ -5,50 +5,60 @@ import { initializeLandingMotion } from "./components/landing-pg/landing-motion"
 
    KINETIC TYPOGRAPHY PRELOADER
 
-   Background:
-   Ocean Blue & Teal CSS Gradient
+   FIRST VISIT FIX
+
+   - Cold cache compatibility
+   - Slow network compatibility
+   - Safari compatibility improvements
+   - Background tab compatibility
+   - Existing GSAP animations preserved
 ======================================== */
 
+const PRELOADER_CONFIG = {
+  assetTimeout: 4500,
+
+  animationFallback: 10000,
+
+  minimumPaintFrames: 2,
+};
+
+let initializationStarted = false;
+
 /* ========================================
-   ASSET LOADING CONFIGURATION
-======================================== */
+   WAIT FOR FONT ASSETS
 
-const ASSET_TIMEOUT_MS = 2200;
-
-/* ========================================
-   PREPARE LANDING ASSETS
-
-   The background is generated using CSS.
-
-   Only the existing Surgena navbar font
-   needs to be loaded before the intro.
+   Font loading failure must not prevent
+   the entire preloader from playing.
 ======================================== */
 
 async function prepareAssets() {
+  if (!document.fonts) {
+    return false;
+  }
+
   let timeout;
 
   try {
     return await Promise.race([
-      /* WAIT FOR NAVBAR FONT */
-
       document.fonts
         .load('400 32px "Surgena"')
         .then((fonts) => fonts.length > 0)
         .catch(() => false),
 
-      /* PREVENT INDEFINITE LOADING */
-
       new Promise((resolve) => {
-        timeout = setTimeout(() => resolve(false), ASSET_TIMEOUT_MS);
+        timeout = window.setTimeout(
+          () => resolve(false),
+          PRELOADER_CONFIG.assetTimeout,
+        );
       }),
     ]);
   } finally {
-    clearTimeout(timeout);
+    window.clearTimeout(timeout);
   }
 }
 
 /* ========================================
-   KINETIC PRELOADER CONTROLLER
+   PRELOADER CONTROLLER
 ======================================== */
 
 export async function initializePreloader() {
@@ -64,43 +74,52 @@ export async function initializePreloader() {
      PREVENT DUPLICATE INITIALIZATION
   ====================================== */
 
-  if (!html.classList.contains("is-loading")) {
+  if (initializationStarted || !html.classList.contains("is-loading")) {
     return;
   }
 
-  let motion;
+  initializationStarted = true;
+
+  let motion = null;
 
   let completed = false;
+
+  let assetsReady = false;
+
+  let starting = false;
+
+  let playing = false;
+
+  let animationFallback;
+
+  let paintFrame = 0;
 
   const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   /* ======================================
      COMPLETE INTRO
 
-     Restore interaction and trigger
-     existing downstream scroll animations.
+     Restore the normal website.
+
+     Dispatch intro:complete only once
+     so the existing master GSAP scroll
+     controller initializes correctly.
   ====================================== */
 
-  const finish = (announce = true) => {
+  function finish(announce = true) {
     if (completed) {
       return;
     }
 
     completed = true;
 
-    /* Clean up the intro GSAP timeline. */
+    window.clearTimeout(window.__loaderFallback);
 
-    motion?.dispose();
+    window.clearTimeout(animationFallback);
 
-    /* Remove emergency fallback. */
+    window.cancelAnimationFrame(paintFrame);
 
-    clearTimeout(window.__loaderFallback);
-
-    /* ====================================
-       REMOVE TEMPORARY EVENT LISTENERS
-    ==================================== */
-
-    window.removeEventListener("resize", onResize);
+    /* REMOVE TEMPORARY LISTENERS */
 
     window.removeEventListener("keydown", onKeydown);
 
@@ -110,9 +129,15 @@ export async function initializePreloader() {
 
     preference.removeEventListener("change", onPreference);
 
-    /* ====================================
-       RESTORE NORMAL WEBSITE STATE
-    ==================================== */
+    /* CLEAN UP GSAP */
+
+    try {
+      motion?.dispose();
+    } catch (error) {
+      console.warn("Preloader cleanup:", error);
+    }
+
+    /* RESTORE NORMAL WEBSITE */
 
     html.classList.remove("is-loading", "is-kinetic-ready");
 
@@ -124,76 +149,175 @@ export async function initializePreloader() {
       website.inert = false;
     }
 
-    /* ====================================
-       ANNOUNCE INTRO COMPLETION
-
-       Required by existing navbar,
-       About Us and scroll controllers.
-    ==================================== */
+    /* START EXISTING SCROLL ANIMATIONS */
 
     if (announce) {
       window.dispatchEvent(new CustomEvent("intro:complete"));
     }
-  };
+  }
 
   /* ======================================
      SAFETY HANDLERS
   ====================================== */
 
-  const onResize = () => {
-    finish();
-  };
-
-  /* ESCAPE KEY — SKIP INTRO */
-
-  const onKeydown = (event) => {
+  function onKeydown(event) {
     if (event.key === "Escape") {
       finish();
     }
-  };
+  }
 
-  /* EMERGENCY FALLBACK */
-
-  const onFallback = () => {
+  function onFallback() {
     finish(false);
-  };
+  }
 
-  /* TAB VISIBILITY CHANGE */
-
-  const onVisibility = () => {
-    if (document.hidden) {
-      finish();
-    }
-  };
-
-  /* ACCESSIBILITY PREFERENCE CHANGE */
-
-  const onPreference = () => {
+  function onPreference() {
     if (preference.matches) {
       finish();
     }
-  };
+  }
 
   /* ======================================
-     REGISTER FALLBACK LISTENERS
+     BACKGROUND TAB COMPATIBILITY
+
+     Do not skip the preloader simply
+     because the website opens in a
+     background browser tab.
+
+     Start when the tab becomes visible.
   ====================================== */
 
-  window.addEventListener("intro:complete", onFallback);
+  function onVisibility() {
+    if (!document.hidden && assetsReady && !playing && !completed) {
+      startIntro();
+    }
+  }
+
+  /* ======================================
+     START KINETIC INTRO
+  ====================================== */
+
+  function startIntro() {
+    if (completed || starting || playing || !assetsReady || document.hidden) {
+      return;
+    }
+
+    if (preference.matches) {
+      finish();
+
+      return;
+    }
+
+    starting = true;
+
+    let frames = 0;
+
+    /* ====================================
+       FIRST PAINT SYNCHRONIZATION
+
+       Allow the browser to calculate
+       the actual landing page geometry
+       before initializing GSAP.
+
+       Prevent premature first-visit
+       animation initialization.
+    ==================================== */
+
+    function prepareFrame() {
+      if (completed) {
+        return;
+      }
+
+      if (document.hidden) {
+        starting = false;
+
+        return;
+      }
+
+      if (preference.matches) {
+        finish();
+
+        return;
+      }
+
+      frames++;
+
+      if (frames < PRELOADER_CONFIG.minimumPaintFrames) {
+        paintFrame = window.requestAnimationFrame(prepareFrame);
+
+        return;
+      }
+
+      /* ==================================
+         INITIALIZE EXISTING GSAP INTRO
+      ================================== */
+
+      try {
+        motion = initializeLandingMotion(
+          page,
+
+          () => finish(),
+        );
+
+        playing = true;
+
+        starting = false;
+
+        /* ==================================
+           REVEAL THE REAL HOMEPAGE
+
+           GSAP has already prepared
+           the initial typography states.
+
+           No unanimated landing-page flash.
+        ================================== */
+
+        html.classList.add("is-kinetic-ready");
+
+        /* EMERGENCY ANIMATION FALLBACK */
+
+        animationFallback = window.setTimeout(
+          () => finish(),
+
+          PRELOADER_CONFIG.animationFallback,
+        );
+
+        /* PLAY EXISTING ANIMATION */
+
+        motion.play();
+      } catch (error) {
+        console.error("Kinetic preloader initialization failed:", error);
+
+        finish();
+      }
+    }
+
+    paintFrame = window.requestAnimationFrame(prepareFrame);
+  }
+
+  /* ======================================
+     REGISTER EVENT LISTENERS
+  ====================================== */
 
   window.addEventListener("keydown", onKeydown);
 
-  /* ======================================
-     INTRO SKIP CONDITIONS
+  window.addEventListener("intro:complete", onFallback);
 
-     Respect reduced motion,
-     deep links and restored scroll states.
+  document.addEventListener("visibilitychange", onVisibility);
+
+  preference.addEventListener("change", onPreference);
+
+  /* ======================================
+     VALID SKIP CONDITIONS
+
+     Preserve accessibility and
+     navigation to specific sections.
   ====================================== */
 
   if (
     !page ||
     !website ||
+    !loader ||
     preference.matches ||
-    document.hidden ||
     (location.hash && location.hash !== "#home") ||
     window.scrollY > 1
   ) {
@@ -203,67 +327,50 @@ export async function initializePreloader() {
   }
 
   /* ======================================
-     PREPARE REQUIRED ASSETS
+     TAKE OWNERSHIP OF THE PRELOADER
 
-     No background image loading.
-     No canvas initialization.
+     The application has initialized.
+
+     The original HTML emergency timer
+     must no longer interrupt the intro.
   ====================================== */
 
-  const ready = await prepareAssets();
+  window.clearTimeout(window.__loaderFallback);
+
+  /* ======================================
+     PREPARE FONT ASSETS
+  ====================================== */
+
+  const fontLoaded = await prepareAssets();
 
   if (completed) {
     return;
   }
 
+  if (!fontLoaded) {
+    console.warn(
+      "Surgena font loading exceeded the timeout. Continuing kinetic intro.",
+    );
+  }
+
   /* ======================================
-     VERIFY INTRO CAN START
+     IMPORTANT FIRST VISIT FIX
+
+     Do not skip the preloader if
+     font loading times out.
   ====================================== */
 
-  if (!ready || preference.matches || document.hidden || window.scrollY > 1) {
+  assetsReady = true;
+
+  if (preference.matches) {
     finish();
 
     return;
   }
 
   /* ======================================
-     INITIALIZE KINETIC TYPOGRAPHY
+     START WHEN THE TAB IS VISIBLE
   ====================================== */
 
-  try {
-    motion = initializeLandingMotion(page, () => finish());
-
-    /* ====================================
-       REVEAL THE ACTUAL HOMEPAGE
-
-       Both backgrounds use the same
-       --ap-hero-background CSS variable.
-
-       This prevents a colour change
-       during the intro transition.
-    ==================================== */
-
-    html.classList.add("is-kinetic-ready");
-
-    /* ====================================
-       REGISTER SAFETY LISTENERS
-    ==================================== */
-
-    window.addEventListener("resize", onResize, {
-      passive: true,
-    });
-
-    document.addEventListener("visibilitychange", onVisibility);
-
-    preference.addEventListener("change", onPreference);
-
-    /* ====================================
-       PLAY THE EXISTING GSAP TIMELINE
-    ==================================== */
-
-    motion.play();
-  } catch (error) {
-    finish();
-
-    console.error("Kinetic intro skipped:", error);
-  }
+  startIntro();
 }
