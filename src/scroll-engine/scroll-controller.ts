@@ -163,7 +163,13 @@ export function initializeScrollController({
   if (!footer || !clientCard) return () => {};
   const footerPanel: HTMLElement = footer;
 
-  const heroCopy = home.querySelector<HTMLElement>(".landing-editorial-copy");
+  const heroCopy = home.querySelector<HTMLElement>(
+    ".landing-editorial-copy",
+  );
+
+  const heroScroll = home.querySelector<HTMLElement>(
+    ".landing-editorial-scroll",
+  );
 
   const heroWordmark = home.querySelector<HTMLElement>(
     ".landing-kinetic-wordmark",
@@ -266,6 +272,8 @@ export function initializeScrollController({
 
     let homeParallaxActive = false;
 
+    let monumentalCurtain: HTMLDivElement | null = null;
+
     const events = new AbortController();
 
     /* ===================================
@@ -307,12 +315,19 @@ export function initializeScrollController({
     const parallaxTextLayers = [
       heroCopy,
       heroWordmark,
+      heroScroll,
       heading,
       aboutIntro,
     ].filter((element): element is HTMLElement => element !== null);
 
     const originalParallaxTextStyles = parallaxTextLayers.map((element) =>
-      saveProperties(element, ["translate", "opacity"]),
+      saveProperties(element, [
+        "translate",
+        "opacity",
+        "scale",
+        "transform-origin",
+        "will-change",
+      ]),
     );
 
     const originalHeroInert = heroContent.inert;
@@ -804,6 +819,10 @@ export function initializeScrollController({
       =================================== */
 
     function restoreHomeParallax() {
+      monumentalCurtain?.remove();
+
+      monumentalCurtain = null;
+
       restoreProperties(home, originalHomeStack);
 
       restoreProperties(section, originalAboutStack);
@@ -830,19 +849,62 @@ export function initializeScrollController({
     /* ===================================
          HOMEPAGE -> ABOUT US 01
 
-         EXISTING LAYERED PARALLAX
+         MONUMENTAL HANDOFF
       =================================== */
+
 
     function renderHomeParallax(value: number) {
       const progress = clamp(value);
 
-      const motion = ABOUT_MOTION.parallax;
+      /* ===================================
+         TRANSITION CONFIGURATION
+      =================================== */
+
+      const motion = {
+        editorial: {
+          start: 0,
+          end: 0.30,
+          travel: 36,
+        },
+
+        wordmark: {
+          start: 0.08,
+          end: 0.64,
+
+          desktopScale: 2.8,
+          desktopTravel: 0.48,
+
+          mobileScale: 1.55,
+          mobileTravel: 0.28,
+        },
+
+        curtain: {
+          start: 0.48,
+          covered: 0.78,
+
+          revealStart: 0.80,
+          revealEnd: 1,
+        },
+
+        incoming: {
+          start: 0.76,
+          end: 1,
+
+          headingTravel: 44,
+          copyTravel: 32,
+        },
+      };
 
       const complete = progress >= 1;
 
       const active = progress > 0 && !complete;
 
-      /* START / END STATES */
+      /* ===================================
+         01 — STABLE ENDPOINTS
+
+         0 = Original homepage
+         1 = Original About Us
+      =================================== */
 
       if (!active) {
         if (homeParallaxActive) {
@@ -850,7 +912,10 @@ export function initializeScrollController({
         }
 
         homeLayers.forEach((layer, index) => {
-          restoreProperties(layer, originalHomeStyles[index]);
+          restoreProperties(
+            layer,
+            originalHomeStyles[index],
+          );
 
           if (complete) {
             layer.style.visibility = "hidden";
@@ -859,120 +924,359 @@ export function initializeScrollController({
           }
         });
 
-        heroContent.inert = complete || originalHeroInert;
+        heroContent.inert =
+          complete || originalHeroInert;
 
-        track.style.setProperty("--ayush-home-mask", "inset(0%)");
+        track.style.setProperty(
+          "--ayush-home-mask",
+          "inset(0%)",
+        );
 
         return;
       }
 
-      /* INITIALIZE TEMPORARY LAYERING */
+      /* ===================================
+         02 — INITIALIZE MONUMENTAL CANVAS
+
+         Reuse the existing pinned
+         cascade viewport.
+
+         No additional ScrollTrigger.
+         No duplicate wordmark.
+         No replacement homepage.
+      =================================== */
 
       if (!homeParallaxActive) {
-        const backgroundStyles = getComputedStyle(heroBackground);
+        stickyViewport.style.isolation =
+          "isolate";
 
-        stickyViewport.style.isolation = "isolate";
+        home.style.isolation = "isolate";
 
-        stickyViewport.style.backgroundColor = backgroundStyles.backgroundColor;
+        home.style.zIndex = "2";
 
-        stickyViewport.style.backgroundImage = backgroundStyles.backgroundImage;
-
-        stickyViewport.style.backgroundPosition =
-          backgroundStyles.backgroundPosition;
-
-        stickyViewport.style.backgroundSize = backgroundStyles.backgroundSize;
-
-        stickyViewport.style.backgroundRepeat =
-          backgroundStyles.backgroundRepeat;
-
-        home.style.isolation = "auto";
-
-        home.style.zIndex = "auto";
+        section.style.zIndex = "1";
 
         heroBackground.style.zIndex = "0";
 
         heroContent.style.zIndex = "1";
 
-        section.style.zIndex = "2";
+        const curtain =
+          document.createElement("div");
 
-        section.style.willChange = "translate";
+        curtain.className =
+          "monumental-handoff-curtain";
+
+        curtain.setAttribute(
+          "aria-hidden",
+          "true",
+        );
+
+        Object.assign(curtain.style, {
+          position: "absolute",
+          inset: "0",
+          width: "100%",
+          height: "100%",
+          zIndex: "3",
+
+          backgroundColor: "#ffffff",
+
+          pointerEvents: "none",
+
+          opacity: "0",
+
+          clipPath:
+            "inset(100% 0 0 0)",
+
+          transition: "none",
+
+          willChange:
+            "clip-path, opacity",
+        });
+
+        home.appendChild(curtain);
+
+        monumentalCurtain = curtain;
 
         homeParallaxActive = true;
       }
 
-      track.style.setProperty("--ayush-home-mask", "inset(0%)");
+      /* ===================================
+         03 — MOBILE PERFORMANCE MODE
 
-      /* OUTGOING HOMEPAGE */
+         Mobile uses less expansion,
+         shorter movement and an opacity
+         curtain instead of a large
+         continuously animated clip mask.
+      =================================== */
 
-      const scale = 1 + (motion.homeScale - 1) * progress;
+      const mobile =
+        viewportWidth <= 768 ||
+        (
+          touchDevice &&
+          window.matchMedia(
+            "(pointer: coarse)",
+          ).matches
+        );
+
+      const height = Math.max(
+        1,
+        stage.clientHeight,
+      );
+
+      const targetScale = mobile
+        ? motion.wordmark.mobileScale
+        : motion.wordmark.desktopScale;
+
+      const targetTravel = mobile
+        ? motion.wordmark.mobileTravel
+        : motion.wordmark.desktopTravel;
+
+      /* ===================================
+         04 — PHASE PROGRESS
+
+         Pure progress-driven rendering.
+
+         Both directions use the same
+         mathematical animation states.
+      =================================== */
+
+      const withdrawal = phase(
+        progress,
+        motion.editorial.start,
+        motion.editorial.end,
+      );
+
+      const expansion = phase(
+        progress,
+        motion.wordmark.start,
+        motion.wordmark.end,
+      );
+
+      const curtainCover = phase(
+        progress,
+        motion.curtain.start,
+        motion.curtain.covered,
+      );
+
+      const curtainReveal = phase(
+        progress,
+        motion.curtain.revealStart,
+        motion.curtain.revealEnd,
+      );
+
+      const outgoingOpacity =
+        1 - phase(progress, 0.76, 0.80);
+
+      const incomingProgress = phase(
+        progress,
+        motion.incoming.start,
+        motion.incoming.end,
+      );
+
+      /* ===================================
+         05 — ORIGINAL HOMEPAGE LAYERS
+
+         Keep the hero stationary.
+         The wordmark alone provides
+         the main cinematic movement.
+      =================================== */
+
+      track.style.setProperty(
+        "--ayush-home-mask",
+        "inset(0%)",
+      );
 
       homeLayers.forEach((layer) => {
         layer.style.visibility = "visible";
 
-        layer.style.opacity = "1";
+        layer.style.opacity = String(
+          outgoingOpacity,
+        );
 
         layer.style.clipPath = "none";
 
-        layer.style.setProperty("-webkit-clip-path", "none");
-
-        layer.style.transformOrigin = "center center";
+        layer.style.setProperty(
+          "-webkit-clip-path",
+          "none",
+        );
 
         layer.style.setProperty(
           "translate",
-          `0 ${-motion.homeTravel * progress}%`,
+          "none",
         );
 
-        layer.style.setProperty("scale", String(scale));
+        layer.style.setProperty(
+          "scale",
+          "none",
+        );
 
-        layer.style.willChange = "translate, scale";
+        layer.style.willChange = "opacity";
       });
+
+      /* Keep the actual navbar independent. */
 
       heroContent.inert = true;
 
-      /* INCOMING ABOUT US */
+      /* ===================================
+         06 — EDITORIAL WITHDRAWAL
 
-      section.style.setProperty("translate", `0 ${(1 - progress) * 100}%`);
+         Since 2012,
+         Built on experience.
+         Defined by excellence.
+         Let's Connect.
+      =================================== */
 
-      /* RESPONSIVE PARALLAX DISTANCES */
+      if (heroCopy) {
+        heroCopy.style.opacity = String(
+          1 - withdrawal,
+        );
 
-      const width = stage.clientWidth;
+        heroCopy.style.setProperty(
+          "translate",
+          "0 " +
+            (
+              -motion.editorial.travel *
+              withdrawal *
+              (mobile ? 0.6 : 1)
+            ) +
+            "px",
+        );
 
-      const height = stage.clientHeight;
+        heroCopy.style.willChange =
+          "translate, opacity";
+      }
 
-      const distance = (ratio: number) =>
-        Math.min(width * ratio, height * 0.22);
+      /* Withdraw the scroll indicator. */
 
-      const settle = phase(progress, motion.aboutContentStart, 1);
+      if (heroScroll) {
+        heroScroll.style.opacity = String(
+          1 - withdrawal,
+        );
 
-      /* HOMEPAGE HEADLINE */
+        heroScroll.style.setProperty(
+          "translate",
+          "0 " + (-18 * withdrawal) + "px",
+        );
 
-      heroCopy?.style.setProperty(
-        "translate",
-        `0 ${-distance(motion.copyTravel) * progress}px`,
-      );
+        heroScroll.style.willChange =
+          "translate, opacity";
+      }
 
-      /* HOMEPAGE WORDMARK */
+      /* ===================================
+         07 — MONUMENTAL WORDMARK EXPANSION
 
-      heroWordmark?.style.setProperty(
-        "translate",
-        `0 ${-distance(motion.wordmarkTravel) * progress}px`,
-      );
+         Animate the original Surgena
+         wordmark without modifying its
+         responsive font-size calculations.
 
-      /* ABOUT US HEADING */
+         Individual CSS transforms avoid
+         overwriting the GSAP preloader's
+         original transform property.
+      =================================== */
+
+      if (heroWordmark) {
+        const scale =
+          1 + (targetScale - 1) * expansion;
+
+        const verticalTravel =
+          -height * targetTravel * expansion;
+
+        heroWordmark.style.setProperty(
+          "transform-origin",
+          "center center",
+        );
+
+        heroWordmark.style.setProperty(
+          "translate",
+          "0 " + verticalTravel + "px",
+        );
+
+        heroWordmark.style.setProperty(
+          "scale",
+          String(scale),
+        );
+
+        heroWordmark.style.willChange =
+          "translate, scale";
+      }
+
+      /* ===================================
+         08 — CHROMATIC EXCHANGE
+
+         Desktop:
+         White architectural curtain.
+
+         Mobile:
+         Lightweight white opacity wash.
+      =================================== */
+
+      if (monumentalCurtain) {
+        if (mobile) {
+          monumentalCurtain.style.clipPath =
+            "none";
+
+          monumentalCurtain.style.opacity =
+            String(
+              curtainCover *
+              (1 - curtainReveal),
+            );
+
+          monumentalCurtain.style.willChange =
+            "opacity";
+        } else {
+          monumentalCurtain.style.clipPath =
+            "inset(" +
+            ((1 - curtainCover) * 100) +
+            "% 0 0 0)";
+
+          monumentalCurtain.style.opacity =
+            String(1 - curtainReveal);
+
+          monumentalCurtain.style.willChange =
+            "clip-path, opacity";
+        }
+      }
+
+      /* ===================================
+         09 — ABOUT US SETTLEMENT
+
+         Preserve the actual About Us
+         background, video, typography
+         and existing reveal animations.
+      =================================== */
+
+      const headingTravel =
+        motion.incoming.headingTravel *
+        (mobile ? 0.55 : 1);
+
+      const copyTravel =
+        motion.incoming.copyTravel *
+        (mobile ? 0.55 : 1);
 
       heading.style.setProperty(
         "translate",
-        `0 ${distance(motion.aboutHeadingTravel) * (1 - settle)}px`,
+        "0 " +
+          (
+            headingTravel *
+            (1 - incomingProgress)
+          ) +
+          "px",
       );
 
-      /* ABOUT US INTRO */
+      if (aboutIntro) {
+        aboutIntro.style.setProperty(
+          "translate",
+          "0 " +
+            (
+              copyTravel *
+              (1 - incomingProgress)
+            ) +
+            "px",
+        );
 
-      aboutIntro?.style.setProperty(
-        "translate",
-        `0 ${distance(motion.aboutCopyTravel) * (1 - settle)}px`,
-      );
-
-      aboutIntro?.style.setProperty("opacity", String(settle));
+        aboutIntro.style.opacity =
+          String(incomingProgress);
+      }
     }
 
     /* ===================================
@@ -1098,7 +1402,10 @@ export function initializeScrollController({
        Reverse transitions reuse these stable endpoint states. */
     function renderScene(logical: number) {
       const firstSegment = clamp(logical);
-      homeTimeline.progress(firstSegment, true);
+      homeTimeline.progress(
+        remap(firstSegment, 0.54, 1),
+        true,
+      );
       renderVerticalReveal(Math.max(0, logical - 1));
       renderHomeParallax(firstSegment);
       footerMotion.render(clamp(logical - CLIENTS_STOP));
@@ -2169,6 +2476,36 @@ export function initializeScrollController({
         });
         scrollTween = tween;
         return;
+      }
+
+      const currentPosition = window.scrollY;
+
+      const insideFirstSegment =
+        currentPosition >=
+          stops[0] - config.tolerance &&
+        currentPosition <=
+          stops[1] + config.tolerance;
+
+      if (insideFirstSegment) {
+        if (
+          logicalStop === 1 &&
+          currentPosition <
+            stops[1] - config.tolerance
+        ) {
+          transitionTo(1);
+
+          return;
+        }
+
+        if (
+          logicalStop === 0 &&
+          currentPosition >
+            stops[0] + config.tolerance
+        ) {
+          transitionTo(-1);
+
+          return;
+        }
       }
 
       window.scrollTo({

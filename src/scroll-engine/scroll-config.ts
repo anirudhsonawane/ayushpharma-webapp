@@ -88,7 +88,7 @@ export const ABOUT_MOTION = {
   /* =======================================
      HOMEPAGE -> ABOUT US
 
-     MAGNETIC CANVAS
+     MONUMENTAL HANDOFF
   ======================================= */
 
   parallax: {
@@ -257,15 +257,15 @@ export const QUIET_LUXURY_MOTION = [
 
      HOMEPAGE -> ABOUT US 01
 
-     MAGNETIC CANVAS
+     MONUMENTAL HANDOFF
   ======================================= */
 
   {
-    name: "Magnetic Canvas",
+    name: "Monumental Handoff",
 
-    duration: 1.3,
+    duration: 2.2,
 
-    ease: "power2.inOut",
+    ease: "power3.inOut",
   },
 
   /* =======================================
@@ -478,6 +478,8 @@ export const REVERSE_DEPTH_MOTION = {
 ========================================= */
 
 export const REVERSE_TIMING_EXCEPTIONS: readonly number[] = [
+  0,
+
   1,
 
   5,
@@ -515,6 +517,8 @@ export const REVERSE_TIMING_EXCEPTIONS: readonly number[] = [
 ========================================= */
 
 export const REVERSE_RENDER_EXCEPTIONS: readonly number[] = [
+  0,
+
   1,
 
   2,
