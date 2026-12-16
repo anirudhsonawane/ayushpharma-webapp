@@ -1,789 +1,722 @@
-/* =========================================
+/* ========================================
    AYUSH PHARMA & ENGINEERING
-
-   SERVICES — ARCHITECTURAL MOSAIC
-
-   THEME: OCEAN BLUE & TEAL
-   PURE WHITE EDITION
-========================================= */
-
-/* =========================================
-   MASTER DESIGN CONTROLS
-========================================= */
+   EDITORIAL STICKY SERVICES STACK
+======================================== */
 
 .about-editorial-unit.services-stage {
-  /* =======================================
-     COLOUR PALETTE
-  ======================================= */
+  /* Brand colours */
 
   --services-background: #ffffff;
-
-  --services-tile-background: #edf5f6;
-
+  --services-card-background: #ffffff;
   --services-navy: #071a3d;
-
+  --services-blue: #0b5497;
   --services-muted: #456773;
+  --services-accent: #ff2d55;
+  --services-card-border: #dce3e9;
 
-  --services-accent: #174ea6;
+  /* Typography */
 
-  --services-hover-text: #ffffff;
+  --services-font: "Surgena", Arial, sans-serif;
+  --services-editorial-font: "Soiren", Arial, sans-serif;
 
-  --services-hover-index: #e5fff5;
+  /* Layout */
 
-  /* =======================================
-     TYPOGRAPHY
-  ======================================= */
+  --services-inset: 8%;
+  --services-column-gap: 12%;
+  --services-left-column: 1fr;
+  --services-right-column: 1fr;
 
-  --services-font: var(--about-font, "Surgena", Arial, sans-serif);
+  /* Sticky card geometry */
 
-  --services-heading-size: clamp(48px, min(11vw, 17svh), 200px);
+  --stack-top: clamp(76px, 16svh, 160px);
+  --stack-offset: 7px;
+  --stack-card-height: clamp(190px, 36svh, 360px);
+  --stack-card-radius: 10px;
+  --stack-card-gap: 10px;
+  --stack-card-padding: clamp(18px, 2.1vw, 36px);
+  --stack-composition-bottom: 5svh;
 
-  --services-heading-spacing: -0.065em;
+  /* Card typography */
 
-  --services-featured-title-size: clamp(24px, min(4.1vw, 7svh), 76px);
+  --services-card-title-size: clamp(18px, 2.05vw, 38px);
+  --services-card-description-size: clamp(12px, 1.2vw, 19px);
+  --services-card-number-size: clamp(42px, 5.4vw, 100px);
+  --services-statement-size: clamp(32px, 4.5vw, 88px);
 
-  --services-tile-title-size: clamp(18px, min(2.65vw, 4.4svh), 49px);
+  /* Let's Talk typography */
 
-  --services-title-spacing: -0.035em;
-
-  --services-title-leading: 1.08;
-
-  --services-index-size: clamp(11px, 1vw, 18px);
-
-  --services-arrow-size: clamp(20px, 2.5vw, 43px);
-
-  /* =======================================
-     WATERMARK NUMBERS
-  ======================================= */
-
-  --services-watermark-size: clamp(90px, min(17vw, 26svh), 300px);
-
-  --services-featured-watermark-size: clamp(150px, min(30vw, 48svh), 550px);
-
-  --services-watermark-opacity: 0.055;
-
-  --services-hover-watermark-opacity: 0.13;
-
-  /* =======================================
-     LAYOUT
-  ======================================= */
-
-  --services-page-padding: 4%;
-
-  --services-content-top: 12%;
-
-  --services-content-bottom: 7%;
-
-  --services-header-gap: 3svh;
-
-  --services-grid-columns: 1.35fr 1.05fr 1fr;
-
-  --services-tile-gap: 5px;
-
-  --services-tile-padding: 1.85vw;
-
-  --services-tile-radius: 0px;
-
-  /* =======================================
-     LIQUID HOVER ANIMATION
-  ======================================= */
-
-  --services-hover-duration: 1s;
-
-  --services-hover-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* =======================================
-     ARCHITECTURAL ASSEMBLY ENTRANCE
-  ======================================= */
-
-  --services-heading-reveal: 1;
-
-  --services-tile-reveal: 1;
-
-  --services-heading-distance: 35px;
-
-  --services-tile-distance: 12px;
-
-  --services-tile-start-scale: 0.9;
-
-  /* =======================================
-     PAGE STRUCTURE
-  ======================================= */
+  --talk-heading-size: clamp(36px, 5.8vw, 110px);
+  --talk-hover-background: #12376b;
+  --talk-hover-duration: 0.7s;
+  --talk-hover-ease: cubic-bezier(0.65, 0, 0.35, 1);
 
   position: relative;
-
   isolation: isolate;
 
   width: 100%;
-
+  height: auto;
   min-height: 100svh;
 
   background: var(--services-background);
-
   color: var(--services-navy);
 
-  font-family: var(--services-font);
-
+  font-family: var(--services-editorial-font);
   font-weight: 400;
 
   overflow: hidden;
-
   -webkit-font-smoothing: antialiased;
 }
 
-/* =========================================
-   MAIN PAGE LAYOUT
-========================================= */
+/* ========================================
+   SCROLL VIEWPORT
+======================================== */
 
-.services-stage .services-content {
-  position: absolute;
+.services-scrollport {
+  position: relative;
+  width: 100%;
+  height: auto;
+  background: var(--services-background);
+  overflow: visible;
+}
 
-  top: var(--services-content-top);
-
-  bottom: var(--services-content-bottom);
-
-  left: var(--services-page-padding);
-
-  right: var(--services-page-padding);
-
-  display: grid;
-
-  grid-template-rows:
-    auto
-    minmax(0, 1fr);
-
-  gap: var(--services-header-gap);
-
-  min-width: 0;
-
+.ayush-cascade-ready .about-editorial-unit.services-stage {
+  height: 100%;
   min-height: 0;
 }
 
-/* =========================================
-   SECTION HEADING
-========================================= */
+.ayush-cascade-ready .services-scrollport {
+  height: 100%;
+  min-height: 0;
+
+  overflow: hidden;
+  overflow-anchor: none;
+  overscroll-behavior: none;
+
+  scrollbar-width: none;
+  scroll-behavior: auto !important;
+}
+
+.services-scrollport::-webkit-scrollbar {
+  display: none;
+}
+
+/* ========================================
+   SERVICES INTRODUCTION
+======================================== */
+
+.services-opening {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 100svh;
+  padding: 12svh 5%;
+
+  background: var(--services-background);
+  box-sizing: border-box;
+}
+
+.ayush-cascade-ready .services-opening {
+  min-height: 100%;
+}
+
+.services-opening-meta {
+  position: absolute;
+  top: 12%;
+  left: 5%;
+  right: 5%;
+
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+
+  font-size: clamp(10px, 0.9vw, 16px);
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+}
 
 .services-header {
-  min-width: 0;
-
-  opacity: var(--services-heading-reveal);
-
-  transform: translate3d(
-    0,
-    calc(
-      (1 - var(--services-heading-reveal)) * var(--services-heading-distance)
-    ),
-    0
-  );
-
+  width: 100%;
+  text-align: center;
   backface-visibility: hidden;
 }
 
 .services-stage .services-heading {
   margin: 0;
-
-  font-family: var(--services-font);
-
-  font-size: var(--services-heading-size);
-
-  font-weight: 400;
-
-  line-height: 0.96;
-
-  letter-spacing: var(--services-heading-spacing);
+  padding: 0;
 
   color: var(--services-navy);
+  font-family: var(--services-font);
+  font-size: clamp(42px, 6.5vw, 122px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.065em;
+  text-align: center;
+}
+
+.services-heading > span {
+  display: block;
+}
+
+.services-stage .services-punctuation {
+  color: var(--services-accent);
+  font-style: normal;
+  font-family: inherit;
+  font-weight: inherit;
+}
+
+.services-scroll-hint {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+
+  font-size: clamp(11px, 1vw, 16px);
+  white-space: nowrap;
+
+  transform: translateX(-50%);
+}
+
+.services-scroll-hint span {
+  font-family: Arial, sans-serif;
+}
+
+/* ========================================
+   TWO-COLUMN COMPOSITION
+======================================== */
+
+.services-composition {
+  position: relative;
+
+  display: grid;
+  grid-template-columns:
+    minmax(0, var(--services-left-column))
+    minmax(0, var(--services-right-column));
+
+  column-gap: var(--services-column-gap);
+  align-items: start;
+
+  width: 100%;
+  min-width: 0;
+
+  padding-inline: var(--services-inset);
+  padding-bottom: var(--stack-composition-bottom);
+
+  box-sizing: border-box;
+  background: var(--services-background);
+}
+
+/* ========================================
+   STICKY STACK
+
+   Ending distance is now calculated
+   from the final card's geometry.
+
+   No arbitrary 60svh blank space.
+======================================== */
+
+.services-stack {
+  --stack-last-index: 5;
+
+  --stack-release-space: max(
+    0px,
+    calc(
+      100svh - var(--stack-top) - var(--stack-last-index) *
+        var(--stack-offset) - var(--stack-card-height) -
+        var(--stack-composition-bottom)
+    )
+  );
+
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-card-gap);
+
+  min-width: 0;
+
+  padding-bottom: var(--stack-release-space);
+}
+
+.services-stack-card {
+  --stack-index: 0;
+  --stack-scale: 1;
+  --stack-brightness: 1;
+
+  position: sticky;
+
+  top: calc(var(--stack-top) + var(--stack-index) * var(--stack-offset));
+
+  z-index: calc(2 + var(--stack-index));
+
+  flex: 0 0 auto;
+
+  width: 100%;
+  height: var(--stack-card-height);
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  isolation: isolate;
+}
+
+/* ========================================
+   SERVICE CARD SURFACES
+======================================== */
+
+.services-stack-surface {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  height: 100%;
+
+  padding: var(--stack-card-padding);
+
+  border: 1px solid var(--services-card-border);
+  border-radius: var(--stack-card-radius);
+
+  background: var(--services-card-background);
+  color: var(--services-navy);
+
+  box-sizing: border-box;
+  overflow: hidden;
+
+  transform: scale(var(--stack-scale));
+  transform-origin: top center;
+
+  filter: brightness(var(--stack-brightness));
+
+  backface-visibility: hidden;
+
+  box-shadow: 0 1px 3px rgba(7, 26, 61, 0.025);
+}
+
+.ayush-cascade-ready .services-stack-surface {
+  will-change: transform;
+}
+
+.services-card-copy {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.services-card-title {
+  margin: 0;
+  padding: 0;
+
+  color: inherit;
+
+  font-family: var(--services-editorial-font);
+  font-size: var(--services-card-title-size);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.services-card-description {
+  margin: 12px 0 0;
+
+  max-width: 88%;
+  color: var(--services-muted);
+
+  font-family: var(--services-editorial-font);
+  font-size: var(--services-card-description-size);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+}
+
+.services-card-number {
+  position: absolute;
+
+  right: var(--stack-card-padding);
+  bottom: calc(var(--stack-card-padding) * 0.6);
+
+  color: var(--services-blue);
+
+  font-family: var(--services-font);
+  font-size: var(--services-card-number-size);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.065em;
+
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ========================================
+   FINAL CARD — LET'S TALK
+======================================== */
+
+.services-stack-card-final .services-stack-surface {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  row-gap: 8px;
+
+  background: var(--services-blue);
+  border-color: var(--services-blue);
+
+  color: #ffffff;
+  text-decoration: none;
+
+  cursor: pointer;
+
+  container-type: inline-size;
+
+  transition:
+    background-color var(--talk-hover-duration) var(--talk-hover-ease),
+    border-color var(--talk-hover-duration) var(--talk-hover-ease);
+}
+
+.services-talk-eyebrow {
+  display: block;
+
+  font-family: var(--services-editorial-font);
+  font-size: clamp(9px, 0.85vw, 14px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.services-talk-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Monumental typography */
+
+.services-stack-card-final .services-talk-heading {
+  margin: 0;
+  padding: 0;
+
+  color: #ffffff;
+
+  font-family: var(--services-font) !important;
+  font-size: var(--talk-heading-size);
+
+  font-size: clamp(32px, min(15cqi, 11svh), 110px);
+
+  font-weight: 700;
+  font-synthesis: weight;
+
+  line-height: 0.98;
+  letter-spacing: -0.07em;
 
   white-space: nowrap;
 }
 
-/* =========================================
-   HEADING PUNCTUATION
-
-   Previous: Pink
-   Updated: Cobalt Blue
-========================================= */
-
-.services-punctuation {
+.services-talk-heading span {
   color: var(--services-accent);
+  font-family: inherit !important;
 }
 
-/* =========================================
-   ARCHITECTURAL MOSAIC
+.services-talk-description {
+  margin: clamp(8px, 1.2vw, 18px) 0 0;
 
-   ┌───────────┬────────┬────────┐
-   │           │   02   │   03   │
-   │    01     ├────────┼────────┤
-   │           │   04   │   05   │
-   └───────────┴────────┴────────┘
-========================================= */
+  font-family: var(--services-editorial-font);
+  font-size: clamp(12px, 1.3vw, 22px);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
 
-.services-mosaic {
-  display: grid;
-
-  grid-template-columns: var(--services-grid-columns);
-
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-
-  gap: var(--services-tile-gap);
-
-  min-width: 0;
-
-  min-height: 0;
+  color: rgba(255, 255, 255, 0.85);
 }
 
-/* =========================================
-   INDIVIDUAL SERVICE TILE
-========================================= */
+/* CTA arrow */
 
-.services-tile {
-  /* Default hover settings */
-
-  --service-hover-color: #174ea6;
-
-  --service-origin-x: 50%;
-
-  --service-origin-y: 50%;
-
-  --service-radius: 0%;
-
-  position: relative;
-
-  isolation: isolate;
-
+.services-talk-footer {
   display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+}
 
-  flex-direction: column;
+.services-card-arrow {
+  display: grid;
+  place-items: center;
 
-  justify-content: space-between;
+  width: clamp(30px, min(3.7vw, 7svh), 66px);
+  aspect-ratio: 1;
 
-  align-items: stretch;
+  border-radius: 50%;
 
-  width: 100%;
+  background: #ffffff;
+  color: var(--services-blue);
 
-  height: 100%;
+  pointer-events: none;
 
+  transition:
+    transform 0.6s var(--talk-hover-ease),
+    background-color 0.6s var(--talk-hover-ease),
+    color 0.6s var(--talk-hover-ease);
+}
+
+.services-card-arrow svg {
+  display: block;
+  width: 48%;
+  height: 48%;
+}
+
+/* Colour and arrow hover */
+
+@media (hover: hover) and (pointer: fine) {
+  .services-talk-link:hover {
+    background-color: var(--talk-hover-background);
+    border-color: var(--talk-hover-background);
+  }
+
+  .services-talk-link:hover .services-card-arrow {
+    transform: rotate(45deg);
+    background-color: var(--services-accent);
+    color: #ffffff;
+  }
+}
+
+.services-talk-link:focus-visible {
+  outline: 2px solid var(--services-accent);
+  outline-offset: -4px;
+}
+
+.services-talk-link:focus-visible .services-card-arrow {
+  background: var(--services-accent);
+  color: #ffffff;
+}
+
+/* ========================================
+   RIGHT-HAND EDITORIAL STATEMENT
+======================================== */
+
+.services-statement {
+  position: sticky;
+  top: var(--stack-top);
+
+  align-self: start;
   min-width: 0;
 
-  min-height: 0;
+  padding-top: 12px;
 
-  box-sizing: border-box;
+  color: var(--services-navy);
+}
 
+.services-statement-label {
+  display: block;
+
+  margin-bottom: clamp(15px, 1.6vw, 30px);
+
+  font-family: var(--services-editorial-font);
+  font-size: clamp(10px, 0.95vw, 16px);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.07em;
+}
+
+.services-statement-heading {
   margin: 0;
-
-  padding: var(--services-tile-padding);
-
-  border: 0;
-
-  border-radius: var(--services-tile-radius);
-
-  appearance: none;
-
-  -webkit-appearance: none;
-
-  background: var(--services-tile-background);
+  padding: 0;
 
   color: var(--services-navy);
 
   font-family: var(--services-font);
-
+  font-size: var(--services-statement-size);
   font-weight: 400;
-
-  text-align: left;
-
-  cursor: pointer;
-
-  overflow: hidden;
-
-  /* Architectural Assembly entrance */
-
-  opacity: var(--services-tile-reveal);
-
-  transform: translate3d(
-      0,
-      calc((1 - var(--services-tile-reveal)) * var(--services-tile-distance)),
-      0
-    )
-    scale(
-      calc(
-        var(--services-tile-start-scale) +
-          (1 - var(--services-tile-start-scale)) * var(--services-tile-reveal)
-      )
-    );
-
-  transform-origin: center center;
-
-  backface-visibility: hidden;
-
-  -webkit-tap-highlight-color: transparent;
+  line-height: 1.02;
+  letter-spacing: -0.065em;
 }
 
-/* =========================================
-   FEATURED TILE
-========================================= */
-
-.services-mosaic[data-count="5"] .services-tile:first-child {
-  grid-row: span 2;
+.services-statement-heading > span {
+  display: block;
 }
 
-/* =========================================
-   FOUR-SERVICE LAYOUT SUPPORT
-========================================= */
-
-.services-mosaic[data-count="4"] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-/* =========================================
-   LIQUID COLOUR HOVER
-
-   The coloured surface expands from
-   the cursor entry position.
-
-   The white text is revealed through
-   the same circular clipping mask.
-========================================= */
-
-.services-tile-fill {
-  position: absolute;
-
-  inset: 0;
-
-  z-index: 3;
-
-  overflow: hidden;
-
-  border-radius: inherit;
-
-  pointer-events: none;
-
-  background: var(--service-hover-color);
-
-  color: var(--services-hover-text);
-
-  clip-path: circle(
-    var(--service-radius) at var(--service-origin-x) var(--service-origin-y)
-  );
-
-  -webkit-clip-path: circle(
-    var(--service-radius) at var(--service-origin-x) var(--service-origin-y)
-  );
-
-  transition:
-    clip-path var(--services-hover-duration) var(--services-hover-ease),
-    -webkit-clip-path var(--services-hover-duration) var(--services-hover-ease);
-}
-
-/* =========================================
-   HOVER CONTENT
-
-   Identical positioning to the original
-   card content.
-========================================= */
-
-.services-tile-hover-content {
-  position: absolute;
-
-  inset: 0;
-
-  z-index: 2;
-
-  display: flex;
-
-  flex-direction: column;
-
-  justify-content: space-between;
-
-  align-items: stretch;
-
-  padding: var(--services-tile-padding);
-
-  box-sizing: border-box;
-
-  pointer-events: none;
-}
-
-/* Hover service number */
-
-.services-tile-hover-content .services-tile-index {
-  color: var(--services-hover-index);
-}
-
-/* =========================================
-   OVERSIZED WATERMARK
-========================================= */
-
-.services-tile-watermark {
-  position: absolute;
-
-  z-index: 1;
-
-  top: -0.08em;
-
-  right: -0.055em;
-
-  font-family: var(--services-font);
-
-  font-size: var(--services-watermark-size);
-
-  font-weight: 400;
-
-  line-height: 1;
-
-  letter-spacing: -0.1em;
-
-  color: currentColor;
-
-  opacity: var(--services-watermark-opacity);
-
-  pointer-events: none;
-
-  user-select: none;
-}
-
-/* =========================================
-   FEATURED WATERMARK
-========================================= */
-
-.services-mosaic[data-count="5"]
-  .services-tile:first-child
-  .services-tile-watermark {
-  font-size: var(--services-featured-watermark-size);
-}
-
-/* =========================================
-   WHITE WATERMARK INSIDE HOVER SURFACE
-========================================= */
-
-.services-tile-fill .services-tile-watermark {
-  color: var(--services-hover-text);
-
-  opacity: var(--services-hover-watermark-opacity);
-}
-
-/* =========================================
-   TOP TILE METADATA
-========================================= */
-
-.services-tile-top {
-  position: relative;
-
-  z-index: 2;
-
-  display: flex;
-
-  justify-content: space-between;
-
-  align-items: flex-start;
-
-  gap: 12px;
-}
-
-/* =========================================
-   SERVICE NUMBER
-========================================= */
-
-.services-tile-index {
-  padding-top: 0.15em;
-
-  font-size: var(--services-index-size);
-
-  font-weight: 400;
-
-  line-height: 1;
-
-  letter-spacing: 0.08em;
+.services-statement-description {
+  margin: clamp(18px, 2vw, 36px) 0 0;
 
   color: var(--services-muted);
-}
 
-/* =========================================
-   SERVICE ARROW
-========================================= */
-
-.services-tile-arrow {
-  display: grid;
-
-  place-items: center;
-
-  width: var(--services-arrow-size);
-
-  height: var(--services-arrow-size);
-
-  flex-shrink: 0;
-}
-
-.services-tile-arrow svg {
-  display: block;
-
-  width: 100%;
-
-  height: 100%;
-
-  overflow: visible;
-}
-
-/* =========================================
-   SERVICE NAME
-========================================= */
-
-.services-tile-name {
-  position: relative;
-
-  z-index: 2;
-
-  display: block;
-
-  max-width: 100%;
-
-  font-family: var(--services-font);
-
-  font-size: var(--services-tile-title-size);
-
+  font-family: var(--services-editorial-font);
+  font-size: clamp(13px, 1.35vw, 22px);
   font-weight: 400;
-
-  line-height: var(--services-title-leading);
-
-  letter-spacing: var(--services-title-spacing);
+  line-height: 1.5;
 }
 
-.services-tile-name-line {
+.services-statement-description > span {
   display: block;
-
-  overflow-wrap: normal;
 }
 
-/* =========================================
-   FEATURED SERVICE TYPOGRAPHY
-========================================= */
-
-.services-mosaic[data-count="5"]
-  .services-tile:first-child
-  .services-tile-name {
-  font-size: var(--services-featured-title-size);
-}
-
-/* =========================================
-   KEYBOARD AND TOUCH INTERACTION
-========================================= */
-
-.services-tile:is(:focus-visible, [aria-pressed="true"]) {
-  --service-radius: 150%;
-}
-
-/* =========================================
-   DESKTOP HOVER
-
-   Only colour changes.
-
-   No text displacement.
-   No arrow rotation.
-   No watermark scaling.
-   No image reveal.
-========================================= */
-
-@media (hover: hover) and (pointer: fine) {
-  .services-tile:hover {
-    --service-radius: 150%;
-  }
-}
-
-/* =========================================
-   KEYBOARD ACCESSIBILITY
-========================================= */
-
-.services-tile:focus-visible {
-  outline: 2px solid var(--services-accent);
-
-  outline-offset: -3px;
-}
-
-/* =========================================
+/* ========================================
    TABLET
-========================================= */
+======================================== */
 
 @media (min-width: 601px) and (max-width: 1000px) {
   .about-editorial-unit.services-stage {
-    --services-page-padding: 4.5%;
+    --services-inset: 6%;
+    --services-column-gap: 8%;
 
-    --services-heading-size: 11vw;
+    --stack-card-padding: 20px;
+    --stack-card-height: clamp(190px, 34svh, 290px);
 
-    --services-featured-title-size: clamp(22px, 4.3vw, 44px);
-
-    --services-tile-title-size: clamp(17px, 2.85vw, 30px);
-
-    --services-grid-columns: 1.25fr 1fr 1fr;
-
-    --services-tile-padding: 1.7vw;
-
-    --services-header-gap: 3svh;
-
-    --services-tile-gap: 4px;
+    --services-card-title-size: clamp(18px, 2.7vw, 27px);
+    --services-statement-size: clamp(30px, 4.8vw, 50px);
   }
 }
 
-/* =========================================
-   SHORT DESKTOP SCREENS
-========================================= */
-
-@media (min-width: 601px) and (max-height: 650px) {
-  .about-editorial-unit.services-stage {
-    --services-content-top: 12%;
-
-    --services-content-bottom: 5%;
-
-    --services-heading-size: min(10vw, 16svh);
-
-    --services-header-gap: 2.5svh;
-
-    --services-featured-title-size: min(4vw, 6.5svh);
-
-    --services-tile-title-size: min(2.6vw, 4.3svh);
-
-    --services-tile-padding: min(1.8vw, 2.7svh);
-  }
-}
-
-/* =========================================
-   MOBILE LAYOUT
-
-   ┌─────────────────────┐
-   │         01          │
-   ├──────────┬──────────┤
-   │    02    │    03    │
-   ├──────────┼──────────┤
-   │    04    │    05    │
-   └──────────┴──────────┘
-========================================= */
+/* ========================================
+   MOBILE
+======================================== */
 
 @media (max-width: 600px) {
   .about-editorial-unit.services-stage {
-    --services-page-padding: 5%;
+    --services-inset: 5%;
+    --services-column-gap: 0;
 
-    --services-content-top: 14%;
+    --stack-top: max(80px, 13svh);
+    --stack-offset: 5px;
+    --stack-card-height: clamp(210px, 32svh, 280px);
+    --stack-card-padding: 18px;
+    --stack-card-radius: 9px;
+    --stack-card-gap: 12px;
 
-    --services-content-bottom: 5%;
+    --services-card-title-size: clamp(19px, 5vw, 29px);
+    --services-card-description-size: 13px;
+    --services-card-number-size: clamp(40px, 13vw, 64px);
+    --services-statement-size: clamp(36px, 9vw, 58px);
 
-    --services-heading-size: clamp(34px, 11.8vw, 66px);
+    --talk-heading-size: clamp(36px, 11vw, 65px);
+  }
 
-    --services-header-gap: 2.6svh;
-
-    --services-featured-title-size: clamp(24px, 7vw, 40px);
-
-    --services-tile-title-size: clamp(14px, 4.3vw, 23px);
-
-    --services-title-spacing: -0.035em;
-
-    --services-index-size: 10px;
-
-    --services-arrow-size: clamp(17px, 5vw, 25px);
-
-    --services-watermark-size: 27vw;
-
-    --services-featured-watermark-size: 42vw;
-
-    --services-tile-padding: 3vw;
-
-    --services-tile-gap: 4px;
-
-    --services-heading-distance: 30px;
-
-    --services-tile-distance: 8px;
+  .services-opening-meta {
+    top: 14%;
   }
 
   .services-stage .services-heading {
-    white-space: normal;
+    font-size: clamp(38px, 10vw, 66px);
   }
 
-  .services-mosaic {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    grid-template-rows:
-      1.12fr
-      1fr
-      1fr;
+  .services-composition {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 34px;
   }
 
-  .services-mosaic[data-count="5"] .services-tile:first-child {
-    grid-row: auto;
+  .services-statement {
+    grid-column: 1;
+    grid-row: 1;
 
-    grid-column: span 2;
+    position: relative;
+    top: auto;
+
+    padding-block: 12px;
   }
 
-  .services-mosaic[data-count="5"]
-    .services-tile:first-child
-    .services-tile-name {
-    display: flex;
-
-    flex-wrap: wrap;
-
-    column-gap: 0.22em;
+  .services-stack {
+    grid-column: 1;
+    grid-row: 2;
   }
 
-  .services-mosaic[data-count="4"] {
-    grid-template-rows: repeat(2, minmax(0, 1fr));
+  .services-card-description {
+    max-width: 92%;
+  }
+
+  .services-statement-description {
+    font-size: 15px;
+  }
+
+  .services-talk-description {
+    font-size: 14px;
+  }
+
+  .services-card-arrow {
+    width: 38px;
   }
 }
 
-/* =========================================
-   SHORT MOBILE SCREENS
-========================================= */
+/* ========================================
+   SHORT VIEWPORTS
+======================================== */
 
-@media (max-width: 600px) and (max-height: 650px) {
+@media (max-height: 600px) {
   .about-editorial-unit.services-stage {
-    --services-content-top: 12%;
+    --stack-top: max(65px, 14svh);
+    --stack-card-height: clamp(190px, 40svh, 260px);
+    --stack-card-padding: 16px;
+    --services-card-number-size: clamp(34px, 4.8vw, 68px);
+  }
 
-    --services-content-bottom: 4%;
+  .services-card-description {
+    margin-top: 7px;
+  }
 
-    --services-heading-size: clamp(30px, 10vw, 52px);
-
-    --services-header-gap: 1.8svh;
-
-    --services-tile-title-size: clamp(12px, 3.9vw, 20px);
-
-    --services-tile-padding: 2.5vw;
+  .services-talk-eyebrow {
+    font-size: 9px;
   }
 }
 
-/* =========================================
+/* ========================================
    NORMAL FLOW FALLBACK
-========================================= */
+======================================== */
 
-.ayush-cascade-track:not(.ayush-cascade-ready)
-  .services-stage
-  .services-content {
-  position: relative;
-
-  inset: auto;
-
-  min-height: 100svh;
-
-  padding: 12svh var(--services-page-padding) 7svh;
-
-  grid-template-rows:
-    auto
-    minmax(55svh, auto);
+.ayush-cascade-track:not(.ayush-cascade-ready) .services-scrollport {
+  height: auto;
+  overflow: visible;
 }
 
-/* =========================================
+.ayush-cascade-track:not(.ayush-cascade-ready) .services-stack-card,
+.ayush-cascade-track:not(.ayush-cascade-ready) .services-statement {
+  position: relative;
+  top: auto;
+}
+
+.ayush-cascade-track:not(.ayush-cascade-ready) .services-stack {
+  padding-bottom: 8svh;
+}
+
+/* ========================================
    REDUCED MOTION ACCESSIBILITY
-========================================= */
+======================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .about-editorial-unit.services-stage {
-    --services-heading-reveal: 1 !important;
-
-    --services-tile-reveal: 1 !important;
+  .services-scrollport {
+    height: auto !important;
+    overflow: visible !important;
   }
 
-  .services-header,
-  .services-tile {
-    opacity: 1 !important;
+  .services-stack-card,
+  .services-statement {
+    position: relative !important;
+    top: auto !important;
+  }
 
+  .services-stack-surface {
+    transform: none !important;
+    filter: none !important;
+    will-change: auto !important;
+  }
+
+  .services-header {
+    opacity: 1 !important;
     transform: none !important;
   }
 
-  .services-tile-fill {
+  .services-stack {
+    padding-bottom: 8svh;
+  }
+
+  .services-talk-link,
+  .services-card-arrow {
     transition: none !important;
   }
 }

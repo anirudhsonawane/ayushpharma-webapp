@@ -1,341 +1,122 @@
-/* =========================================
-   AYUSH — METHODOLOGY MOTION
-
-   SEQUENTIAL INK REVEAL
-========================================= */
+import gsap from "gsap";
+import { SERVICES_STACK_MOTION } from "../services/services-stack-motion";
 
 export const METHODOLOGY_MOTION = {
-  /* Forward and reverse transition */
+  startStop: 4,
+  endStop: 5,
+  segmentWeight: 5,
+  routeShare: 0.84,
+  drawLine: 0.58,
+  mobileBreakpoint: 700,
+} as const;
 
-  forwardDuration: 1.8,
-  reverseDuration: 1.8,
+const clamp = gsap.utils.clamp(0, 1);
+const ROUTE_HEIGHT = 2100;
 
-  /*
-    Linear master progress.
-
-    Individual animation phases apply
-    their own smoothstep easing.
-  */
-
-  ease: "none",
-
-  /* Founder portrait and text exit */
-
-  founder: {
-    start: 0,
-    end: 0.36,
-  },
-
-  /* Incoming methodology canvas */
-
-  canvas: {
-    start: 0.16,
-    end: 0.48,
-  },
-
-  /* Main methodology heading */
-
-  heading: {
-    start: 0.13,
-    end: 0.55,
-  },
-
-  /* Sequential number reveal */
-
-  numbers: {
-    start: 0.23,
-
-    duration: 0.28,
-
-    stagger: 0.09,
-  },
-
-  /* Descriptions follow their numbers */
-
-  copy: {
-    delay: 0.08,
-
-    duration: 0.28,
-  },
-
-  /* Left editorial signature */
-
-  signature: {
-    start: 0.35,
-    end: 0.75,
-  },
-
-  /* Vertical photograph */
-
-  image: {
-    start: 0.35,
-    end: 0.92,
-  },
-};
-
-/* =========================================
-   TYPES
-========================================= */
-
-type SavedStyle = {
-  value: string;
-  priority: string;
-};
-
-/* =========================================
-   UTILITIES
-========================================= */
-
-function clamp(value: number) {
-  return Math.max(0, Math.min(1, value));
+function weight(index: number) {
+  if (index === SERVICES_STACK_MOTION.startStop) return SERVICES_STACK_MOTION.segmentWeight;
+  if (index === METHODOLOGY_MOTION.startStop) return METHODOLOGY_MOTION.segmentWeight;
+  return 1;
 }
 
-/* Smoothstep easing */
-
-function smooth(value: number) {
-  const progress = clamp(value);
-
-  return progress * progress * (3 - 2 * progress);
+export function getExperienceWeight(count: number) {
+  return Array.from({ length: count }, (_, i) => weight(i)).reduce((sum, value) => sum + value, 0);
 }
 
-/* Normalized animation phase */
-
-function phase(progress: number, start: number, end: number) {
-  if (progress >= 1) return 1;
-
-  if (progress <= 0) return 0;
-
-  return smooth((progress - start) / Math.max(0.00001, end - start));
+export function getExperienceStops(start: number, end: number, count: number) {
+  const total = getExperienceWeight(count);
+  const stops = [Math.round(start)];
+  let sum = 0;
+  for (let index = 0; index < count; index++) {
+    sum += weight(index);
+    stops.push(Math.round(start + (end - start) * sum / total));
+  }
+  return stops;
 }
 
-/* =========================================
-   INITIALIZE METHODOLOGY MOTION
+export function getMethodologyProgress(logical: number) {
+  return clamp((logical - METHODOLOGY_MOTION.startStop) / METHODOLOGY_MOTION.routeShare);
+}
 
-   section = Our Methodology
-   founder = Existing shared founder panel
-========================================= */
+export function getMethodologySceneProgress(logical: number) {
+  const { startStop, endStop, routeShare } = METHODOLOGY_MOTION;
+  if (logical <= startStop || logical >= endStop) return logical;
+  return startStop + clamp((logical - startStop - routeShare) / (1 - routeShare));
+}
 
-export function initializeMethodologyMotion(
-  section: HTMLElement,
-  founder: HTMLElement,
-) {
-  const config = METHODOLOGY_MOTION;
+export function isExperienceNativeRange(position: number, stops: number[], direction?: 1 | -1, tolerance = 2) {
+  const start = stops[SERVICES_STACK_MOTION.startStop];
+  const end = stops[METHODOLOGY_MOTION.endStop];
+  if (start === undefined || end === undefined || position < start - tolerance || position > end + tolerance) return false;
+  if (direction === 1) return position < end - tolerance;
+  if (direction === -1) return position > start + tolerance;
+  return true;
+}
 
-  const steps = Array.from(
-    section.querySelectorAll<HTMLElement>(".methodology-step"),
-  );
-
-  const originals = new Map<HTMLElement, Map<string, SavedStyle>>();
-
-  const originalFounderExitAttribute = founder.getAttribute(
-    "data-methodology-exit",
-  );
-
+export function initializeMethodologyMotion(section: HTMLElement) {
+  const port = section.querySelector<HTMLElement>(".methodology-scrollport");
+  const route = section.querySelector<HTMLElement>(".methodology-route");
+  const traveller = section.querySelector<HTMLElement>(".methodology-traveller");
+  const nodes = Array.from(section.querySelectorAll<HTMLElement>("[data-method-node]"));
+  if (!port || !route || !traveller) return { render: (_progress: number) => {}, destroy: () => {} };
+  const scrollport = port, pathArea = route, dot = traveller;
+  const routes = Array.from(section.querySelectorAll<SVGSVGElement>("[data-method-route]")).map(svg => ({
+    svg,
+    segments: Array.from(svg.querySelectorAll<SVGPathElement>("[data-method-ink]")).map(path => ({
+      path, start: Number(path.dataset.startY), end: Number(path.dataset.endY), length: 0, originalStyle: path.getAttribute("style"),
+    })),
+  }));
+  const originalScroll = scrollport.scrollTop;
+  const originalDot = dot.getAttribute("style");
+  const initialClasses = nodes.map(node => node.classList.contains("is-reached"));
   let destroyed = false;
 
-  /* =====================================
-     INLINE STYLE MANAGEMENT
-
-     Preserve properties already owned
-     by the existing animation modules.
-  ===================================== */
-
-  function set(element: HTMLElement, property: string, value: string) {
-    let properties = originals.get(element);
-
-    if (!properties) {
-      properties = new Map();
-
-      originals.set(element, properties);
-    }
-
-    if (!properties.has(property)) {
-      properties.set(property, {
-        value: element.style.getPropertyValue(property),
-
-        priority: element.style.getPropertyPriority(property),
-      });
-    }
-
-    if (element.style.getPropertyValue(property) !== value) {
-      element.style.setProperty(property, value);
-    }
-  }
-
-  /* =====================================
-     FOUNDER EXIT ATTRIBUTE RESTORATION
-  ===================================== */
-
-  function restoreFounderAttribute() {
-    if (originalFounderExitAttribute === null) {
-      founder.removeAttribute("data-methodology-exit");
-    } else {
-      founder.setAttribute(
-        "data-methodology-exit",
-        originalFounderExitAttribute,
-      );
-    }
-  }
-
-  /* =====================================
-     MAIN PROGRESS RENDERER
-
-     0 = Founder Profile
-     1 = Our Methodology
-
-     Every visual state is calculated
-     directly from current progress.
-
-     This makes the complete animation
-     reversible without restarting it.
-  ===================================== */
-
   function render(value: number) {
+    if (destroyed) return;
     const progress = clamp(value);
-
-    if (destroyed) {
-      return progress;
+    const distance = Math.max(0, scrollport.scrollHeight - scrollport.clientHeight);
+    const target = distance * progress;
+    if (Math.abs(scrollport.scrollTop - target) > .5) scrollport.scrollTop = target;
+    const routeTop = pathArea.offsetTop;
+    const height = Math.max(1, pathArea.offsetHeight);
+    const drawStart = Math.max(0, routeTop - scrollport.clientHeight * METHODOLOGY_MOTION.drawLine);
+    const drawEnd = Math.max(drawStart + 1, Math.min(distance, routeTop + height - scrollport.clientHeight * METHODOLOGY_MOTION.drawLine));
+    const y = clamp((target - drawStart) / (drawEnd - drawStart)) * ROUTE_HEIGHT;
+    let point: DOMPoint | null = null;
+    const mobile = section.clientWidth <= METHODOLOGY_MOTION.mobileBreakpoint;
+    const selected = routes.find(({ svg }) => svg.dataset.methodRoute === (mobile ? "mobile" : "desktop"));
+    for (const { svg, segments } of routes) {
+      if (svg !== selected?.svg) continue;
+      for (const segment of segments) {
+        if (segment.length <= 0) segment.length = segment.path.getTotalLength();
+        if (segment.length <= 0) continue;
+        const local = clamp((y - segment.start) / Math.max(1, segment.end - segment.start));
+        segment.path.style.strokeDasharray = `${segment.length} ${segment.length}`;
+        segment.path.style.strokeDashoffset = String(segment.length * (1 - local));
+        if (svg === selected?.svg && y >= segment.start && y <= segment.end) point = segment.path.getPointAtLength(segment.length * local);
+      }
     }
-
-    /* ===================================
-       01 — FOUNDER PROFILE EXIT
-    =================================== */
-
-    const isTransitioning = progress > 0 && progress < 1;
-
-    const founderExit = phase(
-      progress,
-      config.founder.start,
-      config.founder.end,
-    );
-
-    if (isTransitioning) {
-      set(founder, "--methodology-founder-exit", String(founderExit));
-
-      founder.setAttribute("data-methodology-exit", "");
-    } else {
-      /*
-        Remove exit styling outside this
-        transition. The founder's original
-        animations take full control again.
-      */
-
-      restoreFounderAttribute();
-
-      set(founder, "--methodology-founder-exit", "0");
-    }
-
-    /* ===================================
-       02 — METHODOLOGY HEADING
-    =================================== */
-
-    const heading = phase(progress, config.heading.start, config.heading.end);
-
-    set(section, "--methodology-heading-reveal", String(heading));
-
-    /* ===================================
-       03 — SEQUENTIAL NUMBER REVEAL
-
-       0.090 × 1.8s = 162ms stagger
-    =================================== */
-
-    /*
-      Keep the final number within the
-      normalized animation duration even
-      if the stagger is customised.
-    */
-
-    const maxStagger =
-      steps.length > 1
-        ? Math.max(0, (0.96 - config.numbers.start) / (steps.length - 1))
-        : 0;
-
-    const stagger = Math.max(0, Math.min(config.numbers.stagger, maxStagger));
-
-    steps.forEach((step, index) => {
-      const start = config.numbers.start + index * stagger;
-
-      const end = Math.min(0.98, start + config.numbers.duration);
-
-      const numberReveal = phase(progress, start, end);
-
-      set(step, "--methodology-number-reveal", String(numberReveal));
-
-      /* ===============================
-         04 — STEP DESCRIPTION REVEAL
-      =============================== */
-
-      const copyStart = Math.min(0.98, start + config.copy.delay);
-
-      const copyEnd = Math.min(1, copyStart + config.copy.duration);
-
-      const copyReveal = phase(progress, copyStart, copyEnd);
-
-      set(step, "--methodology-copy-reveal", String(copyReveal));
-    });
-
-    /* ===================================
-       05 — EDITORIAL SIGNATURE
-    =================================== */
-
-    const signature = phase(
-      progress,
-      config.signature.start,
-      config.signature.end,
-    );
-
-    set(section, "--methodology-signature-reveal", String(signature));
-
-    /* ===================================
-       06 — VERTICAL IMAGE REVEAL
-    =================================== */
-
-    const image = phase(progress, config.image.start, config.image.end);
-
-    set(section, "--methodology-image-reveal", String(image));
-
-    /* ===================================
-       07 — CANVAS CROSSFADE
-
-       Return opacity to master controller.
-
-       The founder canvas remains visible
-       underneath during the transition.
-    =================================== */
-
-    return phase(progress, config.canvas.start, config.canvas.end);
+    nodes.forEach(node => node.classList.toggle("is-reached", y >= Number(node.dataset.nodeY)));
+    if (point) {
+      dot.style.left = `${point.x / 10}%`;
+      dot.style.top = `${point.y / ROUTE_HEIGHT * 100}%`;
+      dot.style.opacity = "1";
+    } else dot.style.opacity = "0";
   }
 
-  /* =====================================
-     COMPLETE CLEANUP
-  ===================================== */
+  function restoreStyle(element: Element, value: string | null) {
+    if (value === null) element.removeAttribute("style");
+    else element.setAttribute("style", value);
+  }
 
   function destroy() {
     if (destroyed) return;
-
     destroyed = true;
-
-    restoreFounderAttribute();
-
-    originals.forEach((properties, element) => {
-      properties.forEach(({ value, priority }, property) => {
-        if (value) {
-          element.style.setProperty(property, value, priority);
-        } else {
-          element.style.removeProperty(property);
-        }
-      });
-    });
-
-    originals.clear();
+    scrollport.scrollTop = originalScroll;
+    routes.forEach(({ segments }) => segments.forEach(segment => restoreStyle(segment.path, segment.originalStyle)));
+    restoreStyle(dot, originalDot);
+    nodes.forEach((node, index) => node.classList.toggle("is-reached", initialClasses[index]));
   }
-
-  /* Initial animation state */
-
   render(0);
-
-  return {
-    render,
-    destroy,
-  };
+  return { render, destroy };
 }

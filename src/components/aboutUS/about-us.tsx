@@ -11,6 +11,8 @@ import Services from "../services/services";
 import CompanyOverview from "../companyOverview/company-overview";
 
 import Methodology from "../methodology/methodology";
+import TrustedClients from "../trustedClients/trustedClients";
+import { getExperienceWeight } from "../methodology/methodology-motion";
 
 import "./aboutUS.css";
 import "./about-content.css";
@@ -321,14 +323,14 @@ function initializeIntroMotion(section: HTMLElement, intro: HTMLElement) {
          1 = About Us 01
          2 = About Us 02
          3 = Our Services
-         4 = Why Choose Us
-         5 = Founder Introduction
-         6 = Founder Profile
-         7 = Our Methodology
+         4 = Our Methodology
+         5 = Why Choose Us
+         6 = Founder Introduction
+         7 = Founder Profile
       ================================= */
 
     function syncProgress(progress: number) {
-      const position = progress * ABOUT_SCROLL_SEGMENTS;
+      const position = progress * getExperienceWeight(ABOUT_SCROLL_SEGMENTS);
 
       if (position >= INTRO_MOTION.trigger.startProgress && position <= 1.4) {
         playIntro();
@@ -807,10 +809,13 @@ export default function AboutUs() {
       {/* =================================
           OUR SERVICES
 
-          EXISTING ARCHITECTURAL MOSAIC
+          EDITORIAL STICKY STACK
       ================================= */}
 
       <Services />
+
+      {/* Scroll-driven Precision Path — directly after Services. */}
+      <Methodology />
 
       {/* =================================
           WHY CHOOSE US
@@ -1011,17 +1016,12 @@ export default function AboutUs() {
       </section>
 
       {/* =================================
-          NEW — OUR METHODOLOGY
+          TRUSTED CLIENTS
 
-          ASYMMETRIC SIX-STAGE EDITORIAL
-
-          Founder Profile -> Methodology
-
-          Sequential Ink Reveal:
-          1.8 seconds in both directions.
+          Founder Profile -> Trusted Clients
       ================================= */}
 
-      <Methodology />
+      <TrustedClients />
 
       {/* =================================
           CONTACT US + FOOTER

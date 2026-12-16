@@ -1,179 +1,194 @@
-import { useState } from "react";
 import type { CSSProperties } from "react";
 
 import "./servicesStyle.css";
-
-/* =========================================
-   AYUSH PHARMA & ENGINEERING
-
-   SERVICES CATALOGUE
-   OCEAN BLUE & TEAL EDITION
-========================================= */
 
 const SERVICES = [
   {
     id: "airflow-visualisation",
     number: "01",
     title: "Airflow Visualisation",
-    lines: ["Airflow", "Visualisation"],
-    hoverColor: "#071a3d",
+    description: "Smoke studies for critical environments.",
   },
   {
     id: "aseptic-process-simulation",
     number: "02",
     title: "Aseptic Process Simulation",
-    lines: ["Aseptic Process", "Simulation"],
-    hoverColor: "#174ea6",
+    description: "Supporting aseptic process evaluation.",
   },
   {
     id: "airflow-testing",
     number: "03",
     title: "Airflow Testing",
-    lines: ["Airflow", "Testing"],
-    hoverColor: "#087f8c",
+    description: "Airflow performance assessment.",
   },
   {
     id: "cleanroom-validation",
     number: "04",
     title: "Cleanroom Validation",
-    lines: ["Cleanroom", "Validation"],
-    hoverColor: "#126480",
+    description: "Controlled environment qualification.",
   },
   {
     id: "technical-consultancy",
     number: "05",
     title: "Technical Consultancy",
-    lines: ["Technical", "Consultancy"],
-    hoverColor: "#10537a",
+    description: "Engineering expertise. Practical solutions.",
   },
-];
+] as const;
 
-type Service = (typeof SERVICES)[number];
-
-/* =========================================
-   SHARED SERVICE LABELS
-
-   Both text layers remain perfectly aligned
-   during the liquid colour reveal.
-========================================= */
-
-function ServiceLabels({ service }: { service: Service }) {
+function ArrowIcon() {
   return (
-    <>
-      <span className="services-tile-top">
-        <span className="services-tile-index">{service.number}</span>
-
-        <span className="services-tile-arrow" aria-hidden="true">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M5 19L19 5M5 5H19V19"
-              stroke="currentColor"
-              strokeWidth="1.45"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </span>
-      </span>
-
-      <span className="services-tile-name">
-        {service.lines.map((line) => (
-          <span key={line} className="services-tile-name-line">
-            {line}
-          </span>
-        ))}
-      </span>
-    </>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M5 19L19 5M5 5H19V19"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
-/* =========================================
-   SERVICES COMPONENT
-========================================= */
-
 export default function Services() {
-  const [selected, setSelected] = useState<string | null>(null);
-
   return (
     <section
       id="services"
       className="about-editorial-unit services-stage"
       aria-labelledby="services-heading"
     >
-      <div className="services-content">
-        {/* =================================
-            SECTION HEADING
-        ================================= */}
+      <div className="services-scrollport">
+        {/* Services introduction */}
 
-        <header className="services-header">
-          <h2 id="services-heading" className="services-heading">
-            Our Services
-            <span className="services-punctuation">.</span>
-          </h2>
-        </header>
+        <div className="services-opening">
+          <div className="services-opening-meta">
+            <span>03 / OUR SERVICES</span>
+            <span>EST. 2012</span>
+          </div>
 
-        {/* =================================
-            ARCHITECTURAL MOSAIC
-        ================================= */}
+          <header className="services-header">
+            <h2 id="services-heading" className="services-heading">
+              <span>Expertise meets</span>
 
-        <div className="services-mosaic" data-count={SERVICES.length}>
-          {SERVICES.map((service) => (
-            <button
-              key={service.id}
-              type="button"
-              className="services-tile"
-              data-service-id={service.id}
-              aria-label={service.title}
-              aria-pressed={selected === service.id}
+              <span>
+                precision
+                <i className="services-punctuation">.</i>
+              </span>
+            </h2>
+          </header>
+
+          <div className="services-scroll-hint" aria-hidden="true">
+            Scroll to explore
+            <span>↓</span>
+          </div>
+        </div>
+
+        {/* Two-column sticky composition */}
+
+        <div className="services-composition">
+          <div
+            className="services-stack"
+            aria-label="Our specialised services"
+            style={
+              {
+                "--stack-last-index": SERVICES.length,
+              } as CSSProperties
+            }
+          >
+            {/* Five specialised services */}
+
+            {SERVICES.map((service, index) => (
+              <article
+                key={service.id}
+                className="services-stack-card"
+                data-service-id={service.id}
+                style={
+                  {
+                    "--stack-index": index,
+                  } as CSSProperties
+                }
+                aria-labelledby={`service-title-${service.id}`}
+              >
+                <div className="services-stack-surface">
+                  <div className="services-card-copy">
+                    <h3
+                      id={`service-title-${service.id}`}
+                      className="services-card-title"
+                    >
+                      {service.title}
+                    </h3>
+
+                    <p className="services-card-description">
+                      {service.description}
+                    </p>
+                  </div>
+
+                  <span className="services-card-number" aria-hidden="true">
+                    {service.number}
+                  </span>
+                </div>
+              </article>
+            ))}
+
+            {/* Sixth card — Contact CTA */}
+
+            <article
+              className="services-stack-card services-stack-card-final"
+              data-service-id="lets-talk"
               style={
                 {
-                  "--service-hover-color": service.hoverColor,
+                  "--stack-index": SERVICES.length,
                 } as CSSProperties
               }
-              onClick={() => {
-                setSelected((previous) =>
-                  previous === service.id ? null : service.id,
-                );
-              }}
             >
-              {/* =============================
-                  NORMAL WATERMARK
-              ============================= */}
-
-              <span className="services-tile-watermark" aria-hidden="true">
-                {service.number}
-              </span>
-
-              {/* NORMAL OCEAN NAVY LABELS */}
-
-              <ServiceLabels service={service} />
-
-              {/* =============================
-                  LIQUID COLOUR HOVER LAYER
-
-                  Ocean Blue & Teal palette.
-
-                  No images.
-                  No text displacement.
-                  No arrow rotation.
-                  No image zoom.
-              ============================= */}
-
-              <span className="services-tile-fill" aria-hidden="true">
-                <span className="services-tile-watermark">
-                  {service.number}
+              <a
+                href="#contact"
+                className="services-stack-surface services-talk-link"
+                aria-label="Let's Talk — Contact Ayush Pharma and Engineering"
+              >
+                <span className="services-talk-eyebrow">
+                  HAVE A PROJECT IN MIND?
                 </span>
 
-                <span className="services-tile-hover-content">
-                  <ServiceLabels service={service} />
-                </span>
+                <div className="services-talk-copy">
+                  <h3 className="services-talk-heading">
+                    Let's Talk
+                    <span>.</span>
+                  </h3>
+
+                  <p className="services-talk-description">
+                    Your requirements. Our expertise.
+                  </p>
+                </div>
+
+                <div className="services-talk-footer">
+                  <span className="services-card-arrow" aria-hidden="true">
+                    <ArrowIcon />
+                  </span>
+                </div>
+              </a>
+            </article>
+          </div>
+
+          {/* Right-hand editorial statement */}
+
+          <aside className="services-statement">
+            <span className="services-statement-label">WHAT WE DO</span>
+
+            <h3 className="services-statement-heading">
+              <span>Precision in</span>
+
+              <span>
+                every process
+                <i className="services-punctuation">.</i>
               </span>
-            </button>
-          ))}
+            </h3>
+
+            <p className="services-statement-description">
+              <span>Five specialised services.</span>
+
+              <span>One commitment to excellence.</span>
+            </p>
+          </aside>
         </div>
       </div>
     </section>

@@ -1,727 +1,439 @@
-/* =========================================
+/* ========================================
    AYUSH PHARMA & ENGINEERING
 
-   ABOUT US 02
-   EDITORIAL ASYMMETRY
+   ABOUT US — TYPOGRAPHIC CONTINUUM
+   MONUMENTAL EDITORIAL
+======================================== */
 
-   THEME: OCEAN BLUE & TEAL
-========================================= */
+.about-stage.about-editorial-stage {
+  --new-paper: #ffffff;
+  --new-navy: #0c2042;
+  --new-blue: #0b5497;
+  --new-teal: #169eae;
+  --new-muted: #456773;
 
-.about-stage {
-  /* =======================================
-     MASTER COLOUR CONTROLS
-  ======================================= */
+  --new-inset: 4.5%;
 
-  --expansion-paper: #ffffff;
+  --new-display: "Surgena", Arial, sans-serif;
+  --new-body: "Soiren", Arial, sans-serif;
 
-  --expansion-navy: #071a3d;
+  position: relative;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
 
-  --expansion-blue: #16a6b6;
-
-  --expansion-accent: #174ea6;
-
-  --expansion-divider-color: rgba(7, 26, 61, 0.25);
-
-  /* =======================================
-     TYPOGRAPHY CONTROLS
-  ======================================= */
-
-  --expansion-display-font:
-    Impact, "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
-
-  --expansion-body-font: "Soiren", Arial, sans-serif;
-
-  --expansion-display-size: clamp(40px, min(9.3vw, 15svh), 190px);
-
-  --expansion-display-leading: 0.94;
-
-  --expansion-display-spacing: -0.035em;
-
-  --expansion-subtitle-size: clamp(21px, min(3.2vw, 5.5svh), 62px);
-
-  --expansion-description-size: clamp(14px, min(1.45vw, 2.9svh), 26px);
-
-  --expansion-micro-size: clamp(9px, 0.95vw, 16px);
-
-  /* =======================================
-     LAYOUT CONTROLS
-  ======================================= */
-
-  --expansion-padding: 4.6%;
-
-  --expansion-top: 34%;
-
-  --expansion-bottom: 9%;
-
-  --expansion-left-width: 58%;
-
-  --expansion-gap: 3.5%;
-
-  /* =======================================
-     ANIMATION VARIABLES
-
-     Existing GSAP controller retained.
-  ======================================= */
-
-  --expansion-paper-opacity: 0;
-
-  --expansion-intro-opacity: 1;
-
-  --expansion-intro-y: 0px;
-
-  --expansion-intro-mask: 0%;
-
-  /* Shared About Us heading */
-
-  --expansion-heading-x: 0px;
-
-  --expansion-heading-y: 0px;
-
-  --expansion-heading-scale: 1;
-
-  --expansion-heading-color: #ffffff;
-
-  /* Supporting content */
-
-  --expansion-detail-opacity: 0;
-
-  --expansion-copy-opacity: 0;
-
-  --expansion-copy-y: 30px;
-
-  /* Divider reveal */
-
-  --expansion-divider-scale: 0;
-
-  /* Manifesto reveal */
-
-  --expansion-line-opacity: 0;
-
-  --expansion-line-x: 0px;
-
-  --expansion-line-y: 30px;
-
-  --expansion-line-mask: 100%;
+  background: var(--new-paper);
+  color: var(--new-navy);
 }
 
-/* =========================================
-   PURE WHITE CANVAS
+/* PURE WHITE CANVAS */
 
-   Replaces the previous off-white canvas.
-========================================= */
-
-.about-expansion-paper {
-  position: absolute;
-
-  inset: 0;
-
-  z-index: 1;
-
-  background: var(--expansion-paper);
-
-  opacity: var(--expansion-paper-opacity);
-
+.about-editorial-stage > .about-background {
+  background: var(--new-paper);
   pointer-events: none;
 }
 
-/* =========================================
-   SHARED ABOUT US HEADING
+/* CONTINUOUS SCROLLPORT */
 
-   The original heading travels into
-   the second composition.
-========================================= */
+.about-editorial-stage > .about-editorial-scrollport {
+  position: relative;
+  inset: auto;
 
-.ayush-cascade-ready .about-stage .about-heading {
-  z-index: 5;
+  width: 100%;
+  height: auto;
 
-  color: var(--expansion-heading-color);
+  overflow: visible;
+  pointer-events: auto;
 
-  transform-origin: left top;
+  background: var(--new-paper);
+  color: var(--new-navy);
 
-  transform: translate3d(
-      var(--expansion-heading-x),
-      var(--expansion-heading-y),
-      0
-    )
-    scale(var(--expansion-heading-scale));
-
-  backface-visibility: hidden;
+  font-family: var(--new-body);
 }
 
-/* =========================================
-   ORIGINAL INTRODUCTION EXIT
-========================================= */
-
-.ayush-cascade-ready .about-stage .about-intro {
-  z-index: 3;
-
-  opacity: var(--expansion-intro-opacity);
-
-  transform: translate3d(0, var(--expansion-intro-y), 0);
-
-  clip-path: inset(0 0 var(--expansion-intro-mask) 0);
-
-  -webkit-clip-path: inset(0 0 var(--expansion-intro-mask) 0);
+.ayush-cascade-ready .about-page > .about-editorial-stage {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 
-.ayush-cascade-ready .about-stage .about-company-signature {
-  opacity: var(--expansion-intro-opacity);
+.ayush-cascade-ready .about-editorial-stage > .about-editorial-scrollport {
+  height: 100%;
+
+  overflow: hidden;
+  overflow-anchor: none;
+
+  scroll-behavior: auto !important;
+  scrollbar-width: none;
 }
 
-/* =========================================
-   SECOND COMPOSITION
-========================================= */
+/* ========================================
+   SHARED EDITORIAL COMPOSITION
+======================================== */
 
-.about-expansion {
-  position: absolute;
+.about-editorial-opening,
+.about-editorial-stage .about-new-manifesto {
+  position: relative;
 
-  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 
-  z-index: 2;
+  min-height: 100svh;
 
-  color: var(--expansion-navy);
+  padding: clamp(85px, 12svh, 160px) var(--new-inset) 5svh;
 
-  opacity: var(--expansion-detail-opacity);
+  gap: clamp(24px, 5svh, 64px);
 
-  pointer-events: none;
+  background: var(--new-paper);
+  color: var(--new-navy);
 }
 
-.ayush-cascade-ready .about-expansion[aria-hidden="true"] {
-  visibility: hidden;
+/* EDITORIAL METADATA */
+
+.about-new-meta,
+.about-new-footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  font-size: clamp(10px, 0.9vw, 15px);
+  line-height: 1.4;
+  letter-spacing: 0.075em;
+
+  color: var(--new-muted);
 }
 
-/* Only used when motion is disabled */
+.about-new-footer {
+  padding-top: 18px;
 
-.about-expansion-static-title {
-  display: none;
+  border-top: 1px solid #dce6ed;
 }
 
-/* =========================================
-   EDITORIAL LAYOUT
-========================================= */
+/* ========================================
+   MONUMENTAL ABOUT US TYPOGRAPHY
+======================================== */
 
-.about-expansion-layout {
-  position: absolute;
+.about-editorial-stage .about-heading {
+  position: relative;
+  inset: auto;
 
-  top: var(--expansion-top);
+  display: flex;
+  align-items: baseline;
 
-  bottom: var(--expansion-bottom);
+  gap: 0.13em;
 
-  left: var(--expansion-padding);
+  width: max-content;
+  max-width: 100%;
 
-  right: var(--expansion-padding);
+  margin: 0;
+
+  font-family: var(--new-display);
+
+  font-size: min(19vw, 26svh);
+  font-weight: 400;
+
+  line-height: 0.98;
+  letter-spacing: -0.075em;
+
+  white-space: nowrap;
+
+  color: var(--new-blue);
+
+  user-select: text;
+
+  transform: none;
+}
+
+.about-editorial-stage .about-heading-mask {
+  padding: 0.07em 0.035em 0.09em 0;
+}
+
+.about-editorial-stage .about-heading-word {
+  will-change: auto;
+}
+
+.about-new-dot {
+  color: var(--new-teal);
+}
+
+/* ========================================
+   ABOUT US 01
+
+   ASYMMETRIC INTRODUCTION
+======================================== */
+
+.about-editorial-stage .about-new-intro {
+  position: relative;
+  inset: auto;
 
   display: grid;
 
   grid-template-columns:
-    minmax(0, var(--expansion-left-width))
-    minmax(0, 1fr);
+    minmax(0, 1fr)
+    minmax(0, 2.15fr);
 
-  column-gap: var(--expansion-gap);
+  gap: 8%;
 
-  align-items: stretch;
+  align-items: start;
+
+  color: var(--new-navy);
+
+  pointer-events: auto;
+
+  font-family: var(--new-body);
 }
 
-/* =========================================
-   LEFT — OVERSIZED MANIFESTO
-
-   BUILT ON
-   EXPERIENCE.
-
-   DRIVEN BY
-   PRECISION.
-========================================= */
-
-.about-expansion-manifesto {
-  display: flex;
-
-  flex-direction: column;
-
-  justify-content: center;
-
-  min-width: 0;
-
-  margin: 0;
-
-  padding: 0;
-
-  font-family: var(--expansion-display-font);
-
-  font-size: var(--expansion-display-size);
-
-  font-weight: 900;
-
-  line-height: var(--expansion-display-leading);
-
-  letter-spacing: var(--expansion-display-spacing);
-
-  text-transform: uppercase;
-
-  color: var(--expansion-navy);
+.about-new-index {
+  font-size: clamp(16px, 2vw, 29px);
+  line-height: 1.3;
 }
 
-/* =========================================
-   MANIFESTO LINE ANIMATION
-========================================= */
-
-.about-expansion-line {
+.about-new-index > span,
+.about-new-label {
   display: block;
 
-  white-space: nowrap;
+  margin-top: 16px;
 
-  opacity: var(--expansion-line-opacity);
+  font-size: clamp(10px, 1vw, 16px);
+  line-height: 1.5;
+  letter-spacing: 0.06em;
 
-  transform: translate3d(var(--expansion-line-x), var(--expansion-line-y), 0);
-
-  clip-path: inset(0 var(--expansion-line-mask) 0 0);
-
-  -webkit-clip-path: inset(0 var(--expansion-line-mask) 0 0);
-
-  padding-bottom: 0.035em;
-
-  backface-visibility: hidden;
+  color: var(--new-muted);
 }
 
-/* =========================================
-   SECONDARY MANIFESTO COLOUR
-
-   DRIVEN BY PRECISION
-
-   Previous: Periwinkle
-   Updated: Ocean Teal
-========================================= */
-
-.about-expansion-line-blue {
-  color: var(--expansion-blue);
-}
-
-/* =========================================
-   PUNCTUATION COLOUR
-
-   Previous: Pink
-   Updated: Cobalt Blue
-========================================= */
-
-.about-expansion-punctuation {
-  color: var(--expansion-accent);
-}
-
-/* =========================================
-   RIGHT — COMPANY INFORMATION
-========================================= */
-
-.about-expansion-information {
-  position: relative;
-
-  display: flex;
-
-  flex-direction: column;
-
-  justify-content: center;
-
-  min-width: 0;
-
-  min-height: 0;
-
-  padding-left: 2.6vw;
-}
-
-/* =========================================
-   VERTICAL EDITORIAL DIVIDER
-========================================= */
-
-.about-expansion-information::before {
-  content: "";
-
-  position: absolute;
-
-  left: 0;
-
-  top: 0;
-
-  bottom: 0;
-
-  width: 1px;
-
-  background: var(--expansion-divider-color);
-
-  transform-origin: top center;
-
-  transform: scaleY(var(--expansion-divider-scale));
-}
-
-/* =========================================
-   SUPPORTING COPY ANIMATION
-========================================= */
-
-.about-expansion-copy {
-  opacity: var(--expansion-copy-opacity);
-
-  transform: translate3d(0, var(--expansion-copy-y), 0);
-}
-
-/* =========================================
-   OUR APPROACH
-========================================= */
-
-.about-expansion-eyebrow {
-  display: block;
-
-  margin-bottom: 1.6vw;
-
-  font-family: var(--about-font);
-
-  font-size: var(--expansion-micro-size);
-
-  font-weight: 400;
-
-  letter-spacing: 0.13em;
-
-  line-height: 1.4;
-
-  color: var(--expansion-navy);
-}
-
-/* =========================================
-   MAIN SUPPORTING HEADLINE
-
-   Supporting critical pharmaceutical
-   environments.
-========================================= */
-
-.about-expansion-subtitle {
+.about-new-intro-copy h3 {
   margin: 0;
 
-  font-family: var(--expansion-body-font);
+  font-family: var(--new-display);
 
-  font-size: var(--expansion-subtitle-size);
-
-  font-weight: 400;
-
-  letter-spacing: -0.04em;
-
-  line-height: 1.16;
-
-  color: var(--expansion-navy);
-}
-
-/* =========================================
-   HORIZONTAL EDITORIAL DIVIDER
-========================================= */
-
-.about-expansion-divider {
-  width: 100%;
-
-  height: 1px;
-
-  margin: 1.7vw 0;
-
-  background: var(--expansion-divider-color);
-
-  transform-origin: left center;
-
-  transform: scaleX(var(--expansion-divider-scale));
-}
-
-/* =========================================
-   COMPANY DESCRIPTION
-========================================= */
-
-.about-expansion-description {
-  margin: 0 0 1vw;
-
-  font-family: var(--expansion-body-font);
-
-  font-size: var(--expansion-description-size);
+  font-size: clamp(30px, min(5.5vw, 8svh), 96px);
 
   font-weight: 400;
 
-  letter-spacing: -0.015em;
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+}
+
+.about-new-intro-copy p,
+.about-new-support p {
+  margin: 16px 0 0;
+
+  max-width: 44em;
+
+  font-family: var(--new-body);
+
+  font-size: clamp(14px, 1.45vw, 23px);
 
   line-height: 1.5;
+  letter-spacing: -0.015em;
 
-  color: var(--expansion-navy);
+  color: var(--new-muted);
 }
 
-/* =========================================
-   QUALITY IN EVERY PROCESS
-========================================= */
+/* ========================================
+   ABOUT US 02
 
-.about-expansion-caption {
-  margin-top: 1.8vw;
+   MONUMENTAL MANIFESTO
+======================================== */
 
-  font-family: var(--about-font);
+.about-editorial-stage .about-new-manifesto {
+  inset: auto;
 
-  font-size: var(--expansion-micro-size);
+  opacity: 1;
+  visibility: visible;
 
-  letter-spacing: 0.12em;
+  pointer-events: auto;
 
-  line-height: 1.4;
-
-  color: var(--expansion-navy);
+  border-top: 1px solid #dce6ed;
 }
 
-/* =========================================
-   TABLET
-========================================= */
+.about-ink-composition {
+  display: grid;
 
-@media (min-width: 601px) and (max-width: 1000px) {
-  .about-stage {
-    --expansion-display-size: min(8.9vw, 13.5svh);
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 8fr);
 
-    --expansion-subtitle-size: min(3.4vw, 4.8svh);
+  align-items: start;
 
-    --expansion-description-size: clamp(12px, 1.7vw, 18px);
-
-    --expansion-left-width: 56%;
-
-    --expansion-gap: 2.5%;
-  }
+  gap: 3%;
 }
 
-/* =========================================
-   SHORT DESKTOP SCREENS
-========================================= */
+.about-ink-statement {
+  margin: 0;
 
-@media (min-width: 601px) and (max-height: 650px) {
-  .about-stage {
-    --expansion-top: 32%;
+  max-width: 100%;
 
-    --expansion-bottom: 6%;
+  font-family: var(--new-display);
 
-    --expansion-display-size: min(9.3vw, 14svh);
+  font-size: clamp(37px, min(7.4vw, 11svh), 130px);
 
-    --expansion-subtitle-size: min(3.2vw, 5svh);
+  font-weight: 400;
 
-    --expansion-description-size: clamp(12px, 2.6svh, 20px);
-  }
+  line-height: 1.06;
+  letter-spacing: -0.06em;
 
-  .about-expansion-eyebrow {
-    margin-bottom: 1.8svh;
-  }
+  color: var(--new-navy);
 
-  .about-expansion-divider {
-    margin: 2svh 0;
-  }
-
-  .about-expansion-caption {
-    margin-top: 2svh;
-  }
+  overflow-wrap: break-word;
 }
 
-/* =========================================
-   MOBILE
-========================================= */
+/* SEQUENTIAL INK REVEAL */
 
-@media (max-width: 600px) {
-  .about-stage {
-    --expansion-padding: 6%;
+.about-ink-word {
+  display: inline-block;
 
-    --expansion-top: 29%;
+  color: var(--ink-color, var(--new-navy));
+}
 
-    --expansion-bottom: 5%;
+/* SUPPORTING COMPANY INFORMATION */
 
-    --expansion-display-size: min(12.8vw, 8.2svh);
+.about-new-support {
+  display: grid;
 
-    --expansion-subtitle-size: clamp(19px, 5.2vw, 30px);
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 2.15fr);
 
-    --expansion-description-size: clamp(12px, 3.25vw, 17px);
+  gap: 8%;
 
-    --expansion-micro-size: 9px;
-  }
+  align-items: start;
+}
 
-  /* Mobile editorial layout */
+.about-new-support p:first-child {
+  margin-top: 0;
+}
 
-  .about-expansion-layout {
-    grid-template-columns: minmax(0, 1fr);
+.about-new-label {
+  margin-top: 0;
+}
 
-    grid-template-rows:
-      auto
-      minmax(0, 1fr);
+/* EXPLORE OUR EXPERTISE */
 
-    gap: 3svh;
-  }
+.about-new-link {
+  display: inline-flex;
 
-  /* Manifesto */
+  align-items: center;
 
-  .about-expansion-manifesto {
-    justify-content: flex-start;
-  }
+  gap: 14px;
 
-  /* Supporting information */
+  margin-top: 20px;
 
-  .about-expansion-information {
-    justify-content: flex-start;
+  padding: 0 0 8px;
 
-    padding-left: 0;
+  color: var(--new-blue);
 
-    padding-top: 2svh;
-  }
+  text-decoration: none;
 
-  /* Horizontal divider on mobile */
+  border-bottom: 1px solid currentColor;
 
-  .about-expansion-information::before {
-    top: 0;
+  font-size: clamp(13px, 1.3vw, 20px);
+}
 
-    bottom: auto;
+.about-new-link span {
+  transition: translate 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
 
-    width: 100%;
-
-    height: 1px;
-
-    transform-origin: left center;
-
-    transform: scaleX(var(--expansion-divider-scale));
-  }
-
-  .about-expansion-eyebrow {
-    margin-bottom: 1.2svh;
-  }
-
-  .about-expansion-subtitle {
-    line-height: 1.12;
-  }
-
-  .about-expansion-divider {
-    margin: 1.4svh 0;
-  }
-
-  .about-expansion-description {
-    margin-bottom: 0.7svh;
-
-    line-height: 1.4;
-  }
-
-  .about-expansion-caption {
-    margin-top: 1.2svh;
+@media (hover: hover) and (pointer: fine) {
+  .about-new-link:hover span {
+    translate: 3px -3px;
   }
 }
 
-/* =========================================
-   SHORT MOBILE SCREENS
-========================================= */
-
-@media (max-width: 600px) and (max-height: 700px) {
-  .about-stage {
-    --expansion-top: 25%;
-
-    --expansion-display-size: min(11.5vw, 7svh);
-
-    --expansion-description-size: clamp(11px, 3vw, 14px);
-  }
-
-  .about-expansion-layout {
-    gap: 2svh;
-  }
-
-  .about-expansion-caption {
-    display: none;
-  }
+.about-new-link:focus-visible {
+  outline: 2px solid var(--new-blue);
+  outline-offset: 5px;
 }
 
-/* =========================================
-   STATIC / REDUCED MOTION FALLBACK
-
-   Both sections remain accessible when
-   the master controller is inactive.
-========================================= */
+/* NORMAL DOCUMENT FLOW FALLBACK */
 
 html:not(.is-loading)
   .ayush-cascade-track:not(.ayush-cascade-ready)
-  .about-stage {
+  .about-stage.about-editorial-stage {
   height: auto;
-
-  min-height: 200svh;
+  min-height: 0;
 }
 
-.ayush-cascade-track:not(.ayush-cascade-ready) .about-stage > .about-background,
-.ayush-cascade-track:not(.ayush-cascade-ready) .about-stage > .about-content {
-  height: 100svh;
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 700px) {
+  .about-stage.about-editorial-stage {
+    --new-inset: 5%;
+  }
+
+  .about-editorial-opening,
+  .about-editorial-stage .about-new-manifesto {
+    padding-top: max(85px, 12svh);
+
+    gap: 28px;
+  }
+
+  .about-editorial-stage .about-heading {
+    font-size: min(20vw, 20svh);
+  }
+
+  .about-editorial-stage .about-new-intro,
+  .about-new-support {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 20px;
+  }
+
+  .about-new-index > span {
+    margin-top: 6px;
+  }
+
+  .about-new-intro-copy h3 {
+    font-size: clamp(34px, 8.3vw, 60px);
+  }
+
+  .about-ink-composition {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 12px;
+  }
+
+  .about-ink-statement {
+    font-size: clamp(38px, 9.5vw, 68px);
+  }
+
+  .about-new-footer {
+    flex-wrap: wrap;
+  }
 }
 
-/* Hide animated white canvas */
+/* SHORT DESKTOP SCREENS */
 
-.ayush-cascade-track:not(.ayush-cascade-ready) .about-expansion-paper {
-  display: none;
+@media (max-height: 600px) and (min-width: 701px) {
+  .about-editorial-opening,
+  .about-editorial-stage .about-new-manifesto {
+    padding-top: 80px;
+
+    gap: 24px;
+  }
+
+  .about-editorial-stage .about-heading {
+    font-size: min(17vw, 24svh);
+  }
+
+  .about-ink-statement {
+    font-size: min(6.5vw, 12svh);
+  }
 }
 
-/* =========================================
-   STATIC SECOND COMPOSITION
-========================================= */
-
-.ayush-cascade-track:not(.ayush-cascade-ready) .about-expansion {
-  top: 100svh;
-
-  bottom: auto;
-
-  height: 100svh;
-
-  background: var(--expansion-paper);
-
-  opacity: 1;
-
-  visibility: visible;
-
-  --expansion-copy-opacity: 1;
-
-  --expansion-copy-y: 0px;
-
-  --expansion-divider-scale: 1;
-
-  --expansion-line-opacity: 1;
-
-  --expansion-line-x: 0px;
-
-  --expansion-line-y: 0px;
-
-  --expansion-line-mask: 0%;
-}
-
-/* =========================================
-   STATIC ABOUT US HEADING
-========================================= */
-
-.ayush-cascade-track:not(.ayush-cascade-ready) .about-expansion-static-title {
-  display: block;
-
-  position: absolute;
-
-  top: 13%;
-
-  left: 0;
-
-  right: 0;
-
-  margin: 0;
-
-  text-align: center;
-
-  font-family: var(--about-font);
-
-  font-size: clamp(38px, 7.2vw, 130px);
-
-  font-weight: 400;
-
-  letter-spacing: -0.065em;
-
-  line-height: 1;
-
-  color: var(--expansion-navy);
-}
-
-/* =========================================
-   REDUCED MOTION ACCESSIBILITY
-========================================= */
+/* REDUCED MOTION */
 
 @media (prefers-reduced-motion: reduce) {
-  .about-expansion-line,
-  .about-expansion-copy {
-    transform: none !important;
+  .about-editorial-stage .about-ink-word {
+    color: var(--new-navy) !important;
+  }
 
-    clip-path: none !important;
-
-    -webkit-clip-path: none !important;
-
-    opacity: 1 !important;
+  .about-new-link span {
+    transition: none;
   }
 }

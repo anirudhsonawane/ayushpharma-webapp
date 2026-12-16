@@ -7,10 +7,10 @@
    1 = About Us 01
    2 = About Us 02
    3 = Our Services
-   4 = Why Choose Us
-   5 = Founder Introduction
-   6 = Founder Profile
-   7 = Our Methodology
+   4 = Our Methodology
+   5 = Why Choose Us
+   6 = Founder Introduction
+   7 = Founder Profile
    8 = Trusted Clients
    9 = Monumental Footer
 
@@ -225,19 +225,12 @@ export const CONTENT_EXCHANGE_MOTION = {
 
 export const NAVIGATION_STOPS: Record<string, number> = {
   "#home": 0,
-
   "#about": 1,
-
   "#services": 3,
-
-  "#experts": 6,
-
-  "#founder-profile-title": 6,
-
-  "#methodology": 7,
-
+  "#methodology": 4,
+  "#experts": 7,
+  "#founder-profile-title": 7,
   "#trusted-clients": 8,
-
   "#contact": 9,
 };
 
@@ -252,185 +245,15 @@ export const NAVIGATION_STOPS: Record<string, number> = {
 ========================================= */
 
 export const QUIET_LUXURY_MOTION = [
-  /* =======================================
-     SEGMENT 0
-
-     HOMEPAGE -> ABOUT US 01
-
-     MONUMENTAL HANDOFF
-  ======================================= */
-
-  {
-    name: "Monumental Handoff",
-
-    duration: 2.2,
-
-    ease: "power3.inOut",
-  },
-
-  /* =======================================
-     SEGMENT 1
-
-     ABOUT US 01 -> ABOUT US 02
-
-     TYPOGRAPHIC HANDOFF
-
-     Original reverse animation retained.
-  ======================================= */
-
-  {
-    name: "Typographic Handoff",
-
-    duration: 1.2,
-
-    ease: "none",
-  },
-
-  /* =======================================
-     SEGMENT 2
-
-     ABOUT US 02 -> OUR SERVICES
-
-     DEPTH EXCHANGE
-  ======================================= */
-
-  {
-    name: "Depth Exchange",
-
-    duration: 1.5,
-
-    ease: "power2.inOut",
-  },
-
-  /* =======================================
-     SEGMENT 3
-
-     OUR SERVICES -> WHY CHOOSE US
-
-     DEPTH EXCHANGE
-  ======================================= */
-
-  {
-    name: "Depth Exchange",
-
-    duration: 1.5,
-
-    ease: "power2.inOut",
-  },
-
-  /* =======================================
-     SEGMENT 4
-
-     WHY CHOOSE US -> MEET THE FOUNDER
-
-     DRAMATIC PORTRAIT APERTURE REVEAL
-
-     - Central portrait emergence
-     - Cinematic canvas expansion
-     - Outward typography movement
-     - Staggered gradient panels
-     - Founder identity settlement
-
-     Existing dramatic entrance preserved.
-  ======================================= */
-
-  {
-    name: "Cinematic Centre-Out Split",
-
-    duration: 1.8,
-
-    ease: "power3.inOut",
-  },
-
-  /* =======================================
-     SEGMENT 5
-
-     MEET THE FOUNDER <-> OUR VISION
-
-     SHARED PORTRAIT SPLIT
-
-     FORWARD:
-
-     - Portrait travels centre -> left.
-     - Portrait settles into profile.
-     - White canvas opens.
-     - Founder introduction retracts.
-     - Our Vision content appears.
-
-     REVERSE:
-
-     - Our Vision content retracts.
-     - White canvas closes.
-     - Portrait travels left -> centre.
-     - Original founder typography returns.
-     - Original gradient panels return.
-
-     IMPORTANT:
-
-     Both directions use the same
-     existing GSAP shared portrait
-     timeline.
-
-     No reverse Depth Exchange.
-     No duplicate portrait snapshot.
-     No independent animation.
-  ======================================= */
-
-  {
-    name: "Shared Portrait Split",
-
-    duration: 1.4,
-
-    ease: "power2.inOut",
-  },
-
-  /* =======================================
-     SEGMENT 6
-
-     FOUNDER PROFILE -> METHODOLOGY
-
-     PAPER UNSTACK
-  ======================================= */
-
-  {
-    name: "Paper Unstack",
-
-    duration: 1.3,
-
-    ease: "power2.inOut",
-  },
-
-  /* =======================================
-     SEGMENT 7
-
-     METHODOLOGY -> TRUSTED CLIENTS
-
-     VELOCITY LAYERS
-  ======================================= */
-
-  {
-    name: "Velocity Layers",
-
-    duration: 1.4,
-
-    ease: "none",
-  },
-
-  /* =======================================
-     SEGMENT 8
-
-     TRUSTED CLIENTS -> FOOTER
-
-     MONUMENTAL LOCK
-  ======================================= */
-
-  {
-    name: "Monumental Lock",
-
-    duration: 1.8,
-
-    ease: "power3.inOut",
-  },
+  { name: "Monumental Handoff", duration: 2.2, ease: "power3.inOut" },
+  { name: "Typographic Handoff", duration: 1.2, ease: "none" },
+  { name: "Depth Exchange", duration: 1.5, ease: "power2.inOut" },
+  { name: "Services to Precision Path", duration: 1.5, ease: "none" },
+  { name: "Precision Path to Why Us", duration: 1.5, ease: "none" },
+  { name: "Cinematic Centre-Out Split", duration: 1.8, ease: "power3.inOut" },
+  { name: "Shared Portrait Split", duration: 1.4, ease: "power2.inOut" },
+  { name: "Velocity Layers", duration: 1.4, ease: "none" },
+  { name: "Monumental Lock", duration: 1.8, ease: "power3.inOut" },
 ] as const;
 
 /* =========================================
@@ -477,13 +300,7 @@ export const REVERSE_DEPTH_MOTION = {
    the same speed as its opening movement.
 ========================================= */
 
-export const REVERSE_TIMING_EXCEPTIONS: readonly number[] = [
-  0,
-
-  1,
-
-  5,
-];
+export const REVERSE_TIMING_EXCEPTIONS: readonly number[] = [0, 1, 3, 4, 6, 7];
 
 /* =========================================
    REVERSE RENDER EXCEPTIONS
@@ -516,14 +333,4 @@ export const REVERSE_TIMING_EXCEPTIONS: readonly number[] = [
    No temporary snapshot is created.
 ========================================= */
 
-export const REVERSE_RENDER_EXCEPTIONS: readonly number[] = [
-  0,
-
-  1,
-
-  2,
-
-  3,
-
-  5,
-];
+export const REVERSE_RENDER_EXCEPTIONS: readonly number[] = [0, 1, 2, 3, 4, 6, 7];
