@@ -9,12 +9,13 @@ import { useLandingScroll } from "./landing-scroll";
 import "./landing-pg.css";
 import "./landing-scroll.css";
 import "./landing-hero.css";
+import "../ctc-form/ctc-button.css";
 
 /* =========================================
-   NEW CONTACT BUTTON STYLING
-========================================= */
+   AYUSH PHARMA & ENGINEERING
 
-import "../ctc-form/ctc-button.css";
+   ASYMMETRIC EDITORIAL LANDING PAGE
+========================================= */
 
 /* =========================================
    ORIGINAL NAVIGATION
@@ -41,6 +42,8 @@ const navigation = [
 
 /* =========================================
    KINETIC WORDMARK CONFIGURATION
+
+   PRESERVE ORIGINAL WORDMARK
 ========================================= */
 
 const WORDMARK = "ayush pharma";
@@ -50,9 +53,7 @@ const WORDMARK_FONT = '400 32px "Surgena"';
 const WORDMARK_MAX_HEIGHT_RATIO = 0.28;
 
 /* =========================================
-   AYUSH PHARMA & ENGINEERING
-
-   EDITORIAL LANDING PAGE
+   MASTER LANDING COMPONENT
 ========================================= */
 
 export function LandingPage() {
@@ -61,7 +62,7 @@ export function LandingPage() {
   const wordmarkRef = useRef<HTMLDivElement>(null);
 
   /* =======================================
-     EXISTING NAVBAR ANIMATIONS
+     EXISTING GSAP ANIMATIONS
   ======================================= */
 
   useLandingHover(pageRef);
@@ -70,6 +71,8 @@ export function LandingPage() {
 
   /* =======================================
      RESPONSIVE SURGENA WORDMARK FITTING
+
+     Original implementation preserved.
   ======================================= */
 
   useLayoutEffect(() => {
@@ -168,7 +171,7 @@ export function LandingPage() {
       aria-label="Ayush Pharma and Engineering"
     >
       {/* ===================================
-          ORIGINAL BACKGROUND
+          ORIGINAL GRADIENT BACKGROUND
       =================================== */}
 
       <div className="landing-background" aria-hidden="true" />
@@ -246,40 +249,57 @@ export function LandingPage() {
       </header>
 
       {/* ===================================
-          EDITORIAL HERO CONTENT
+          ASYMMETRIC EDITORIAL HERO
       =================================== */}
 
       <div className="landing-content landing-editorial">
+        {/* =================================
+            UPPER-RIGHT EDITORIAL COMPOSITION
+
+            Preserve original animation
+            selectors for the GSAP controller.
+        ================================= */}
+
         <div className="landing-editorial-copy">
-          <p className="landing-editorial-eyebrow">
-            Built on experience. Driven by excellence.
-          </p>
+          {/* COMPANY HERITAGE */}
+
+          <p className="landing-editorial-eyebrow">Since 2012,</p>
+
+          {/* OPTION 10 — BUILT ON TRUST */}
 
           <h1 className="landing-editorial-headline">
-            Expertise in Airflow Visualisation and Aseptic Process Simulation.
+            <span className="landing-editorial-line">Built on experience.</span>
+
+            <span className="landing-editorial-line">
+              Defined by excellence.
+            </span>
           </h1>
 
           {/* =================================
-              HORIZONTAL CAPSULE CONTACT CTA
+              ORIGINAL CONTACT CTA
 
-              Original contact controller.
-              New Creaton-inspired hover.
-              Hollow circle indicator.
+              Preserve existing colours,
+              capsule fill animation,
+              circular icon and route logic.
           ================================= */}
 
           <ContactCTA />
         </div>
 
-        {/* SCROLL INDICATOR */}
+        {/* =================================
+            ORIGINAL SCROLL INDICATOR
+        ================================= */}
 
         <a className="landing-editorial-scroll" href="#about">
           (Scroll for more)
         </a>
 
         {/* =================================
-            PERSISTENT KINETIC WORDMARK
+            ORIGINAL MONUMENTAL WORDMARK
 
-            ORIGINAL SURGENA FONT
+            SURGENA FONT
+            KINETIC TYPOGRAPHY
+            RESPONSIVE WIDTH FITTING
         ================================= */}
 
         <div
