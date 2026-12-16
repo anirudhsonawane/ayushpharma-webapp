@@ -6,16 +6,19 @@ import {
   type MouseEvent,
 } from "react";
 
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 
-import { createContactPageMotion, prefersReducedMotion } from "./ctc-motion";
+import {
+  playContactRouteTransition,
+  resetContactRouteTransition,
+  prefersRouteReducedMotion,
+  type ContactDestination,
+} from "./ctc-route-motion";
 
 import "./ctcStyle.css";
 
 /* =========================================
-   AYUSH PHARMA & ENGINEERING
-
-   ROUTE-AWARE CONTACT PAGE
+   APPLICATION CONFIGURATION
 ========================================= */
 
 const CONTACT_EMAIL = "info@ayushpharmaeng.com";
@@ -26,10 +29,6 @@ const CONTACT_ROUTE = "/contact";
 const HOME_TITLE = "Ayush Pharma & Engineering";
 
 const CONTACT_TITLE = "Contact Us | Ayush Pharma & Engineering";
-
-/* =========================================
-   HISTORY API CONFIGURATION
-========================================= */
 
 const HISTORY_KEY = "__ayushContactSession";
 
@@ -49,18 +48,12 @@ const SERVICES = [
 ];
 
 /* =========================================
-   CONTACT ROUTE DETECTION
+   ROUTE DETECTION
 ========================================= */
 
 function isContactRoute() {
-  const pathname = window.location.pathname.replace(/\/+$/, "");
-
-  return pathname === CONTACT_ROUTE;
+  return window.location.pathname.replace(/\/+$/, "") === CONTACT_ROUTE;
 }
-
-/* =========================================
-   SAFE HISTORY STATE
-========================================= */
 
 function getHistoryState(): Record<string, unknown> {
   const state = window.history.state;
@@ -73,7 +66,7 @@ function getHistoryState(): Record<string, unknown> {
 }
 
 /* =========================================
-   CUSTOM SVG ARROW
+   SVG ICONS
 ========================================= */
 
 function ArrowIcon() {
@@ -90,10 +83,6 @@ function ArrowIcon() {
   );
 }
 
-/* =========================================
-   CLOSE ICON
-========================================= */
-
 function CloseIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
@@ -108,352 +97,278 @@ function CloseIcon() {
 }
 
 /* =========================================
-   CONTACT CTA COMPONENT
+   KINETIC TRANSITION WORDMARK
+========================================= */
+
+function TransitionWord({
+  destination,
+  text,
+}: {
+  destination: ContactDestination;
+  text: string;
+}) {
+  return (
+    <div
+      className="ctc-transition-word"
+      data-ctc-word={destination}
+      aria-hidden="true"
+    >
+      {Array.from(text).map((letter, index) => (
+        <span className="ctc-transition-letter" key={`${letter}-${index}`}>
+          {letter}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/* =========================================
+   ROUTE-AWARE CONTACT COMPONENT
 ========================================= */
 
 export default function ContactCTA() {
   const triggerRef = useRef<HTMLButtonElement>(null);
 
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const pageRef = useRef<HTMLElement>(null);
 
   const panelRef = useRef<HTMLDivElement>(null);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  const motionRef = useRef<ReturnType<typeof createContactPageMotion>>(null);
+  const curtainRef = useRef<HTMLDivElement>(null);
+
+  const timelineRef = useRef<ReturnType<
+    typeof playContactRouteTransition
+  > | null>(null);
+
+  const visibleRouteRef = useRef(isContactRoute());
+
+  const busyRef = useRef(false);
 
   const historyPendingRef = useRef(false);
 
-  const [isOpen, setIsOpen] = useState(false);
+  const inputModeRef = useRef<"pointer" | "keyboard">("keyboard");
+
+  const [isOpen, setIsOpen] = useState(isContactRoute);
 
   const [status, setStatus] = useState("");
 
   /* =======================================
-     FOCUS MANAGEMENT
-
-     Never automatically focus the Close
-     button or any other interactive control.
+     INPUT-AWARE FOCUS MANAGEMENT
   ======================================= */
 
-  // Track actual input modality, not programmatic focus.
   function setInputMode(mode: "pointer" | "keyboard") {
+    inputModeRef.current = mode;
+
     if (triggerRef.current) {
       triggerRef.current.dataset.ctcInput = mode;
     }
-    if (dialogRef.current) {
-      dialogRef.current.dataset.ctcInput = mode;
+
+    if (pageRef.current) {
+      pageRef.current.dataset.ctcInput = mode;
     }
   }
 
-  function handlePointerDown() {
-    setInputMode("pointer");
-  }
+  /* =======================================
+     HOMEPAGE INTERACTION LOCK
 
-  function handleKeyDown(event: KeyboardEvent) {
-    if (
-      [
-        "Tab",
-        "Enter",
-        " ",
-        "Escape",
-        "ArrowUp",
-        "ArrowDown",
-        "ArrowLeft",
-        "ArrowRight",
-        "Home",
-        "End",
-      ].includes(event.key)
-    ) {
-      setInputMode("keyboard");
+     The homepage remains mounted.
+
+     No changes to its geometry,
+     scroll positions or GSAP transforms.
+  ======================================= */
+
+  function lockHomepage(locked: boolean) {
+    const root = document.getElementById("root");
+
+    if (root) {
+      root.inert = locked;
     }
   }
 
-  // Native dialog autofocus must not select a visible action.
-  function openDialog(dialog: HTMLDialogElement) {
-    panelRef.current?.setAttribute("autofocus", "");
-    dialog.showModal();
-    focusContactPanel();
+  function lockContactPage(locked: boolean) {
+    if (pageRef.current) {
+      pageRef.current.inert = locked;
+    }
   }
 
-  function focusContactPanel() {
-    const panel = panelRef.current;
+  /* =======================================
+     ROUTE FOCUS RESTORATION
+  ======================================= */
 
-    if (!panel) {
+  function restoreRouteFocus(contact: boolean) {
+    if (contact) {
+      headingRef.current?.focus({
+        preventScroll: true,
+      });
+
       return;
     }
 
-    panel.focus({
-      preventScroll: true,
-    });
-
-    panel.scrollTop = 0;
-  }
-
-  function focusContactHeading() {
-    const heading = headingRef.current;
-
-    if (!heading) {
-      return;
-    }
-
-    heading.focus({
+    triggerRef.current?.focus({
       preventScroll: true,
     });
   }
 
   /* =======================================
-     FOCUS AFTER ANIMATION
-
-     Transfer focus to the heading only if
-     the visitor has not already focused
-     another control using the keyboard.
+     COMMIT ROUTE CONTENT
   ======================================= */
 
-  function focusHeadingAfterReveal() {
-    const dialog = dialogRef.current;
-    const panel = panelRef.current;
-    const activeElement = document.activeElement;
+  function exchangePage(contact: boolean) {
+    visibleRouteRef.current = contact;
 
-    if (!dialog?.open || !isContactRoute()) {
-      return;
-    }
+    /* Synchronize DOM visibility before
+       the transition curtain exits. */
 
-    if (
-      activeElement === panel ||
-      activeElement === dialog ||
-      !dialog.contains(activeElement)
-    ) {
-      focusContactHeading();
-    }
-  }
+    flushSync(() => {
+      setIsOpen(contact);
 
-  /* =======================================
-     COMPLETE REVERSE TRANSITION
-  ======================================= */
-
-  function finishClose() {
-    const dialog = dialogRef.current;
-    const trigger = triggerRef.current;
-    const motion = motionRef.current;
-
-    motionRef.current = null;
-
-    /* Close before reverting animation styles. */
-
-    if (dialog?.open) {
-      dialog.close();
-    }
-
-    motion?.dispose();
-
-    setIsOpen(false);
-
-    document.title = HOME_TITLE;
-
-    /* Restore homepage keyboard focus. */
-
-    trigger?.focus({
-      preventScroll: true,
-    });
-  }
-
-  /* =======================================
-     SHOW CONTACT PAGE
-
-     immediate = true:
-     Direct URL or page refresh.
-
-     immediate = false:
-     Normal animated navigation.
-  ======================================= */
-
-  function showContactPage(immediate = false) {
-    const trigger = triggerRef.current;
-    const dialog = dialogRef.current;
-
-    if (!trigger || !dialog) {
-      return;
-    }
-
-    document.title = CONTACT_TITLE;
-
-    /* =====================================
-       INTERRUPTED REVERSE ANIMATION
-    ===================================== */
-
-    if (dialog.open) {
-      const currentMotion = motionRef.current;
-
-      if (currentMotion?.timeline.reversed()) {
-        currentMotion.play();
+      if (contact) {
+        setStatus("");
       }
+    });
+
+    document.title = contact ? CONTACT_TITLE : HOME_TITLE;
+
+    if (contact && panelRef.current) {
+      panelRef.current.scrollTop = 0;
+    }
+  }
+
+  /* =======================================
+     FINISH ROUTE TRANSITION
+  ======================================= */
+
+  function finishTransition() {
+    timelineRef.current = null;
+
+    busyRef.current = false;
+
+    const contact = visibleRouteRef.current;
+
+    /* If browser Back or Forward was used
+       during an animation, synchronize
+       with the latest requested route. */
+
+    if (contact !== isContactRoute()) {
+      syncRoute();
 
       return;
     }
 
-    /* Reset previous animation context. */
+    lockHomepage(contact);
 
-    motionRef.current?.dispose();
+    lockContactPage(!contact);
 
-    motionRef.current = null;
+    restoreRouteFocus(contact);
+  }
 
-    setStatus("");
+  /* =======================================
+     GSAP ROUTE NAVIGATION
+  ======================================= */
 
-    /* =====================================
-       REDUCED MOTION SUPPORT
-    ===================================== */
+  function syncRoute() {
+    if (busyRef.current) {
+      return;
+    }
 
-    if (prefersReducedMotion()) {
-      openDialog(dialog);
+    const contact = isContactRoute();
 
-      setIsOpen(true);
+    if (contact === visibleRouteRef.current) {
+      return;
+    }
 
-      focusContactHeading();
+    const curtain = curtainRef.current;
+
+    busyRef.current = true;
+
+    /* Disable both pages while the
+       transition surface is active. */
+
+    lockHomepage(true);
+
+    lockContactPage(true);
+
+    /* Reduced-motion fallback. */
+
+    if (!curtain || prefersRouteReducedMotion()) {
+      exchangePage(contact);
+
+      finishTransition();
 
       return;
     }
 
+    const destination: ContactDestination = contact ? "contact" : "home";
+
     /* =====================================
-       CREATE GSAP MASTER TIMELINE
+       START EDITORIAL TRANSITION
     ===================================== */
 
-    const motion = createContactPageMotion(trigger, dialog, {
-      onOpened: () => {
-        focusHeadingAfterReveal();
+    timelineRef.current = playContactRouteTransition(curtain, {
+      destination,
+
+      onExchange: () => {
+        exchangePage(contact);
       },
 
-      onClosed: finishClose,
+      onComplete: finishTransition,
     });
 
-    motionRef.current = motion;
+    /* Focus the temporary surface so
+       underlying page controls cannot
+       interfere with the transition. */
 
-    /* =====================================
-       OPEN NATIVE FULL-SCREEN DIALOG
-    ===================================== */
-
-    openDialog(dialog);
-
-    setIsOpen(true);
-
-    /* =====================================
-       DIRECT URL / REFRESH
-    ===================================== */
-
-    if (immediate) {
-      if (motion) {
-        motion.timeline.progress(1, true).pause();
-      }
-
-      focusContactHeading();
-
-      return;
-    }
-
-    /* =====================================
-       NORMAL MAGNETIC APERTURE TRANSITION
-    ===================================== */
-
-    if (motion) {
-      motion.play();
-    } else {
-      focusContactHeading();
-    }
+    curtain.focus({
+      preventScroll: true,
+    });
   }
 
   /* =======================================
-     HIDE CONTACT PAGE
-  ======================================= */
-
-  function hideContactPage() {
-    document.title = HOME_TITLE;
-
-    if (!dialogRef.current?.open) {
-      return;
-    }
-
-    const motion = motionRef.current;
-
-    if (prefersReducedMotion() || !motion) {
-      finishClose();
-
-      return;
-    }
-
-    if (motion.timeline.reversed()) {
-      return;
-    }
-
-    motion.reverse();
-  }
-
-  /* =======================================
-     SYNCHRONIZE UI WITH CURRENT URL
-  ======================================= */
-
-  function syncRoute(immediate = false) {
-    if (isContactRoute()) {
-      showContactPage(immediate);
-    } else {
-      hideContactPage();
-    }
-  }
-
-  /* =======================================
-     OPEN CONTACT ROUTE
-
-     Homepage → /contact
-
-     No browser reload.
+     OPEN CONTACT PAGE
   ======================================= */
 
   function openContact(event: MouseEvent<HTMLButtonElement>) {
-    if (historyPendingRef.current || dialogRef.current?.open) {
+    if (busyRef.current || historyPendingRef.current || isContactRoute()) {
       return;
     }
 
     setInputMode(event.detail === 0 ? "keyboard" : "pointer");
 
-    if (!isContactRoute()) {
-      window.history.pushState(
-        {
-          ...getHistoryState(),
+    window.history.pushState(
+      {
+        ...getHistoryState(),
 
-          [HISTORY_KEY]: SESSION_ID,
-        },
+        [HISTORY_KEY]: SESSION_ID,
+      },
 
-        "",
+      "",
 
-        CONTACT_ROUTE,
-      );
-    }
+      CONTACT_ROUTE,
+    );
 
-    syncRoute(false);
+    syncRoute();
   }
 
   /* =======================================
-     CLOSE CONTACT ROUTE
+     RETURN TO HOMEPAGE
   ======================================= */
 
-  function closeContact(event?: MouseEvent<HTMLButtonElement>) {
-    if (event) {
-      setInputMode(event.detail === 0 ? "keyboard" : "pointer");
-    }
-
-    if (historyPendingRef.current) {
+  function closeContact() {
+    if (busyRef.current || historyPendingRef.current) {
       return;
     }
 
     if (!isContactRoute()) {
-      hideContactPage();
+      syncRoute();
 
       return;
     }
 
     const state = getHistoryState();
 
-    /* =====================================
-       CONTACT OPENED FROM HOMEPAGE
-    ===================================== */
+    /* Contact opened from homepage:
+       preserve browser Forward support. */
 
     if (state[HISTORY_KEY] === SESSION_ID) {
       historyPendingRef.current = true;
@@ -463,9 +378,8 @@ export default function ContactCTA() {
       return;
     }
 
-    /* =====================================
-       DIRECT CONTACT URL OR REFRESH
-    ===================================== */
+    /* Direct visit or refreshed contact
+       page: return safely to homepage. */
 
     delete state[HISTORY_KEY];
 
@@ -477,28 +391,103 @@ export default function ContactCTA() {
       HOME_ROUTE,
     );
 
-    syncRoute(false);
+    syncRoute();
   }
 
   /* =======================================
-     BROWSER BACK / FORWARD SUPPORT
+     EDITORIAL HOME NAVIGATION LINK
+  ======================================= */
+
+  function handleHomeLink(event: MouseEvent<HTMLAnchorElement>) {
+    /* Preserve standard modified clicks. */
+
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+
+    closeContact();
+  }
+
+  /* =======================================
+     INITIAL ROUTE & BROWSER EVENTS
   ======================================= */
 
   useLayoutEffect(() => {
-    const handlePopState = () => {
+    const root = document.getElementById("root");
+
+    const originalInert = root?.inert ?? false;
+
+    setInputMode("keyboard");
+
+    function handlePointerDown() {
+      setInputMode("pointer");
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (
+        [
+          "Tab",
+          "Enter",
+          " ",
+          "Escape",
+          "ArrowUp",
+          "ArrowDown",
+          "ArrowLeft",
+          "ArrowRight",
+          "Home",
+          "End",
+        ].includes(event.key)
+      ) {
+        setInputMode("keyboard");
+      }
+
+      if (event.key === "Escape" && isContactRoute() && !busyRef.current) {
+        event.preventDefault();
+
+        closeContact();
+      }
+    }
+
+    function handlePopState() {
       historyPendingRef.current = false;
 
-      syncRoute(false);
-    };
+      syncRoute();
+    }
 
-    setInputMode("pointer");
     window.addEventListener("pointerdown", handlePointerDown, true);
+
     window.addEventListener("keydown", handleKeyDown, true);
+
     window.addEventListener("popstate", handlePopState);
 
-    /* Initial route synchronization. */
+    /* =====================================
+       DIRECT CONTACT PAGE ENTRY
 
-    syncRoute(true);
+       No unnecessary transition when
+       visiting or refreshing /contact.
+    ===================================== */
+
+    const initialContact = isContactRoute();
+
+    visibleRouteRef.current = initialContact;
+
+    lockHomepage(initialContact);
+
+    lockContactPage(!initialContact);
+
+    document.title = initialContact ? CONTACT_TITLE : HOME_TITLE;
+
+    if (initialContact) {
+      restoreRouteFocus(true);
+    }
 
     /* =====================================
        CLEANUP
@@ -506,29 +495,33 @@ export default function ContactCTA() {
 
     return () => {
       window.removeEventListener("pointerdown", handlePointerDown, true);
+
       window.removeEventListener("keydown", handleKeyDown, true);
+
       window.removeEventListener("popstate", handlePopState);
+
+      timelineRef.current?.kill();
+
+      timelineRef.current = null;
+
+      busyRef.current = false;
 
       historyPendingRef.current = false;
 
-      const dialog = dialogRef.current;
-
-      if (dialog?.open) {
-        dialog.close();
+      if (curtainRef.current) {
+        resetContactRouteTransition(curtainRef.current);
       }
 
-      motionRef.current?.dispose();
-
-      motionRef.current = null;
-
-      document.title = HOME_TITLE;
+      if (root) {
+        root.inert = originalInert;
+      }
     };
   }, []);
 
   /* =======================================
-     CONTACT FORM SUBMISSION
+     EXISTING CONTACT FORM SUBMISSION
 
-     Existing mailto functionality retained.
+     Email-client integration retained.
   ======================================= */
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -583,7 +576,7 @@ export default function ContactCTA() {
   return (
     <>
       {/* ===================================
-          HOMEPAGE MAGNETIC CTA
+          HOMEPAGE CTA
       =================================== */}
 
       <button
@@ -591,7 +584,6 @@ export default function ContactCTA() {
         type="button"
         className="landing-editorial-cta ctc-aperture"
         aria-label="Let’s Connect"
-        aria-haspopup="dialog"
         aria-controls="ayush-contact-page"
         aria-expanded={isOpen}
         onClick={openContact}
@@ -601,260 +593,278 @@ export default function ContactCTA() {
         <span className="ctc-label">Let’s Connect</span>
 
         <span className="ctc-icon" aria-hidden="true">
-          <span className="ctc-disc" />
-
           <ArrowIcon />
         </span>
       </button>
 
-      {/* ===================================
-          ROUTE-AWARE CONTACT PAGE
-      =================================== */}
-
       {createPortal(
-        <dialog
-          ref={dialogRef}
-          id="ayush-contact-page"
-          className="ctc-page"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="ctc-page-heading"
-          onCancel={(event) => {
-            event.preventDefault();
+        <>
+          {/* ===============================
+              INDEPENDENT CONTACT PAGE
 
-            closeContact();
-          }}
-        >
-          {/* =================================
-              NON-INTERACTIVE FOCUS TARGET
+              Native dialog removed.
+          =============================== */}
 
-              Prevent automatic focus on
-              the Close button.
-          ================================= */}
-
-          <div
-            ref={panelRef}
-            tabIndex={-1}
-            className="ctc-page-panel"
-            data-native-scroll
+          <section
+            ref={pageRef}
+            id="ayush-contact-page"
+            className="ctc-page"
+            aria-labelledby="ctc-page-heading"
+            hidden={!isOpen}
           >
-            {/* ===============================
-                CONTACT NAVIGATION
-            =============================== */}
+            <div ref={panelRef} className="ctc-page-panel" data-native-scroll>
+              {/* ===========================
+                  CONTACT NAVIGATION
+              =========================== */}
 
-            <header className="ctc-page-header" data-ctc-reveal>
-              <button
-                type="button"
-                className="ctc-page-brand"
-                onClick={closeContact}
-                aria-label="Return to homepage"
-              >
-                <img
-                  src="/assets/brand/ap-white.png"
-                  alt="Ayush Pharma & Engineering"
-                />
-              </button>
-
-              <span className="ctc-page-index">CONTACT / 01</span>
-
-              {/* =============================
-                  CORRECTED CLOSE BUTTON
-
-                  No headingRef.
-                  No automatic focus.
-                  Proper button semantics.
-              ============================= */}
-
-              <button
-                type="button"
-                className="ctc-page-close"
-                aria-label="Close contact page"
-                onClick={closeContact}
-              >
-                <span>Close</span>
-
-                <span className="ctc-close-icon" aria-hidden="true">
-                  <CloseIcon />
-                </span>
-              </button>
-            </header>
-
-            {/* ===============================
-                CONTACT EDITORIAL GRID
-            =============================== */}
-
-            <main className="ctc-page-main">
-              {/* LEFT — EDITORIAL CONTENT */}
-
-              <div className="ctc-page-editorial">
-                <p className="ctc-page-eyebrow" data-ctc-reveal>
-                  THE NEXT STEP IS YOURS.
-                </p>
-
-                {/* ===========================
-                    CORRECT HEADING REFERENCE
-
-                    Automatic focus is applied
-                    here after the page reveal.
-                =========================== */}
-
-                <h2
-                  ref={headingRef}
-                  tabIndex={-1}
-                  id="ctc-page-heading"
-                  className="ctc-page-heading"
-                  data-ctc-reveal
+              <header className="ctc-page-header">
+                <button
+                  type="button"
+                  className="ctc-page-brand"
+                  onClick={closeContact}
+                  aria-label="Return to homepage"
                 >
-                  Let’s start a
-                  <span>
-                    conversation
-                    <i>.</i>
+                  <img
+                    src="/assets/brand/ap-white.png"
+                    alt="Ayush Pharma & Engineering"
+                  />
+                </button>
+
+                <span className="ctc-page-index">CONTACT / 01</span>
+
+                <button
+                  type="button"
+                  className="ctc-page-close"
+                  aria-label="Close contact page"
+                  onClick={closeContact}
+                >
+                  <span>Close</span>
+
+                  <span className="ctc-close-icon" aria-hidden="true">
+                    <CloseIcon />
                   </span>
-                </h2>
+                </button>
+              </header>
 
-                <p className="ctc-page-description" data-ctc-reveal>
-                  Built on experience. Driven by excellence. Let’s discuss your
-                  pharmaceutical engineering and validation requirements.
-                </p>
+              {/* ===========================
+                  CONTACT CONTENT
+              =========================== */}
 
-                <div className="ctc-page-email" data-ctc-reveal>
-                  <span>DIRECT ENQUIRIES</span>
+              <main className="ctc-page-main">
+                <div className="ctc-page-editorial">
+                  <p className="ctc-page-eyebrow">THE NEXT STEP IS YOURS.</p>
 
-                  <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                  <h2
+                    ref={headingRef}
+                    tabIndex={-1}
+                    id="ctc-page-heading"
+                    className="ctc-page-heading"
+                  >
+                    Let’s start a
+                    <span>
+                      conversation
+                      <i>.</i>
+                    </span>
+                  </h2>
 
-                  <p>Maharashtra, India</p>
+                  <p className="ctc-page-description">
+                    Built on experience. Driven by excellence. Let’s discuss
+                    your pharmaceutical engineering and validation requirements.
+                  </p>
+
+                  <div className="ctc-page-email">
+                    <span>DIRECT ENQUIRIES</span>
+
+                    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+
+                    <p>Maharashtra, India</p>
+                  </div>
                 </div>
+
+                {/* =========================
+                    CONTACT FORM
+                ========================= */}
+
+                <form className="ctc-page-form" onSubmit={handleSubmit}>
+                  <div className="ctc-form-heading">
+                    <span>01 / PROJECT ENQUIRY</span>
+
+                    <h3>Tell us about your project.</h3>
+                  </div>
+
+                  <div className="ctc-form-row">
+                    <label className="ctc-field">
+                      <span>Full name *</span>
+
+                      <input
+                        type="text"
+                        name="name"
+                        placeholder="Your name"
+                        autoComplete="name"
+                        required
+                      />
+                    </label>
+
+                    <label className="ctc-field">
+                      <span>Email address *</span>
+
+                      <input
+                        type="email"
+                        name="email"
+                        placeholder="Your email"
+                        autoComplete="email"
+                        required
+                      />
+                    </label>
+                  </div>
+
+                  <div className="ctc-form-row">
+                    <label className="ctc-field">
+                      <span>Company</span>
+
+                      <input
+                        type="text"
+                        name="company"
+                        placeholder="Company name"
+                        autoComplete="organization"
+                      />
+                    </label>
+
+                    <label className="ctc-field">
+                      <span>Phone number</span>
+
+                      <input
+                        type="tel"
+                        name="phone"
+                        placeholder="Your phone number"
+                        autoComplete="tel"
+                      />
+                    </label>
+                  </div>
+
+                  <label className="ctc-field">
+                    <span>Required service *</span>
+
+                    <select name="service" defaultValue="" required>
+                      <option value="" disabled>
+                        Select a service
+                      </option>
+
+                      {SERVICES.map((service) => (
+                        <option key={service} value={service}>
+                          {service}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="ctc-field">
+                    <span>Project requirements *</span>
+
+                    <textarea
+                      name="message"
+                      placeholder="Tell us about your requirements..."
+                      rows={3}
+                      required
+                    />
+                  </label>
+
+                  <div className="ctc-form-actions">
+                    <button type="submit" className="ctc-submit">
+                      <span>Send enquiry</span>
+
+                      <ArrowIcon />
+                    </button>
+
+                    <p>
+                      Opens your email application with the enquiry details.
+                    </p>
+
+                    <p
+                      className="ctc-form-status"
+                      role="status"
+                      aria-live="polite"
+                    >
+                      {status}
+                    </p>
+                  </div>
+                </form>
+              </main>
+
+              {/* ===========================
+                  COMPANY SIGNATURE
+              =========================== */}
+
+              <div className="ctc-page-signature">
+                <span>AYUSH PHARMA &amp; ENGINEERING</span>
+
+                <span>PRECISION. QUALITY. DEDICATION.</span>
               </div>
 
-              {/* =============================
-                  RIGHT — CONTACT FORM
-              ============================= */}
+              {/* ===========================
+                  EDITORIAL RETURN NAVIGATION
 
-              <form className="ctc-page-form" onSubmit={handleSubmit}>
-                <div className="ctc-form-heading" data-ctc-reveal>
-                  <span>01 / PROJECT ENQUIRY</span>
+                  Inspired by the reference.
+              =========================== */}
 
-                  <h3>Tell us about your project.</h3>
-                </div>
+              <nav
+                className="ctc-home-navigation"
+                aria-label="Return navigation"
+              >
+                <a href="/" className="ctc-home-link" onClick={handleHomeLink}>
+                  <div className="ctc-home-meta">
+                    <span>(RETURN)</span>
 
-                {/* NAME AND EMAIL */}
+                    <span>BACK TO LANDING</span>
+                  </div>
 
-                <div className="ctc-form-row" data-ctc-reveal>
-                  <label className="ctc-field">
-                    <span>Full name *</span>
+                  <div className="ctc-home-word-row">
+                    <span className="ctc-home-word">HOME</span>
 
-                    <input
-                      type="text"
-                      name="name"
-                      placeholder="Your name"
-                      autoComplete="name"
-                      required
-                    />
-                  </label>
+                    <span className="ctc-home-arrow">
+                      <ArrowIcon />
+                    </span>
+                  </div>
 
-                  <label className="ctc-field">
-                    <span>Email address *</span>
+                  <div className="ctc-home-rule" aria-hidden="true" />
+                </a>
+              </nav>
+            </div>
+          </section>
 
-                    <input
-                      type="email"
-                      name="email"
-                      placeholder="Your email"
-                      autoComplete="email"
-                      required
-                    />
-                  </label>
-                </div>
+          {/* ===============================
+              GLOBAL TRANSITION SURFACE
 
-                {/* COMPANY AND PHONE */}
+              CONTACT / HOME
+          =============================== */}
 
-                <div className="ctc-form-row" data-ctc-reveal>
-                  <label className="ctc-field">
-                    <span>Company</span>
+          <div
+            ref={curtainRef}
+            className="ctc-transition"
+            data-destination="contact"
+            data-native-scroll
+            tabIndex={-1}
+            aria-label="Page transition"
+          >
+            <div className="ctc-transition-content">
+              <div className="ctc-transition-meta">
+                <span className="ctc-transition-next">(NEXT)</span>
 
-                    <input
-                      type="text"
-                      name="company"
-                      placeholder="Company name"
-                      autoComplete="organization"
-                    />
-                  </label>
+                <span className="ctc-transition-return">(RETURN)</span>
 
-                  <label className="ctc-field">
-                    <span>Phone number</span>
+                <span>AYUSH PHARMA &amp; ENGINEERING</span>
+              </div>
 
-                    <input
-                      type="tel"
-                      name="phone"
-                      placeholder="Your phone number"
-                      autoComplete="tel"
-                    />
-                  </label>
-                </div>
+              <div className="ctc-transition-mask">
+                <TransitionWord destination="contact" text="CONTACT" />
 
-                {/* SERVICE SELECTION */}
+                <TransitionWord destination="home" text="HOME" />
+              </div>
 
-                <label className="ctc-field" data-ctc-reveal>
-                  <span>Required service *</span>
-
-                  <select name="service" defaultValue="" required>
-                    <option value="" disabled>
-                      Select a service
-                    </option>
-
-                    {SERVICES.map((service) => (
-                      <option key={service} value={service}>
-                        {service}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                {/* PROJECT REQUIREMENTS */}
-
-                <label className="ctc-field" data-ctc-reveal>
-                  <span>Project requirements *</span>
-
-                  <textarea
-                    name="message"
-                    placeholder="Tell us about your requirements..."
-                    rows={3}
-                    required
-                  />
-                </label>
-
-                {/* SUBMIT BUTTON */}
-
-                <div className="ctc-form-actions" data-ctc-reveal>
-                  <button type="submit" className="ctc-submit">
-                    <span>Send enquiry</span>
-
-                    <ArrowIcon />
-                  </button>
-
-                  <p>Opens your email application with the enquiry details.</p>
-
-                  <p
-                    className="ctc-form-status"
-                    role="status"
-                    aria-live="polite"
-                  >
-                    {status}
-                  </p>
-                </div>
-              </form>
-            </main>
-
-            {/* ===============================
-                CONTACT SIGNATURE
-            =============================== */}
-
-            <div className="ctc-page-signature">
-              <span>AYUSH PHARMA &amp; ENGINEERING</span>
-
-              <span>PRECISION. QUALITY. DEDICATION.</span>
+              <div className="ctc-transition-rule" />
             </div>
           </div>
-        </dialog>,
+        </>,
 
         document.body,
       )}

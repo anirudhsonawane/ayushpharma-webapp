@@ -1,9 +1,7 @@
 /* =========================================
    AYUSH PHARMA & ENGINEERING
 
-   MAGNETIC APERTURE CONTACT EXPERIENCE
-
-   PERMANENT FOCUS MANAGEMENT FIX
+   EDITORIAL KINETIC HANDOFF
 ========================================= */
 
 @font-face {
@@ -31,7 +29,9 @@
 }
 
 /* =========================================
-   MASTER CTA CONTAINER
+   HOMEPAGE CTA
+
+   No animated width or layout changes.
 ========================================= */
 
 .landing-page .landing-editorial button.ctc-aperture {
@@ -42,7 +42,6 @@
   border: 0;
 
   background: transparent !important;
-
   box-shadow: none;
 
   color: #101019;
@@ -54,25 +53,17 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Disable original span hover rules. */
-
 .landing-page .landing-editorial .ctc-aperture span {
   font-size: inherit;
-
   transition: none;
-
   transform: none;
 }
 
-/* =========================================
-   INDEPENDENT ANIMATED SURFACE
-========================================= */
+/* CTA surface */
 
 .landing-page .landing-editorial .ctc-aperture .ctc-surface {
   position: absolute;
-
   inset: 0;
-
   z-index: -1;
 
   border-radius: 999px;
@@ -80,31 +71,22 @@
   background-color: var(--editorial-cta, #dfff40);
 
   pointer-events: none;
-
-  transition: none;
 }
 
-/* =========================================
-   SOIREN BUTTON LABEL
-========================================= */
+/* CTA label */
 
 .landing-page .landing-editorial .ctc-aperture .ctc-label {
   position: relative;
-
   white-space: nowrap;
-
   z-index: 1;
 }
 
-/* =========================================
-   CUSTOM SVG ICON
-========================================= */
+/* CTA icon */
 
 .landing-page .landing-editorial .ctc-aperture .ctc-icon {
   position: relative;
 
   display: grid;
-
   place-items: center;
 
   flex: 0 0 1.25em;
@@ -118,91 +100,42 @@
 }
 
 .ctc-icon svg {
-  position: relative;
-
   display: block;
 
   width: 100%;
   height: 100%;
 
-  z-index: 2;
-
   overflow: visible;
+
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* =========================================
-   MAGNETIC DISC
-========================================= */
-
-.landing-page .landing-editorial .ctc-aperture .ctc-disc {
-  position: absolute;
-
-  left: 50%;
-  top: 50%;
-
-  width: var(--ctc-disc-size, 2em);
-  height: var(--ctc-disc-size, 2em);
-
-  border-radius: 50%;
-
-  background-color: #101019;
-
-  transform: translate(-50%, -50%) scale(0);
-
-  pointer-events: none;
-
-  z-index: 1;
-}
-
-/* =========================================
-   ACTIVE TRANSITION
-========================================= */
-
-.landing-page .landing-editorial .ctc-aperture[data-ctc-active] {
-  pointer-events: none;
-}
-
-/* =========================================
-   ORIGINAL WHITE HOVER
+   HOMEPAGE CTA HOVER
 ========================================= */
 
 @media (hover: hover) and (pointer: fine) {
-  .landing-page
-    .landing-editorial
-    .ctc-aperture:not([data-ctc-active])
-    .ctc-surface {
+  .landing-page .landing-editorial .ctc-aperture .ctc-surface {
     transition: background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .landing-page
-    .landing-editorial
-    .ctc-aperture:not([data-ctc-active]):hover
-    .ctc-surface {
+  .landing-page .landing-editorial .ctc-aperture:hover .ctc-surface {
     background-color: #ffffff;
   }
 
-  .landing-page
-    .landing-editorial
-    .ctc-aperture:not([data-ctc-active])
-    .ctc-icon
-    svg {
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .landing-page
-    .landing-editorial
-    .ctc-aperture:not([data-ctc-active]):hover
-    .ctc-icon
-    svg {
+  .landing-page .landing-editorial .ctc-aperture:hover .ctc-icon svg {
     transform: translate(3px, -3px);
   }
 }
 
-/* =========================================
-   CONTACT PAGE
+/* Subtle click feedback without layout changes. */
 
-   Native browser top layer.
-   Independent of the cascade scroll engine.
+.landing-page .landing-editorial .ctc-aperture:active .ctc-icon svg {
+  transform: scale(0.9);
+}
+
+/* =========================================
+   INDEPENDENT CONTACT PAGE
 ========================================= */
 
 .ctc-page {
@@ -213,24 +146,22 @@
   --ctc-ink: #101019;
   --ctc-muted: #657180;
   --ctc-border: #d8e0e8;
-
   --ctc-inset: clamp(24px, 4.5vw, 88px);
 
   position: fixed;
-
   inset: 0;
+
+  z-index: 100000;
 
   width: 100%;
   height: 100%;
 
-  max-width: none;
-  max-height: none;
-
   margin: 0;
   padding: 0;
+
   border: 0;
 
-  background: transparent;
+  background: #ffffff;
 
   color: var(--ctc-ink);
 
@@ -241,16 +172,12 @@
   font-family: "Soiren", Arial, sans-serif;
 }
 
-.ctc-page:not([open]) {
-  display: none;
+.ctc-page[hidden] {
+  display: none !important;
 }
 
-.ctc-page[open] {
+.ctc-page:not([hidden]) {
   display: block;
-}
-
-.ctc-page::backdrop {
-  background: transparent;
 }
 
 .ctc-page *,
@@ -260,25 +187,18 @@
 }
 
 /* =========================================
-   WEBSITE SCROLL LOCK
-========================================= */
+   CONTACT SCROLL PANEL
 
-html:has(.ctc-page[open]),
-html:has(.ctc-page[open]) body {
-  overflow: hidden;
+   Scroll independently of the homepage.
 
-  overscroll-behavior: none;
-}
-
-/* =========================================
-   ANIMATED PAGE PANEL
+   Do not modify body overflow or
+   the existing GSAP cascade geometry.
 ========================================= */
 
 .ctc-page-panel {
   position: relative;
 
   display: flex;
-
   flex-direction: column;
 
   width: 100%;
@@ -302,15 +222,11 @@ html:has(.ctc-page[open]) body {
 
 .ctc-page-header {
   position: sticky;
-
   top: 0;
-
   z-index: 5;
 
   display: flex;
-
   align-items: center;
-
   justify-content: space-between;
 
   gap: 20px;
@@ -326,15 +242,12 @@ html:has(.ctc-page[open]) body {
 
 .ctc-page-brand {
   display: inline-flex;
-
   align-items: center;
-
   justify-content: flex-start;
 
   width: clamp(64px, 7vw, 115px);
 
   padding: 0;
-
   border: 0;
 
   background: transparent;
@@ -368,25 +281,18 @@ html:has(.ctc-page[open]) body {
 
 /* =========================================
    CLOSE BUTTON
-
-   Single circular border.
-   No unwanted outline or underline.
 ========================================= */
 
 .ctc-page-close {
   display: inline-flex;
 
   align-items: center;
-
   justify-content: center;
 
   gap: 14px;
 
   padding: 0;
-
   border: 0;
-
-  border-radius: 0;
 
   appearance: none;
 
@@ -395,7 +301,6 @@ html:has(.ctc-page[open]) body {
   color: var(--ctc-blue);
 
   font-family: "Soiren", Arial, sans-serif;
-
   font-size: 15px;
 
   cursor: pointer;
@@ -405,23 +310,10 @@ html:has(.ctc-page[open]) body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* =========================================
-   CLOSE BUTTON TEXT
-========================================= */
-
-.ctc-page-close > span:first-child {
-  text-decoration: none;
-}
-
-/* =========================================
-   CLOSE ICON
-
-   Only one permanent circular border.
-========================================= */
+/* Single circular border. */
 
 .ctc-close-icon {
   display: grid;
-
   place-items: center;
 
   flex-shrink: 0;
@@ -430,20 +322,14 @@ html:has(.ctc-page[open]) body {
   height: 46px;
 
   border: 1px solid var(--ctc-blue);
-
   border-radius: 50%;
 
-  background-color: transparent;
+  background: transparent;
 
   color: var(--ctc-blue);
 
   outline: none;
-
   box-shadow: none;
-
-  transition:
-    background-color 0.4s ease,
-    color 0.4s ease;
 }
 
 .ctc-close-icon svg {
@@ -453,32 +339,21 @@ html:has(.ctc-page[open]) body {
   height: 20px;
 
   outline: none;
-
   box-shadow: none;
 
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* =========================================
-   CLOSE BUTTON HOVER
-
-   Rotation only; the circle stays transparent.
-========================================= */
+/* Rotation only. No unwanted blue fill. */
 
 @media (hover: hover) and (pointer: fine) {
-  .ctc-page-close:hover .ctc-close-icon {
-    background-color: transparent;
-
-    color: var(--ctc-blue);
-  }
-
   .ctc-page-close:hover svg {
     transform: rotate(90deg);
   }
 }
 
 /* =========================================
-   ASYMMETRIC EDITORIAL GRID
+   ASYMMETRIC CONTACT GRID
 ========================================= */
 
 .ctc-page-main {
@@ -624,12 +499,11 @@ html:has(.ctc-page[open]) body {
 }
 
 /* =========================================
-   RIGHT CONTACT FORM
+   CONTACT FORM
 ========================================= */
 
 .ctc-page-form {
   display: flex;
-
   flex-direction: column;
 
   gap: clamp(19px, 2.8vh, 32px);
@@ -638,10 +512,6 @@ html:has(.ctc-page[open]) body {
 
   min-width: 0;
 }
-
-/* =========================================
-   FORM INTRODUCTION
-========================================= */
 
 .ctc-form-heading {
   margin-bottom: 8px;
@@ -673,9 +543,7 @@ html:has(.ctc-page[open]) body {
   letter-spacing: -0.025em;
 }
 
-/* =========================================
-   RESPONSIVE FORM GRID
-========================================= */
+/* Form grid */
 
 .ctc-form-row {
   display: grid;
@@ -685,9 +553,7 @@ html:has(.ctc-page[open]) body {
   gap: 24px;
 }
 
-/* =========================================
-   FORM FIELD
-========================================= */
+/* Form field */
 
 .ctc-field {
   display: flex;
@@ -862,7 +728,7 @@ html:has(.ctc-page[open]) body {
 }
 
 /* =========================================
-   CONTACT PAGE SIGNATURE
+   CONTACT SIGNATURE
 ========================================= */
 
 .ctc-page-signature {
@@ -892,64 +758,355 @@ html:has(.ctc-page[open]) body {
 }
 
 /* =========================================
-   INPUT-AWARE FOCUS MANAGEMENT
+   EDITORIAL HOME NAVIGATION
+
+   Reference-inspired monumental wordmark.
 ========================================= */
 
-/* The global landing outline must not appear
-   after pointer navigation or while compressing. */
+.ctc-home-navigation {
+  width: 100%;
+
+  padding: clamp(80px, 15vh, 180px) var(--ctc-inset) clamp(30px, 5vh, 70px);
+
+  background: #ffffff;
+}
+
+.ctc-home-link {
+  display: block;
+
+  width: 100%;
+
+  color: var(--ctc-blue);
+
+  text-decoration: none;
+
+  cursor: pointer;
+}
+
+/* Small editorial labels. */
+
+.ctc-home-meta {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 20px;
+
+  margin-bottom: clamp(20px, 3vw, 40px);
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  font-size: clamp(10px, 0.85vw, 13px);
+
+  font-weight: 500;
+
+  letter-spacing: 0.1em;
+}
+
+/* =========================================
+   MONUMENTAL HOME WORDMARK
+========================================= */
+
+.ctc-home-word-row {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 24px;
+
+  overflow: hidden;
+}
+
+.ctc-home-word {
+  display: block;
+
+  font-family: "Soiren", Arial, sans-serif;
+
+  font-size: clamp(68px, 13vw, 230px);
+
+  font-weight: 400;
+
+  line-height: 1.05;
+
+  letter-spacing: -0.055em;
+
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Home directional icon. */
+
+.ctc-home-arrow {
+  display: grid;
+
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: clamp(35px, 7vw, 100px);
+
+  height: clamp(35px, 7vw, 100px);
+
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ctc-home-arrow svg {
+  display: block;
+
+  width: 100%;
+
+  height: 100%;
+}
+
+/* Architectural bottom rule. */
+
+.ctc-home-rule {
+  width: 100%;
+
+  height: 1px;
+
+  margin-top: clamp(20px, 3vw, 40px);
+
+  background: var(--ctc-blue);
+
+  transform-origin: left center;
+}
+
+/* Editorial hover motion. */
+
+@media (hover: hover) and (pointer: fine) {
+  .ctc-home-link:hover .ctc-home-word {
+    transform: translateX(12px);
+  }
+
+  .ctc-home-link:hover .ctc-home-arrow {
+    transform: translate(6px, -6px);
+  }
+}
+
+/* =========================================
+   GLOBAL PAGE TRANSITION SURFACE
+========================================= */
+
+.ctc-transition {
+  --transition-blue: #0b5497;
+
+  --transition-inset: clamp(24px, 4.5vw, 88px);
+
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 100001;
+
+  display: flex;
+
+  align-items: flex-end;
+
+  width: 100%;
+
+  height: 100%;
+
+  padding: var(--transition-inset) var(--transition-inset)
+    clamp(30px, 6vh, 90px);
+
+  background: var(--transition-blue);
+
+  color: #ffffff;
+
+  visibility: hidden;
+
+  opacity: 0;
+
+  overflow: hidden;
+
+  overscroll-behavior: none;
+
+  outline: none;
+
+  isolation: isolate;
+
+  will-change: transform;
+}
+
+.ctc-transition *,
+.ctc-transition *::before,
+.ctc-transition *::after {
+  box-sizing: border-box;
+}
+
+.ctc-transition-content {
+  width: 100%;
+}
+
+/* =========================================
+   TRANSITION METADATA
+
+   NEXT / RETURN
+========================================= */
+
+.ctc-transition-meta {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 16px;
+
+  margin-bottom: clamp(18px, 3vw, 40px);
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  font-size: clamp(9px, 0.85vw, 13px);
+
+  font-weight: 500;
+
+  letter-spacing: 0.1em;
+}
+
+.ctc-transition-return {
+  display: none;
+}
+
+.ctc-transition[data-destination="home"] .ctc-transition-next {
+  display: none;
+}
+
+.ctc-transition[data-destination="home"] .ctc-transition-return {
+  display: inline;
+}
+
+/* =========================================
+   TRANSITION WORDMARK MASK
+========================================= */
+
+.ctc-transition-mask {
+  width: 100%;
+
+  overflow: hidden;
+
+  padding-bottom: 0.08em;
+}
+
+.ctc-transition-word {
+  display: none;
+
+  align-items: baseline;
+
+  width: max-content;
+
+  max-width: 100%;
+
+  font-family: "Soiren", Arial, sans-serif;
+
+  font-size: clamp(50px, 13vw, 230px);
+
+  font-weight: 400;
+
+  font-synthesis: none;
+
+  line-height: 1.12;
+
+  letter-spacing: -0.055em;
+
+  white-space: nowrap;
+}
+
+/* Select CONTACT. */
+
+.ctc-transition[data-destination="contact"] [data-ctc-word="contact"] {
+  display: flex;
+}
+
+/* Select HOME. */
+
+.ctc-transition[data-destination="home"] [data-ctc-word="home"] {
+  display: flex;
+}
+
+/* Individual GPU-friendly letter transforms. */
+
+.ctc-transition-letter {
+  display: inline-block;
+
+  flex-shrink: 0;
+
+  will-change: transform, opacity;
+}
+
+/* =========================================
+   TRANSITION ARCHITECTURAL RULE
+========================================= */
+
+.ctc-transition-rule {
+  width: 100%;
+
+  height: 1px;
+
+  margin-top: clamp(18px, 3vw, 42px);
+
+  background: rgba(255, 255, 255, 0.9);
+
+  transform-origin: left center;
+}
+
+/* =========================================
+   INPUT-AWARE ACCESSIBILITY
+========================================= */
+
+/* Homepage CTA focus fix. */
+
 .landing-page .landing-editorial button.ctc-aperture:focus {
   outline: none;
+
   box-shadow: none;
 }
 
 .landing-page
   .landing-editorial
-  button.ctc-aperture[data-ctc-input="keyboard"]:focus-visible:not(
-    [data-ctc-active]
-  ) {
+  button.ctc-aperture[data-ctc-input="keyboard"]:focus-visible {
   outline: 2px solid #ffffff;
+
   outline-offset: 6px;
 }
 
-/* Keep visible focus for other interactive elements. */
+/* Contact controls retain keyboard focus. */
+
 .ctc-page button:not(.ctc-page-close):focus-visible,
 .ctc-page a:focus-visible {
   outline: 2px solid var(--ctc-blue);
+
   outline-offset: 5px;
 }
 
-/* Programmatic focus targets are not controls. */
-.ctc-page:focus,
-.ctc-page .ctc-page-panel:focus,
-.ctc-page .ctc-page-heading:focus {
+/* Non-interactive focus targets. */
+
+.ctc-page-heading:focus,
+.ctc-page-panel:focus,
+.ctc-transition:focus {
   outline: none;
+
   box-shadow: none;
 }
 
-/* The Close control never receives a second ring. */
+/* Close button has no redundant outer ring. */
+
 .ctc-page .ctc-page-close:focus {
   outline: none;
+
   box-shadow: none;
 }
 
-/* Genuine keyboard focus thickens the existing
-   circular border from the inside. No blue fill. */
+/* Genuine keyboard focus only. */
+
 .ctc-page[data-ctc-input="keyboard"]
   .ctc-page-close:focus-visible
   .ctc-close-icon {
   box-shadow: inset 0 0 0 2px var(--ctc-blue);
-}
-
-@media (forced-colors: active) {
-  .landing-page
-    .landing-editorial
-    button.ctc-aperture[data-ctc-input="keyboard"]:focus-visible:not(
-      [data-ctc-active]
-    ),
-  .ctc-page[data-ctc-input="keyboard"] .ctc-page-close:focus-visible {
-    outline: 2px solid Highlight;
-    outline-offset: 4px;
-  }
 }
 
 /* =========================================
@@ -976,14 +1133,15 @@ html:has(.ctc-page[open]) body {
 
 /* =========================================
    MOBILE RESPONSIVENESS
-
-   Independent native scrolling inside
-   the contact page.
 ========================================= */
 
 @media (max-width: 760px) {
   .ctc-page {
     --ctc-inset: 24px;
+  }
+
+  .ctc-transition {
+    --transition-inset: 24px;
   }
 
   .ctc-page-header {
@@ -1033,6 +1191,18 @@ html:has(.ctc-page[open]) body {
 
     gap: 10px;
   }
+
+  .ctc-home-navigation {
+    padding-top: 70px;
+  }
+
+  .ctc-home-word {
+    font-size: clamp(65px, 15vw, 120px);
+  }
+
+  .ctc-transition-word {
+    font-size: clamp(42px, 12vw, 100px);
+  }
 }
 
 /* =========================================
@@ -1042,6 +1212,10 @@ html:has(.ctc-page[open]) body {
 @media (max-width: 420px) {
   .ctc-page {
     --ctc-inset: 20px;
+  }
+
+  .ctc-transition {
+    --transition-inset: 20px;
   }
 
   .ctc-page-index {
@@ -1062,11 +1236,37 @@ html:has(.ctc-page[open]) body {
 
   .ctc-close-icon {
     width: 42px;
+
     height: 42px;
   }
 
   .ctc-submit {
     width: 100%;
+  }
+
+  .ctc-home-meta,
+  .ctc-transition-meta {
+    font-size: 8px;
+  }
+
+  .ctc-home-word {
+    font-size: clamp(48px, 16vw, 75px);
+  }
+
+  .ctc-transition-word {
+    font-size: clamp(32px, 11vw, 55px);
+  }
+}
+
+/* =========================================
+   HIGH CONTRAST ACCESSIBILITY
+========================================= */
+
+@media (forced-colors: active) {
+  .ctc-page[data-ctc-input="keyboard"] .ctc-page-close:focus-visible {
+    outline: 2px solid Highlight;
+
+    outline-offset: 4px;
   }
 }
 
@@ -1078,7 +1278,9 @@ html:has(.ctc-page[open]) body {
   .ctc-aperture,
   .ctc-aperture *,
   .ctc-page,
-  .ctc-page * {
+  .ctc-page *,
+  .ctc-transition,
+  .ctc-transition * {
     animation: none !important;
 
     transition: none !important;
