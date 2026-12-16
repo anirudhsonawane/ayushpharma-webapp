@@ -2,6 +2,8 @@
    AYUSH PHARMA & ENGINEERING
 
    MAGNETIC APERTURE CONTACT EXPERIENCE
+
+   CLOSE BUTTON FOCUS FIX
 ========================================= */
 
 @font-face {
@@ -30,40 +32,26 @@
 
 /* =========================================
    MASTER CTA CONTAINER
-
-   The actual button must always remain
-   transparent, including on hover.
 ========================================= */
 
 .landing-page .landing-editorial button.ctc-aperture {
   position: relative;
-
   isolation: isolate;
-
   appearance: none;
-
   border: 0;
-
   background: transparent !important;
-
   box-shadow: none;
-
   color: #101019;
-
   cursor: pointer;
-
   transition: none;
-
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Disable the original span hover rules. */
+/* Disable original span hover rules. */
 
 .landing-page .landing-editorial .ctc-aperture span {
   font-size: inherit;
-
   transition: none;
-
   transform: none;
 }
 
@@ -73,17 +61,11 @@
 
 .landing-page .landing-editorial .ctc-aperture .ctc-surface {
   position: absolute;
-
   inset: 0;
-
   z-index: -1;
-
   border-radius: 999px;
-
   background-color: var(--editorial-cta, #dfff40);
-
   pointer-events: none;
-
   transition: none;
 }
 
@@ -93,9 +75,7 @@
 
 .landing-page .landing-editorial .ctc-aperture .ctc-label {
   position: relative;
-
   white-space: nowrap;
-
   z-index: 1;
 }
 
@@ -105,33 +85,21 @@
 
 .landing-page .landing-editorial .ctc-aperture .ctc-icon {
   position: relative;
-
   display: grid;
-
   place-items: center;
-
   flex: 0 0 1.25em;
-
   width: 1.25em;
-
   height: 1.25em;
-
   pointer-events: none;
-
   z-index: 2;
 }
 
 .ctc-icon svg {
   position: relative;
-
   display: block;
-
   width: 100%;
-
   height: 100%;
-
   z-index: 2;
-
   overflow: visible;
 }
 
@@ -141,31 +109,19 @@
 
 .landing-page .landing-editorial .ctc-aperture .ctc-disc {
   position: absolute;
-
   left: 50%;
-
   top: 50%;
-
   width: var(--ctc-disc-size, 2em);
-
   height: var(--ctc-disc-size, 2em);
-
   border-radius: 50%;
-
   background-color: #101019;
-
   transform: translate(-50%, -50%) scale(0);
-
   pointer-events: none;
-
   z-index: 1;
 }
 
 /* =========================================
    ACTIVE TRANSITION
-
-   Disable pointer interaction while
-   GSAP controls the CTA layers.
 ========================================= */
 
 .landing-page .landing-editorial .ctc-aperture[data-ctc-active] {
@@ -212,52 +168,35 @@
    CONTACT PAGE
 
    Native browser top layer.
-
-   This page is independent of the
-   existing cascade scroll engine.
+   Independent of the cascade scroll engine.
 ========================================= */
 
 .ctc-page {
   --ctc-blue: #0b5497;
-
   --ctc-dark-blue: #12376b;
-
   --ctc-accent: #ff2d55;
-
   --ctc-lime: #dfff40;
-
   --ctc-ink: #101019;
-
   --ctc-muted: #657180;
-
   --ctc-border: #d8e0e8;
-
   --ctc-inset: clamp(24px, 4.5vw, 88px);
 
   position: fixed;
-
   inset: 0;
 
   width: 100%;
-
   height: 100%;
-
   max-width: none;
-
   max-height: none;
 
   margin: 0;
-
   padding: 0;
-
   border: 0;
 
   background: transparent;
-
   color: var(--ctc-ink);
 
   overflow: hidden;
-
   overscroll-behavior: none;
 
   font-family: "Soiren", Arial, sans-serif;
@@ -281,8 +220,7 @@
   box-sizing: border-box;
 }
 
-/* Lock the website only while contact
-   is open. No permanent scroll changes. */
+/* Lock website scrolling while contact is open. */
 
 html:has(.ctc-page[open]),
 html:has(.ctc-page[open]) body {
@@ -298,19 +236,15 @@ html:has(.ctc-page[open]) body {
   position: relative;
 
   display: flex;
-
   flex-direction: column;
 
   width: 100%;
-
   height: 100%;
-
   min-height: 0;
 
   background: #ffffff;
 
   overflow-x: hidden;
-
   overflow-y: auto;
 
   overscroll-behavior: contain;
@@ -324,15 +258,11 @@ html:has(.ctc-page[open]) body {
 
 .ctc-page-header {
   position: sticky;
-
   top: 0;
-
   z-index: 5;
 
   display: flex;
-
   align-items: center;
-
   justify-content: space-between;
 
   gap: 20px;
@@ -348,15 +278,12 @@ html:has(.ctc-page[open]) body {
 
 .ctc-page-brand {
   display: inline-flex;
-
   align-items: center;
-
   justify-content: flex-start;
 
   width: clamp(64px, 7vw, 115px);
 
   padding: 0;
-
   border: 0;
 
   background: transparent;
@@ -368,7 +295,6 @@ html:has(.ctc-page[open]) body {
   display: block;
 
   width: 100%;
-
   height: auto;
 
   filter: brightness(0) saturate(100%) invert(23%) sepia(95%) saturate(1600%)
@@ -383,7 +309,6 @@ html:has(.ctc-page[open]) body {
   color: var(--ctc-blue);
 
   font-family: "Soiren", Arial, sans-serif;
-
   font-size: clamp(10px, 0.9vw, 14px);
 
   letter-spacing: 0.08em;
@@ -391,43 +316,41 @@ html:has(.ctc-page[open]) body {
 
 /* =========================================
    CLOSE BUTTON
+
+   Single circular border only.
 ========================================= */
 
 .ctc-page-close {
   display: inline-flex;
-
   align-items: center;
-
   justify-content: center;
 
   gap: 14px;
 
   padding: 0;
-
   border: 0;
 
   background: transparent;
-
   color: var(--ctc-blue);
 
   font-family: "Soiren", Arial, sans-serif;
-
   font-size: 15px;
 
   cursor: pointer;
 }
 
+/* =========================================
+   CLOSE ICON
+========================================= */
+
 .ctc-close-icon {
   display: grid;
-
   place-items: center;
 
   width: 46px;
-
   height: 46px;
 
   border: 1px solid var(--ctc-blue);
-
   border-radius: 50%;
 
   transition:
@@ -437,16 +360,21 @@ html:has(.ctc-page[open]) body {
 
 .ctc-close-icon svg {
   width: 20px;
-
   height: 20px;
 
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* =========================================
+   CLOSE BUTTON HOVER
+
+   Preserve the original 90-degree
+   icon rotation and blue background.
+========================================= */
+
 @media (hover: hover) and (pointer: fine) {
   .ctc-page-close:hover .ctc-close-icon {
     background: var(--ctc-blue);
-
     color: #ffffff;
   }
 
@@ -483,7 +411,6 @@ html:has(.ctc-page[open]) body {
 
 .ctc-page-editorial {
   min-width: 0;
-
   padding-top: 12px;
 }
 
@@ -495,7 +422,6 @@ html:has(.ctc-page[open]) body {
   font-size: clamp(10px, 1vw, 15px);
 
   letter-spacing: 0.08em;
-
   line-height: 1.4;
 }
 
@@ -511,11 +437,9 @@ html:has(.ctc-page[open]) body {
   font-family: "Soiren", Arial, sans-serif;
 
   font-size: clamp(42px, 5.6vw, 105px);
-
   font-weight: 400;
 
   line-height: 1.02;
-
   letter-spacing: -0.055em;
 
   overflow-wrap: anywhere;
@@ -527,7 +451,6 @@ html:has(.ctc-page[open]) body {
 
 .ctc-page-heading i {
   color: var(--ctc-accent);
-
   font-style: normal;
 }
 
@@ -543,9 +466,7 @@ html:has(.ctc-page[open]) body {
   color: var(--ctc-muted);
 
   font-family: Arial, Helvetica, sans-serif;
-
   font-size: clamp(15px, 1.2vw, 19px);
-
   font-weight: 400;
 
   line-height: 1.65;
@@ -557,9 +478,7 @@ html:has(.ctc-page[open]) body {
 
 .ctc-page-email {
   display: flex;
-
   flex-direction: column;
-
   align-items: flex-start;
 
   gap: 10px;
@@ -571,7 +490,6 @@ html:has(.ctc-page[open]) body {
   color: var(--ctc-muted);
 
   font-family: Arial, Helvetica, sans-serif;
-
   font-size: 10px;
 
   letter-spacing: 0.12em;
@@ -583,7 +501,6 @@ html:has(.ctc-page[open]) body {
   font-size: clamp(14px, 1.4vw, 23px);
 
   text-decoration: none;
-
   overflow-wrap: anywhere;
 }
 
@@ -597,7 +514,6 @@ html:has(.ctc-page[open]) body {
   color: var(--ctc-muted);
 
   font-family: Arial, Helvetica, sans-serif;
-
   font-size: 13px;
 }
 
@@ -607,13 +523,11 @@ html:has(.ctc-page[open]) body {
 
 .ctc-page-form {
   display: flex;
-
   flex-direction: column;
 
   gap: clamp(19px, 2.8vh, 32px);
 
   width: 100%;
-
   min-width: 0;
 }
 
@@ -629,7 +543,6 @@ html:has(.ctc-page[open]) body {
   color: var(--ctc-muted);
 
   font-family: Arial, Helvetica, sans-serif;
-
   font-size: 10px;
 
   letter-spacing: 0.12em;
@@ -641,13 +554,10 @@ html:has(.ctc-page[open]) body {
   color: var(--ctc-blue);
 
   font-family: "Soiren", Arial, sans-serif;
-
   font-size: clamp(21px, 2vw, 34px);
-
   font-weight: 400;
 
   line-height: 1.2;
-
   letter-spacing: -0.025em;
 }
 
@@ -669,7 +579,6 @@ html:has(.ctc-page[open]) body {
 
 .ctc-field {
   display: flex;
-
   flex-direction: column;
 
   min-width: 0;
@@ -679,9 +588,7 @@ html:has(.ctc-page[open]) body {
   color: var(--ctc-blue);
 
   font-family: Arial, Helvetica, sans-serif;
-
   font-size: 12px;
-
   font-weight: 600;
 }
 
@@ -695,29 +602,22 @@ html:has(.ctc-page[open]) body {
   display: block;
 
   width: 100%;
-
   min-width: 0;
-
   min-height: 44px;
 
   padding: 10px 0 13px;
 
   border: 0;
-
   border-bottom: 1px solid var(--ctc-border);
-
   border-radius: 0;
 
   outline: none;
 
   background: #ffffff;
-
   color: var(--ctc-ink);
 
   font-family: Arial, Helvetica, sans-serif;
-
   font-size: 15px;
-
   font-weight: 400;
 
   line-height: 1.5;
@@ -730,7 +630,6 @@ html:has(.ctc-page[open]) body {
 .ctc-field input::placeholder,
 .ctc-field textarea::placeholder {
   color: #87929e;
-
   opacity: 1;
 }
 
@@ -758,9 +657,7 @@ html:has(.ctc-page[open]) body {
 
 .ctc-form-actions {
   display: flex;
-
   flex-direction: column;
-
   align-items: flex-start;
 
   gap: 12px;
@@ -768,9 +665,7 @@ html:has(.ctc-page[open]) body {
 
 .ctc-submit {
   display: inline-flex;
-
   align-items: center;
-
   justify-content: space-between;
 
   gap: 35px;
@@ -780,17 +675,13 @@ html:has(.ctc-page[open]) body {
   padding: 17px 27px;
 
   border: 0;
-
   border-radius: 999px;
 
   background: var(--ctc-lime);
-
   color: var(--ctc-ink);
 
   font-family: "Soiren", Arial, sans-serif;
-
   font-size: clamp(15px, 1.3vw, 20px);
-
   font-weight: 400;
 
   cursor: pointer;
@@ -804,7 +695,6 @@ html:has(.ctc-page[open]) body {
   flex-shrink: 0;
 
   width: 24px;
-
   height: 24px;
 
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -813,7 +703,6 @@ html:has(.ctc-page[open]) body {
 @media (hover: hover) and (pointer: fine) {
   .ctc-submit:hover {
     background: var(--ctc-blue);
-
     color: #ffffff;
   }
 
@@ -828,7 +717,6 @@ html:has(.ctc-page[open]) body {
   color: var(--ctc-muted);
 
   font-family: Arial, Helvetica, sans-serif;
-
   font-size: 11px;
 
   line-height: 1.5;
@@ -836,7 +724,6 @@ html:has(.ctc-page[open]) body {
 
 .ctc-form-status:not(:empty) {
   color: var(--ctc-blue);
-
   font-size: 13px;
 }
 
@@ -846,9 +733,7 @@ html:has(.ctc-page[open]) body {
 
 .ctc-page-signature {
   display: flex;
-
   align-items: center;
-
   justify-content: space-between;
 
   gap: 20px;
@@ -862,9 +747,7 @@ html:has(.ctc-page[open]) body {
   color: var(--ctc-blue);
 
   font-family: Arial, Helvetica, sans-serif;
-
   font-size: 10px;
-
   font-weight: 500;
 
   letter-spacing: 0.08em;
@@ -872,6 +755,9 @@ html:has(.ctc-page[open]) body {
 
 /* =========================================
    KEYBOARD ACCESSIBILITY
+
+   Preserve standard focus outlines
+   for every other button and link.
 ========================================= */
 
 .ctc-page button:focus-visible,
@@ -880,19 +766,57 @@ html:has(.ctc-page[open]) body {
   outline-offset: 5px;
 }
 
-/* Remove rectangular focus outline */
+/* =========================================
+   CLOSE BUTTON — FINAL FOCUS FIX
 
+   Remove the rectangular focus outline
+   and any additional circular outlines.
+
+   Preserve only the original 1px
+   circular icon border.
+========================================= */
+
+.ctc-page .ctc-page-close,
 .ctc-page .ctc-page-close:focus,
-.ctc-page .ctc-page-close:focus-visible {
-  outline: none;
-  box-shadow: none;
+.ctc-page .ctc-page-close:focus-visible,
+.ctc-page .ctc-page-close:active {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+
+  border: 0;
+
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Preserve accessible circular focus indicator */
+/* Prevent duplicate circular focus rings. */
 
-.ctc-page-close:focus-visible .ctc-close-icon {
-  outline: 2px solid var(--ctc-blue);
-  outline-offset: 4px;
+.ctc-page .ctc-page-close .ctc-close-icon,
+.ctc-page .ctc-page-close:focus .ctc-close-icon,
+.ctc-page .ctc-page-close:focus-visible .ctc-close-icon,
+.ctc-page .ctc-page-close:active .ctc-close-icon {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+
+  border: 1px solid var(--ctc-blue);
+  border-radius: 50%;
+}
+
+/* Prevent an outline from appearing on the SVG. */
+
+.ctc-page .ctc-page-close .ctc-close-icon svg {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Accessible keyboard focus without another ring.
+   Only the Close text receives an underline. */
+
+.ctc-page .ctc-page-close:focus-visible > span:first-child {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
 }
 
 /* =========================================
@@ -947,7 +871,6 @@ html:has(.ctc-page[open]) body {
 
   .ctc-page-heading {
     font-size: clamp(37px, 8.5vw, 65px);
-
     line-height: 1.05;
   }
 
@@ -971,7 +894,6 @@ html:has(.ctc-page[open]) body {
 
   .ctc-page-signature {
     flex-direction: column;
-
     align-items: flex-start;
 
     gap: 10px;
@@ -1001,7 +923,6 @@ html:has(.ctc-page[open]) body {
 
   .ctc-close-icon {
     width: 42px;
-
     height: 42px;
   }
 
@@ -1020,7 +941,6 @@ html:has(.ctc-page[open]) body {
   .ctc-page,
   .ctc-page * {
     animation: none !important;
-
     transition: none !important;
   }
 }
