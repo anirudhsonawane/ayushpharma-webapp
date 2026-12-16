@@ -1,32 +1,100 @@
 /* =========================================
-   MONUMENTAL WORDMARK
+   AYUSH PHARMA & ENGINEERING
+
+   AURORA EDITORIAL FOOTER
 
    MASTER DESIGN CONTROLS
 ========================================= */
 
+@font-face {
+  font-family: "Soiren";
+  src: url("/fonts/soiren.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* =========================================
+   FOOTER CONFIGURATION
+========================================= */
+
 .monumental-footer {
+  /* EXISTING WEBSITE COLOURS */
+
   --footer-background: #102f80;
-  --footer-foreground: #f5f4ef;
+
+  --footer-deep: #102e59;
+
+  --footer-midnight: #081e40;
+
+  --footer-blue: #0b5497;
+
+  --footer-ocean: #21859f;
+
+  --footer-white: #ffffff;
+
+  --footer-foreground: #ffffff;
+
+  --footer-bottom-foreground: #102e59;
+
+  /* =======================================
+     AURORA GRADIENT CONTROLS
+  ======================================= */
+
+  --aurora-duration: 21s;
+
+  --aurora-angle: 165deg;
+
+  --aurora-blue-depth: 45%;
+
+  --aurora-ocean-depth: 65%;
+
+  --aurora-white-depth: 90%;
+
+  /* =======================================
+     TYPOGRAPHY
+  ======================================= */
+
+  --footer-heading-font: "Soiren", Arial, Helvetica, sans-serif;
+
+  --footer-body-font: "Soiren", Arial, Helvetica, sans-serif;
+
+  /* =======================================
+     SPACING
+  ======================================= */
 
   --footer-padding-x: clamp(24px, 4.5vw, 100px);
-  --footer-padding-y: clamp(36px, 6vh, 90px);
 
-  --footer-border: rgba(245, 244, 239, 0.3);
+  --footer-padding-y: clamp(30px, 5vh, 76px);
 
-  --footer-heading-font: "Surgena", Arial, sans-serif;
-  --footer-body-font: "Soiren", Arial, sans-serif;
+  /* =======================================
+     MOTION
+  ======================================= */
 
-  --footer-hover-duration: 0.45s;
+  --footer-hover-duration: 0.55s;
+
+  --footer-hover-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --footer-roll-ease: cubic-bezier(0.76, 0, 0.24, 1);
 
   position: relative;
+
   isolation: isolate;
 
   width: 100%;
+
   min-width: 0;
 
-  background: #f5f4ef;
+  background: var(--footer-background);
+
   color: var(--footer-foreground);
+
+  font-family: var(--footer-body-font);
 }
+
+/* =========================================
+   BOX SIZING
+========================================= */
 
 .monumental-footer *,
 .monumental-footer *::before,
@@ -34,189 +102,458 @@
   box-sizing: border-box;
 }
 
+/* =========================================
+   PRESERVE EXISTING PRELOADER BEHAVIOUR
+========================================= */
+
 html.is-loading .monumental-footer {
   display: none;
 }
 
 /* =========================================
    FOOTER CURTAIN
+
+   Existing GSAP integration.
+   Do not independently transform this layer.
 ========================================= */
 
 .monumental-footer-curtain {
   position: relative;
 
+  isolation: isolate;
+
   display: flex;
+
   flex-direction: column;
 
   width: 100%;
+
   min-height: 100svh;
 
   padding: var(--footer-padding-y) var(--footer-padding-x) 24px;
 
-  background: var(--footer-background);
+  background: var(--footer-deep);
 
   overflow: hidden;
 }
 
 /* =========================================
-   TOP — CONTACT CTA
+   CONTINUOUS AURORA GRADIENT
+
+   Duration: 21 seconds
+   Direction: 165 degrees
+   Blue depth: 45 percent
+
+   Animate transform only.
+========================================= */
+
+.aurora-gradient {
+  position: absolute;
+
+  inset: -12%;
+
+  z-index: -2;
+
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 10% 8%,
+      var(--footer-midnight) 0%,
+      transparent 44%
+    ),
+    linear-gradient(
+      var(--aurora-angle),
+      var(--footer-deep) 20%,
+      var(--footer-blue) var(--aurora-blue-depth),
+      var(--footer-ocean) var(--aurora-ocean-depth),
+      var(--footer-white) var(--aurora-white-depth)
+    );
+
+  transform-origin: center center;
+
+  animation: auroraEditorialDrift var(--aurora-duration) ease-in-out infinite
+    alternate;
+
+  will-change: transform;
+}
+
+/* =========================================
+   GRADIENT MOVEMENT
+
+   Subtle movement.
+   No abrupt restart or bounce.
+========================================= */
+
+@keyframes auroraEditorialDrift {
+  0% {
+    transform: translate3d(-3%, -2%, 0) rotate(-2deg) scale(1.025);
+  }
+
+  100% {
+    transform: translate3d(3%, 2%, 0) rotate(2deg) scale(1.06);
+  }
+}
+
+/* =========================================
+   STATIC CONTRAST PROTECTION
+
+   Keep upper text legible against the
+   animated gradient.
+
+   Keep the email and copyright area
+   consistently light.
+========================================= */
+
+.monumental-footer-curtain::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  z-index: -1;
+
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.98) 0%,
+      rgba(255, 255, 255, 0.9) 13%,
+      rgba(255, 255, 255, 0) 38%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(8, 30, 64, 0.45) 0%,
+      rgba(8, 30, 64, 0.72) 48%,
+      rgba(8, 30, 64, 0.32) 62%,
+      rgba(8, 30, 64, 0) 78%
+    );
+}
+
+/* =========================================
+   THREE-COLUMN EDITORIAL GRID
 ========================================= */
 
 .monumental-footer-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  position: relative;
 
-  gap: 32px;
+  display: grid;
 
-  padding-bottom: clamp(30px, 5vh, 70px);
-}
+  grid-template-columns:
+    minmax(0, 1.7fr)
+    minmax(0, 0.8fr)
+    minmax(0, 1fr);
 
-.monumental-footer-copy {
-  min-width: 0;
-}
+  align-items: start;
 
-.monumental-footer-eyebrow {
-  margin: 0 0 24px;
+  gap: clamp(24px, 4vw, 76px);
 
-  font-family: var(--footer-body-font);
-  font-size: clamp(10px, 0.85vw, 14px);
-  font-weight: 400;
-
-  letter-spacing: 0.22em;
-  line-height: 1.5;
+  width: 100%;
 }
 
 /* =========================================
-   EDITORIAL TYPOGRAPHY
+   COLUMN 01 — BRAND & CONTACT
 ========================================= */
 
-.monumental-footer-heading {
-  margin: 0;
+.aurora-contact-column {
+  min-width: 0;
 
-  font-family: var(--footer-heading-font);
-  font-size: clamp(42px, 7vw, 130px);
-  font-weight: 400;
+  display: flex;
 
-  letter-spacing: -0.045em;
-  line-height: 0.98;
+  flex-direction: column;
+
+  align-items: flex-start;
 }
 
-.monumental-footer-heading-mask {
+/* =========================================
+   COMPANY LOGO
+========================================= */
+
+.aurora-brand {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: clamp(12px, 1.4vw, 22px);
+
+  width: fit-content;
+
+  margin-bottom: clamp(30px, 5vh, 70px);
+
+  color: var(--footer-foreground);
+
+  text-decoration: none;
+}
+
+.aurora-brand img {
   display: block;
 
-  padding-bottom: 0.1em;
+  flex-shrink: 0;
+
+  width: clamp(48px, 5.5vw, 88px);
+
+  height: auto;
+
+  transition: transform var(--footer-hover-duration) var(--footer-hover-ease);
+}
+
+.aurora-brand > span {
+  font-family: var(--footer-body-font);
+
+  font-size: clamp(9px, 0.85vw, 13px);
+
+  font-weight: 400;
+
+  letter-spacing: 0.025em;
+
+  line-height: 1.35;
+}
+
+/* =========================================
+   SECTION LABELS
+========================================= */
+
+.aurora-section-label {
+  margin: 0 0 22px;
+
+  color: inherit;
+
+  font-family: var(--footer-body-font);
+
+  font-size: clamp(11px, 1vw, 16px);
+
+  font-weight: 400;
+
+  line-height: 1.4;
+}
+
+/* Programmatically focused heading. */
+
+#footer-heading:focus {
+  outline: none;
+
+  box-shadow: none;
+}
+
+/* =========================================
+   OVERSIZED CONTACT LINKS
+========================================= */
+
+.aurora-contact-links {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: clamp(12px, 2vh, 24px);
+
+  width: 100%;
+}
+
+/* =========================================
+   CONTACT LINK CONTAINER
+========================================= */
+
+.aurora-contact-link {
+  position: relative;
+
+  display: grid;
+
+  width: fit-content;
+
+  max-width: 100%;
+
+  color: var(--footer-foreground);
+
+  font-family: var(--footer-heading-font);
+
+  font-size: clamp(24px, 3.35vw, 64px);
+
+  font-weight: 400;
+
+  line-height: 1.15;
+
+  letter-spacing: -0.045em;
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+  transition: transform var(--footer-hover-duration) var(--footer-hover-ease);
+}
+
+/* =========================================
+   SMALL EDITORIAL ACTION LABEL
+
+   Call / Write / Enquire
+========================================= */
+
+.aurora-link-note {
+  justify-self: end;
+
+  margin-bottom: 3px;
+
+  color: var(--footer-foreground);
+
+  font-family: var(--footer-body-font);
+
+  font-size: clamp(9px, 0.8vw, 13px);
+
+  font-weight: 400;
+
+  line-height: 1.3;
+
+  letter-spacing: 0;
+
+  opacity: 0.9;
+}
+
+/* =========================================
+   MASKED TYPOGRAPHY ROLL
+========================================= */
+
+.aurora-link-mask {
+  display: block;
+
+  height: 1.2em;
 
   overflow: hidden;
 }
 
-.monumental-footer-heading-line {
+.aurora-link-roll {
   display: block;
+
+  transition: transform var(--footer-hover-duration) var(--footer-roll-ease);
+}
+
+.aurora-link-roll > span {
+  display: block;
+
+  height: 1.2em;
+
+  line-height: 1.2;
+
+  white-space: nowrap;
 }
 
 /* =========================================
-   CIRCULAR CONTACT BUTTON
+   CONTACT LINK HOVER
 ========================================= */
 
-.monumental-footer-cta {
-  display: grid;
-  place-items: center;
-
-  flex-shrink: 0;
-
-  width: clamp(64px, 10vw, 160px);
-  aspect-ratio: 1;
-
-  border: 1px solid var(--footer-foreground);
-  border-radius: 50%;
-
-  background: var(--footer-foreground);
-  color: var(--footer-background);
-
-  text-decoration: none;
-
-  transition:
-    background-color var(--footer-hover-duration) ease,
-    color var(--footer-hover-duration) ease,
-    transform var(--footer-hover-duration) ease;
-}
-
-.monumental-footer-cta svg {
-  width: 40%;
-  height: 40%;
-
-  transition: transform var(--footer-hover-duration)
-    cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (hover: hover) {
-  .monumental-footer-cta:hover {
-    background: transparent;
-    color: var(--footer-foreground);
-
-    transform: scale(1.035);
+@media (hover: hover) and (pointer: fine) {
+  .aurora-contact-link:hover {
+    transform: translateX(5px);
   }
 
-  .monumental-footer-cta:hover svg {
-    transform: translate(4px, -4px);
+  .aurora-contact-link:hover .aurora-link-roll {
+    transform: translateY(-50%);
+  }
+
+  .aurora-brand:hover img {
+    transform: translateY(-3px);
   }
 }
 
 /* =========================================
-   MIDDLE — INFORMATION
+   COLUMN 02 — MAIN PAGES
 ========================================= */
-
-.monumental-footer-information {
-  display: grid;
-
-  grid-template-columns: 1fr 1fr;
-
-  align-items: start;
-
-  gap: 32px;
-
-  padding-block: 28px;
-
-  border-top: 1px solid var(--footer-border);
-
-  font-family: var(--footer-body-font);
-  font-size: clamp(13px, 1.05vw, 17px);
-  line-height: 1.5;
-}
 
 .monumental-footer-navigation {
-  display: grid;
+  display: flex;
 
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex-direction: column;
 
-  gap: 12px 24px;
+  align-items: flex-start;
 
-  max-width: 520px;
+  gap: clamp(12px, 1.7vh, 20px);
+
+  min-width: 0;
+
+  font-family: var(--footer-body-font);
+
+  font-size: clamp(12px, 1.1vw, 18px);
+
+  font-weight: 400;
+
+  line-height: 1.45;
 }
+
+.monumental-footer-navigation .aurora-section-label {
+  margin-bottom: 8px;
+}
+
+/* =========================================
+   COLUMN 03 — OFFICE INFORMATION
+========================================= */
 
 .monumental-footer-location {
   display: flex;
+
   flex-direction: column;
 
-  justify-self: end;
+  align-items: flex-start;
 
-  gap: 12px;
+  min-width: 0;
+
+  font-family: var(--footer-body-font);
+
+  font-size: clamp(12px, 1.1vw, 17px);
+
+  font-weight: 400;
+
+  line-height: 1.6;
 }
 
-.monumental-footer-location a {
-  overflow-wrap: anywhere;
+.monumental-footer-location address {
+  margin: 0;
+
+  font-style: normal;
+
+  line-height: 1.65;
 }
+
+/* =========================================
+   PHONE INFORMATION
+========================================= */
+
+.aurora-phone-label {
+  margin-top: clamp(22px, 3vh, 40px);
+
+  margin-bottom: 14px;
+}
+
+.aurora-phone-list {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: 10px;
+}
+
+/* =========================================
+   EDITORIAL NAVIGATION LINKS
+========================================= */
 
 .monumental-footer-navigation a,
 .monumental-footer-location a,
 .monumental-footer-back-top {
   position: relative;
 
+  display: inline-block;
+
   width: fit-content;
 
   color: inherit;
+
   text-decoration: none;
 }
+
+/* Directional underline */
 
 .monumental-footer-navigation a::after,
 .monumental-footer-location a::after,
@@ -226,7 +563,9 @@ html.is-loading .monumental-footer {
   position: absolute;
 
   right: 0;
-  bottom: -3px;
+
+  bottom: -4px;
+
   left: 0;
 
   height: 1px;
@@ -234,31 +573,45 @@ html.is-loading .monumental-footer {
   background: currentColor;
 
   transform: scaleX(0);
-  transform-origin: right;
 
-  transition: transform var(--footer-hover-duration)
-    cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: right center;
+
+  transition: transform 0.4s var(--footer-hover-ease);
 }
 
-.monumental-footer-navigation a:hover::after,
-.monumental-footer-location a:hover::after,
-.monumental-footer-back-top:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
+@media (hover: hover) and (pointer: fine) {
+  .monumental-footer-navigation a:hover::after,
+  .monumental-footer-location a:hover::after,
+  .monumental-footer-back-top:hover::after {
+    transform: scaleX(1);
+
+    transform-origin: left center;
+  }
 }
 
 /* =========================================
-   MONUMENTAL BRAND TYPOGRAPHY
+   BOTTOM — EDITORIAL EMAIL
+
+   Existing GSAP wordmark reveal.
 ========================================= */
 
 .monumental-footer-brand {
+  position: relative;
+
   width: 100%;
+
+  min-width: 0;
 
   margin-top: auto;
 
-  padding-top: clamp(30px, 6vh, 100px);
-  padding-bottom: 20px;
+  padding-top: clamp(95px, 15vh, 220px);
+
+  color: var(--footer-bottom-foreground);
 }
+
+/* =========================================
+   GSAP ANIMATION MASKS
+========================================= */
 
 .monumental-footer-brand-mask,
 .monumental-footer-subtitle-mask {
@@ -270,111 +623,313 @@ html.is-loading .monumental-footer {
 .monumental-footer-wordmark,
 .monumental-footer-subtitle {
   width: 100%;
-}
 
-.monumental-footer-wordmark svg,
-.monumental-footer-subtitle svg {
-  display: block;
-
-  width: 100%;
-  height: auto;
-
-  overflow: hidden;
-}
-
-.monumental-footer-wordmark text {
-  fill: var(--footer-foreground);
-
-  font-family: Arial, Helvetica, sans-serif;
-  font-weight: 900;
-  font-size: 260px;
-
-  letter-spacing: -0.045em;
-}
-
-.monumental-footer-subtitle {
-  margin-top: 12px;
-}
-
-.monumental-footer-subtitle text {
-  fill: var(--footer-foreground);
-
-  font-family: var(--footer-body-font);
-  font-size: 24px;
-  font-weight: 500;
-
-  letter-spacing: 0.2em;
+  min-width: 0;
 }
 
 /* =========================================
-   BOTTOM — COPYRIGHT
+   LARGE EMAIL WORDMARK
+========================================= */
+
+.aurora-email {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: flex-end;
+
+  gap: clamp(12px, 1.5vw, 26px);
+
+  width: 100%;
+
+  padding-block: 8px;
+
+  color: var(--footer-bottom-foreground);
+
+  font-family: var(--footer-heading-font);
+
+  font-size: clamp(20px, 3.35vw, 65px);
+
+  font-weight: 400;
+
+  line-height: 1.15;
+
+  letter-spacing: -0.045em;
+
+  text-align: right;
+
+  text-decoration: none;
+
+  transition: transform var(--footer-hover-duration) var(--footer-hover-ease);
+}
+
+.aurora-email > span {
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   EMAIL ARROW
+========================================= */
+
+.aurora-email svg {
+  display: block;
+
+  flex-shrink: 0;
+
+  width: clamp(20px, 2.8vw, 48px);
+
+  height: clamp(20px, 2.8vw, 48px);
+
+  transition: transform var(--footer-hover-duration) var(--footer-hover-ease);
+}
+
+/* =========================================
+   EMAIL KINETIC HOVER
+========================================= */
+
+@media (hover: hover) and (pointer: fine) {
+  .aurora-email:hover {
+    transform: translateX(-6px);
+  }
+
+  .aurora-email:hover svg {
+    transform: translateX(3px) rotate(-45deg);
+  }
+}
+
+/* =========================================
+   ARCHITECTURAL BOTTOM RULE
+========================================= */
+
+.aurora-bottom-rule {
+  width: 100%;
+
+  height: 1px;
+
+  margin-top: clamp(20px, 3vh, 42px);
+
+  background: rgba(16, 46, 89, 0.3);
+
+  transform-origin: left center;
+}
+
+/* =========================================
+   COPYRIGHT ROW
 ========================================= */
 
 .monumental-footer-bottom {
   display: flex;
 
   align-items: center;
+
   justify-content: space-between;
 
-  gap: 24px;
+  gap: 20px;
 
-  padding-top: 22px;
+  padding-top: 20px;
 
-  border-top: 1px solid var(--footer-border);
+  color: var(--footer-bottom-foreground);
 
   font-family: var(--footer-body-font);
+
   font-size: clamp(10px, 0.85vw, 13px);
+
+  font-weight: 400;
+
   line-height: 1.5;
 }
 
 .monumental-footer-bottom p {
   margin: 0;
 
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
+/* =========================================
+   BACK TO TOP
+========================================= */
+
 .monumental-footer-back-top {
-  display: flex;
+  display: inline-flex;
+
   align-items: center;
 
   gap: 10px;
 
   flex-shrink: 0;
+
+  white-space: nowrap;
 }
 
 .monumental-footer-back-top span {
   display: inline-block;
 
-  font-size: 18px;
+  font-size: 17px;
 
-  transition: transform 0.35s ease;
+  transition: transform 0.4s var(--footer-hover-ease);
 }
 
-.monumental-footer-back-top:hover span {
-  transform: translateY(-4px);
+@media (hover: hover) and (pointer: fine) {
+  .monumental-footer-back-top:hover span {
+    transform: translateY(-4px);
+  }
 }
 
 /* =========================================
-   ACCESSIBILITY
+   KEYBOARD ACCESSIBILITY
 ========================================= */
 
 .monumental-footer a:focus-visible {
-  outline: 2px solid var(--footer-foreground);
-  outline-offset: 6px;
+  outline: 2px solid currentColor;
+
+  outline-offset: 5px;
 }
+
+/* Keep focus indicators inside masks. */
+
+.aurora-email:focus-visible {
+  outline-offset: -3px;
+}
+
+.monumental-footer-back-top:focus-visible {
+  outline-offset: -2px;
+}
+
+/* =========================================
+   PRESERVE EXISTING GSAP ACCESSIBILITY
+
+   Prevent focused links from becoming
+   visually hidden inside animation masks.
+========================================= */
 
 .monumental-footer:focus-within .monumental-footer-curtain {
   clip-path: none !important;
 }
 
-.monumental-footer:focus-within .monumental-footer-heading-line,
 .monumental-footer:focus-within .monumental-footer-wordmark,
 .monumental-footer:focus-within .monumental-footer-subtitle {
   transform: none !important;
 }
 
 /* =========================================
-   TABLET
+   MASTER SCROLL CONTROLLER INTEGRATION
+
+   Retain the original sticky viewport
+   and footer state management.
+========================================= */
+
+.ayush-cascade-ready .ayush-cascade-viewport {
+  overflow: clip;
+}
+
+.ayush-cascade-ready .ayush-cascade-viewport > .monumental-footer {
+  grid-area: 1 / 1;
+
+  position: relative;
+
+  z-index: 0;
+
+  width: 100%;
+
+  height: 100%;
+
+  min-height: 0;
+
+  background: var(--footer-background);
+
+  overflow: hidden;
+
+  visibility: hidden;
+
+  pointer-events: none;
+}
+
+/* =========================================
+   FOOTER — TRANSITIONING STATE
+========================================= */
+
+.ayush-cascade-ready .monumental-footer[data-footer-state="transitioning"],
+.ayush-cascade-ready .monumental-footer[data-footer-state="active"] {
+  visibility: visible;
+}
+
+/* =========================================
+   FOOTER — ACTIVE STATE
+
+   Preserve independent native scrolling
+   when the footer content exceeds
+   the available viewport height.
+========================================= */
+
+.ayush-cascade-ready .monumental-footer[data-footer-state="active"] {
+  overflow-y: auto;
+
+  overflow-x: hidden;
+
+  pointer-events: auto;
+
+  overscroll-behavior-y: auto;
+}
+
+.ayush-cascade-ready .monumental-footer-curtain {
+  min-height: 100%;
+}
+
+/* =========================================
+   PERFORMANCE OPTIMIZATION
+
+   Pause background movement when the
+   footer is hidden by the scroll engine.
+
+   Resume during forward and reverse
+   transitions without restarting it.
+========================================= */
+
+.ayush-cascade-ready
+  .monumental-footer[data-footer-state="hidden"]
+  .aurora-gradient {
+  animation-play-state: paused;
+
+  will-change: auto;
+}
+
+.ayush-cascade-ready
+  .monumental-footer[data-footer-state="transitioning"]
+  .aurora-gradient,
+.ayush-cascade-ready
+  .monumental-footer[data-footer-state="active"]
+  .aurora-gradient {
+  animation-play-state: running;
+
+  will-change: transform;
+}
+
+/* =========================================
+   DESKTOP VIEWPORT FITTING
+========================================= */
+
+@media (min-width: 1025px) and (min-height: 650px) {
+  .ayush-cascade-ready .monumental-footer-curtain {
+    padding-block: clamp(26px, 4.5svh, 64px) 24px;
+  }
+
+  .aurora-brand {
+    margin-bottom: clamp(24px, 4svh, 54px);
+  }
+
+  .aurora-contact-links {
+    gap: clamp(10px, 1.6svh, 20px);
+  }
+
+  .monumental-footer-brand {
+    padding-top: clamp(95px, 13svh, 180px);
+  }
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
 ========================================= */
 
 @media (max-width: 1024px) {
@@ -382,157 +937,226 @@ html.is-loading .monumental-footer {
     min-height: 80svh;
   }
 
-  .monumental-footer-heading {
-    font-size: clamp(48px, 8vw, 90px);
+  .monumental-footer-top {
+    grid-template-columns:
+      minmax(0, 1.5fr)
+      minmax(0, 0.8fr)
+      minmax(0, 1fr);
+
+    gap: 24px;
+  }
+
+  .aurora-contact-link {
+    font-size: clamp(23px, 3.3vw, 40px);
+  }
+
+  .aurora-email {
+    font-size: clamp(20px, 3.6vw, 42px);
   }
 }
 
 /* =========================================
-   MOBILE
+   MOBILE RESPONSIVENESS
+
+   Contact links occupy the full width.
+
+   Main pages and office information
+   sit underneath in two columns.
 ========================================= */
 
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .monumental-footer {
-    --footer-padding-x: 20px;
-    --footer-padding-y: 42px;
+    --footer-padding-x: 24px;
+
+    --footer-padding-y: 36px;
   }
 
   .monumental-footer-curtain {
     min-height: auto;
 
-    padding-bottom: 20px;
+    padding-bottom: 24px;
   }
 
   .monumental-footer-top {
-    align-items: flex-end;
+    grid-template-columns:
+      minmax(0, 0.85fr)
+      minmax(0, 1.15fr);
 
-    gap: 14px;
-
-    padding-bottom: 32px;
+    gap: 40px 20px;
   }
 
-  .monumental-footer-eyebrow {
-    margin-bottom: 20px;
-
-    font-size: 9px;
-    letter-spacing: 0.15em;
+  .aurora-contact-column {
+    grid-column: 1 / -1;
   }
 
-  .monumental-footer-heading {
-    font-size: clamp(30px, 8vw, 48px);
+  .aurora-brand {
+    margin-bottom: 30px;
   }
 
-  .monumental-footer-cta {
-    width: 48px;
+  .aurora-brand img {
+    width: 58px;
   }
 
-  .monumental-footer-information {
-    grid-template-columns: 1fr;
-
-    gap: 26px;
-
-    padding-block: 24px;
+  .aurora-contact-link {
+    font-size: clamp(25px, 7vw, 48px);
   }
 
-  .monumental-footer-navigation {
-    gap: 14px 20px;
+  .aurora-contact-links {
+    gap: 15px;
   }
 
+  .aurora-section-label {
+    margin-bottom: 18px;
+
+    font-size: 12px;
+  }
+
+  .monumental-footer-navigation,
   .monumental-footer-location {
-    justify-self: start;
+    font-size: 12px;
+  }
 
-    gap: 8px;
+  .aurora-phone-label {
+    margin-top: 24px;
   }
 
   .monumental-footer-brand {
-    padding-top: 42px;
-    padding-bottom: 20px;
+    padding-top: 110px;
   }
 
-  .monumental-footer-subtitle {
-    margin-top: 8px;
+  .aurora-email {
+    gap: 10px;
+
+    font-size: clamp(14px, 3.8vw, 30px);
+  }
+
+  .aurora-email svg {
+    width: 22px;
+
+    height: 22px;
   }
 
   .monumental-footer-bottom {
+    flex-wrap: wrap;
+
     align-items: flex-start;
 
-    gap: 16px;
+    gap: 12px 16px;
 
-    padding-top: 16px;
+    padding-top: 18px;
 
     font-size: 10px;
+  }
+
+  /* Extend dark contrast behind
+     the taller mobile information grid. */
+
+  .monumental-footer-curtain::after {
+    background:
+      linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.98) 0%,
+        rgba(255, 255, 255, 0.9) 12%,
+        transparent 30%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(8, 30, 64, 0.6) 0%,
+        rgba(8, 30, 64, 0.8) 62%,
+        rgba(8, 30, 64, 0.35) 76%,
+        transparent 90%
+      );
   }
 }
 
 /* =========================================
-   REDUCED MOTION
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 420px) {
+  .monumental-footer {
+    --footer-padding-x: 20px;
+
+    --footer-padding-y: 30px;
+  }
+
+  .aurora-contact-link {
+    font-size: clamp(22px, 7vw, 34px);
+  }
+
+  .aurora-brand > span {
+    font-size: 10px;
+  }
+
+  .monumental-footer-top {
+    gap: 34px 16px;
+  }
+
+  .monumental-footer-navigation,
+  .monumental-footer-location {
+    font-size: 11px;
+  }
+
+  .aurora-link-note {
+    font-size: 10px;
+  }
+
+  .aurora-email {
+    font-size: clamp(13px, 3.7vw, 20px);
+  }
+
+  .aurora-email svg {
+    width: 19px;
+
+    height: 19px;
+  }
+
+  .monumental-footer-bottom p {
+    flex-basis: 100%;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
+  .monumental-footer {
+    visibility: visible;
+  }
+
   .monumental-footer *,
   .monumental-footer *::before,
   .monumental-footer *::after {
     animation: none !important;
+
     transition: none !important;
   }
+
+  .aurora-gradient {
+    transform: none !important;
+
+    will-change: auto;
+  }
+
+  .aurora-contact-link:hover,
+  .aurora-contact-link:hover .aurora-link-roll,
+  .aurora-email:hover,
+  .aurora-email:hover svg {
+    transform: none;
+  }
 }
 
-/* Shared sticky viewport: the footer is a full-size blue layer under About.
-   Its overflow is clipped only during the reveal; tall/mobile content remains scrollable. */
-.ayush-cascade-ready .ayush-cascade-viewport {
-  overflow: clip;
-}
-.ayush-cascade-ready .ayush-cascade-viewport > .monumental-footer {
-  grid-area: 1 / 1;
-  position: relative;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  background: var(--footer-background);
-  overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
-}
-.ayush-cascade-ready .monumental-footer[data-footer-state="transitioning"],
-.ayush-cascade-ready .monumental-footer[data-footer-state="active"] {
-  visibility: visible;
-}
-.ayush-cascade-ready .monumental-footer[data-footer-state="active"] {
-  overflow-y: auto;
-  overflow-x: hidden;
-  pointer-events: auto;
-  overscroll-behavior-y: auto;
-}
-.ayush-cascade-ready .monumental-footer-curtain {
-  min-height: 100%;
-}
-@media (prefers-reduced-motion: reduce) {
-  .monumental-footer { visibility: visible; }
-}
+/* =========================================
+   HIGH CONTRAST ACCESSIBILITY
+========================================= */
 
-/* Fit the complete desktop composition, including copyright, without forced inner scrolling. */
-@media (min-width: 1025px) and (min-height: 650px) {
-  .ayush-cascade-ready .monumental-footer-curtain {
-    padding-block: clamp(26px, 4.5svh, 64px) 20px;
+@media (forced-colors: active) {
+  .monumental-footer a:focus-visible {
+    outline: 2px solid Highlight;
   }
-  .ayush-cascade-ready .monumental-footer-heading {
-    font-size: clamp(42px, min(7vw, 10svh), 130px);
-  }
-  .ayush-cascade-ready .monumental-footer-top {
-    padding-bottom: clamp(18px, 3svh, 44px);
-  }
-  .ayush-cascade-ready .monumental-footer-information {
-    padding-block: 18px;
-  }
-  .ayush-cascade-ready .monumental-footer-brand {
-    padding-top: clamp(12px, 2.5svh, 40px);
-    padding-bottom: 12px;
-  }
-  .ayush-cascade-ready .monumental-footer-wordmark svg {
-    max-height: 29svh;
-  }
-  .ayush-cascade-ready .monumental-footer-subtitle svg {
-    max-height: 4.8svh;
+
+  .aurora-bottom-rule {
+    background: CanvasText;
   }
 }

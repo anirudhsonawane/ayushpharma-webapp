@@ -3,39 +3,61 @@ import "./footerStyle.css";
 /* =========================================
    AYUSH PHARMA & ENGINEERING
 
-   THE MONUMENTAL WORDMARK
+   AURORA EDITORIAL FOOTER
 ========================================= */
 
-const FOOTER_CONTENT = {
-  eyebrow: "THE NEXT STEP IS YOURS.",
+const EMAIL = "info@ayushpharmaeng.com";
 
-  headline: ["Let's engineer", "what's next."],
-
-  company: "AYUSH",
-
-  subtitle: "PHARMA & ENGINEERING",
-
-  location: "Maharashtra, India",
-
-  email: "info@ayushpharmaeng.com",
-};
-
-const NAVIGATION = [
-  { label: "About us", href: "#about" },
-  { label: "Our services", href: "#services" },
-  { label: "Our experts", href: "#founder-profile-title" },
-  { label: "Contact us", href: "#contact" },
+const PHONES = [
+  {
+    label: "+91 93701 11116",
+    href: "tel:+919370111116",
+  },
+  {
+    label: "+91 93702 22223",
+    href: "tel:+919370222223",
+  },
 ];
 
 /* =========================================
-   ARROW ICON
+   EXISTING WEBSITE NAVIGATION
+
+   Preserve the current homepage sections.
+   The pending About Us page is not included.
+========================================= */
+
+const NAVIGATION = [
+  {
+    label: "Home",
+    href: "#home",
+  },
+  {
+    label: "About",
+    href: "#about",
+  },
+  {
+    label: "Services",
+    href: "#services",
+  },
+  {
+    label: "Our Experts",
+    href: "#founder-profile-title",
+  },
+  {
+    label: "Contact",
+    href: "/contact",
+  },
+];
+
+/* =========================================
+   CUSTOM EDITORIAL ARROW
 ========================================= */
 
 function ArrowIcon() {
   return (
-    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">
       <path
-        d="M7 25L25 7M7 7H25V25"
+        d="M4 16H27M18 7L27 16L18 25"
         stroke="currentColor"
         strokeWidth="1.8"
         strokeLinecap="round"
@@ -46,7 +68,46 @@ function ArrowIcon() {
 }
 
 /* =========================================
+   MASKED TYPOGRAPHY LINK
+
+   Two identical text layers create
+   a smooth editorial roll on hover.
+========================================= */
+
+function ContactLink({
+  href,
+  text,
+  note,
+}: {
+  href: string;
+  text: string;
+  note: string;
+}) {
+  return (
+    <a className="aurora-contact-link" href={href}>
+      <span className="aurora-link-note" aria-hidden="true">
+        {note}
+      </span>
+
+      <span className="aurora-link-mask">
+        <span className="aurora-link-roll">
+          <span>{text}</span>
+
+          <span aria-hidden="true">{text}</span>
+        </span>
+      </span>
+    </a>
+  );
+}
+
+/* =========================================
    FOOTER COMPONENT
+
+   Existing monumental-footer selectors
+   are intentionally retained.
+
+   The master scroll controller and
+   footer-motion.ts remain compatible.
 ========================================= */
 
 export default function Footer() {
@@ -57,39 +118,77 @@ export default function Footer() {
       aria-labelledby="footer-heading"
     >
       <div className="monumental-footer-curtain">
-        {/* TOP — CONTACT CTA */}
+        {/* =================================
+            CONTINUOUS AURORA GRADIENT
+        ================================= */}
+
+        <div className="aurora-gradient" aria-hidden="true" />
+
+        {/* =================================
+            TOP — THREE-COLUMN EDITORIAL GRID
+        ================================= */}
 
         <div className="monumental-footer-top">
-          <div className="monumental-footer-copy">
-            <p className="monumental-footer-eyebrow">
-              {FOOTER_CONTENT.eyebrow}
-            </p>
+          {/* ===============================
+              COLUMN 01 — BRAND & CONTACT
+          =============================== */}
 
-            <h2 id="footer-heading" className="monumental-footer-heading">
-              {FOOTER_CONTENT.headline.map((line) => (
-                <span key={line} className="monumental-footer-heading-mask">
-                  <span className="monumental-footer-heading-line">{line}</span>
-                </span>
-              ))}
+          <div className="aurora-contact-column">
+            <a
+              href="#home"
+              className="aurora-brand"
+              aria-label="Ayush Pharma and Engineering — Home"
+            >
+              <img src="/assets/brand/ap-white.png" alt="" draggable={false} />
+
+              <span>
+                AYUSH PHARMA
+                <br />
+                &amp; ENGINEERING
+              </span>
+            </a>
+
+            <h2
+              id="footer-heading"
+              className="aurora-section-label"
+              tabIndex={-1}
+            >
+              Contact
             </h2>
+
+            {/* OVERSIZED CONTACT LINKS */}
+
+            <div className="aurora-contact-links">
+              <ContactLink
+                href={PHONES[0].href}
+                text={PHONES[0].label}
+                note="Call"
+              />
+
+              <ContactLink
+                href={`mailto:${EMAIL}`}
+                text="EMAIL US"
+                note="Write"
+              />
+
+              <ContactLink
+                href="/contact"
+                text="LET’S CONNECT"
+                note="Enquire"
+              />
+            </div>
           </div>
 
-          <a
-            href={`mailto:${FOOTER_CONTENT.email}`}
-            className="monumental-footer-cta"
-            aria-label="Contact Ayush Pharma and Engineering"
-          >
-            <ArrowIcon />
-          </a>
-        </div>
+          {/* ===============================
+              COLUMN 02 — MAIN PAGES
+          =============================== */}
 
-        {/* MIDDLE — NAVIGATION */}
-
-        <div className="monumental-footer-information">
           <nav
             className="monumental-footer-navigation"
             aria-label="Footer navigation"
           >
+            <p className="aurora-section-label">(MAIN PAGES)</p>
+
             {NAVIGATION.map((item) => (
               <a key={item.href} href={item.href}>
                 {item.label}
@@ -97,65 +196,78 @@ export default function Footer() {
             ))}
           </nav>
 
-          <div className="monumental-footer-location">
-            <span>{FOOTER_CONTENT.location}</span>
+          {/* ===============================
+              COLUMN 03 — OFFICE INFORMATION
+          =============================== */}
 
-            <a href={`mailto:${FOOTER_CONTENT.email}`}>
-              {FOOTER_CONTENT.email}
-            </a>
+          <div className="monumental-footer-location">
+            <p className="aurora-section-label">(OFFICE)</p>
+
+            <address>
+              Plot No. 407, Eknathnagar,
+              <br />
+              Usmanpura, Chhatrapati
+              <br />
+              Sambhaji Nagar — 431001,
+              <br />
+              Maharashtra, India.
+            </address>
+
+            <p className="aurora-section-label aurora-phone-label">(PHONE)</p>
+
+            <div className="aurora-phone-list">
+              {PHONES.map((phone) => (
+                <a key={phone.href} href={phone.href}>
+                  {phone.label}
+                </a>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* MONUMENTAL WORDMARK */}
+        {/* =================================
+            BOTTOM — EDITORIAL EMAIL
 
-        <div
-          className="monumental-footer-brand"
-          role="img"
-          aria-label="AYUSH Pharma and Engineering"
-        >
+            Retain existing GSAP wordmark
+            and subtitle animation selectors.
+        ================================= */}
+
+        <div className="monumental-footer-brand">
+          {/* LARGE EMAIL WORDMARK */}
+
           <div className="monumental-footer-brand-mask">
             <div className="monumental-footer-wordmark">
-              <svg
-                viewBox="0 0 1000 220"
-                preserveAspectRatio="xMidYMid meet"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <text
-                  x="0"
-                  y="205"
-                  textLength="1000"
-                  lengthAdjust="spacingAndGlyphs"
-                >
-                  {FOOTER_CONTENT.company}
-                </text>
-              </svg>
+              <a className="aurora-email" href={`mailto:${EMAIL}`}>
+                <ArrowIcon />
+
+                <span>{EMAIL.toUpperCase()}</span>
+              </a>
             </div>
           </div>
+
+          {/* ===============================
+              BOTTOM RULE & COPYRIGHT
+          =============================== */}
 
           <div className="monumental-footer-subtitle-mask">
             <div className="monumental-footer-subtitle">
-              <svg viewBox="0 0 1000 32" aria-hidden="true" focusable="false">
-                <text x="0" y="25" textLength="1000" lengthAdjust="spacing">
-                  {FOOTER_CONTENT.subtitle}
-                </text>
-              </svg>
+              <div className="aurora-bottom-rule" aria-hidden="true" />
+
+              <div className="monumental-footer-bottom">
+                <p>
+                  © {new Date().getFullYear()} Ayush Pharma &amp; Engineering.
+                  All rights reserved.
+                </p>
+
+                <span>Established in 2012</span>
+
+                <a href="#home" className="monumental-footer-back-top">
+                  Back to top
+                  <span aria-hidden="true">↑</span>
+                </a>
+              </div>
             </div>
           </div>
-        </div>
-
-        {/* BOTTOM — COPYRIGHT */}
-
-        <div className="monumental-footer-bottom">
-          <p>
-            © {new Date().getFullYear()} Ayush Pharma &amp; Engineering. All
-            rights reserved.
-          </p>
-
-          <a href="#home" className="monumental-footer-back-top">
-            Back to top
-            <span aria-hidden="true">↑</span>
-          </a>
         </div>
       </div>
     </footer>
