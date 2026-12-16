@@ -1,0 +1,335 @@
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+
+   LET'S CONNECT
+   HORIZONTAL CAPSULE REVEAL
+
+   Reference: Creaton
+========================================= */
+
+/* =========================================
+   MASTER BUTTON CONFIGURATION
+========================================= */
+
+.landing-page .landing-editorial button.landing-editorial-cta.ctc-aperture {
+  --connect-background: #080808;
+  --connect-hover: #0d42fc;
+  --connect-foreground: #ffffff;
+
+  --connect-enter-duration: 0.3s;
+  --connect-exit-duration: 0.6s;
+
+  --connect-enter-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --connect-exit-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  position: relative;
+
+  isolation: isolate;
+
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 0.5em;
+
+  width: max-content;
+
+  min-height: 44px;
+
+  padding: 0.67em 0.85em;
+
+  border: 0;
+
+  border-radius: 999px;
+
+  background: var(--connect-background) !important;
+
+  color: var(--connect-foreground);
+
+  font-family: "Soiren", Arial, sans-serif !important;
+
+  font-size: clamp(14px, 1.4vw, 22px);
+
+  font-weight: 500;
+
+  line-height: 1.1;
+
+  letter-spacing: -0.025em;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  appearance: none;
+
+  box-shadow: none;
+
+  cursor: pointer;
+
+  pointer-events: auto;
+
+  transition: none;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* =========================================
+   ANIMATED BLUE CAPSULE
+
+   The original CTA surface is reused.
+
+   Only this layer moves.
+   The button itself remains stationary.
+========================================= */
+
+.landing-page
+  .landing-editorial
+  button.landing-editorial-cta.ctc-aperture
+  .ctc-surface {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 0;
+
+  width: 100%;
+  height: 100%;
+
+  border-radius: inherit;
+
+  background-color: var(--connect-hover);
+
+  transform: translate3d(-101%, 0, 0);
+
+  transition: transform var(--connect-exit-duration) var(--connect-exit-ease);
+
+  pointer-events: none;
+}
+
+/* =========================================
+   BUTTON LABEL
+
+   Remains completely stationary
+   during both animation directions.
+========================================= */
+
+.landing-page
+  .landing-editorial
+  button.landing-editorial-cta.ctc-aperture
+  .ctc-label {
+  position: relative;
+
+  z-index: 2;
+
+  display: inline-block;
+
+  color: var(--connect-foreground);
+
+  font-family: "Soiren", Arial, sans-serif !important;
+
+  font-size: inherit;
+
+  font-weight: inherit;
+
+  line-height: inherit;
+
+  white-space: nowrap;
+
+  transform: none;
+
+  transition: none;
+
+  pointer-events: none;
+}
+
+/* =========================================
+   HOLLOW CIRCLE INDICATOR
+
+   Replaces the existing diagonal arrow.
+
+   The original SVG is hidden.
+   No contact controller changes required.
+========================================= */
+
+.landing-page
+  .landing-editorial
+  button.landing-editorial-cta.ctc-aperture
+  .ctc-icon {
+  position: relative;
+
+  z-index: 2;
+
+  display: grid;
+
+  place-items: center;
+
+  flex: 0 0 0.42em;
+
+  width: 0.42em;
+
+  height: 0.42em;
+
+  aspect-ratio: 1;
+
+  font-size: inherit;
+
+  color: var(--connect-foreground);
+
+  transform: none;
+
+  transition: none;
+
+  pointer-events: none;
+}
+
+/* Disable the previous arrow. */
+
+.landing-page
+  .landing-editorial
+  button.landing-editorial-cta.ctc-aperture
+  .ctc-icon
+  svg {
+  display: none;
+}
+
+/* Draw the new circular outline. */
+
+.landing-page
+  .landing-editorial
+  button.landing-editorial-cta.ctc-aperture
+  .ctc-icon::before {
+  content: "";
+
+  display: block;
+
+  box-sizing: border-box;
+
+  width: 100%;
+  height: 100%;
+
+  border: 1px solid currentColor;
+
+  border-radius: 50%;
+
+  background: transparent;
+
+  pointer-events: none;
+}
+
+/* =========================================
+   DESKTOP HOVER
+
+   Black → Electric Blue
+
+   The rounded blue surface travels
+   horizontally across the button.
+========================================= */
+
+@media (hover: hover) and (pointer: fine) {
+  .landing-page
+    .landing-editorial
+    button.landing-editorial-cta.ctc-aperture:hover {
+    background: var(--connect-background) !important;
+
+    color: var(--connect-foreground);
+  }
+
+  .landing-page
+    .landing-editorial
+    button.landing-editorial-cta.ctc-aperture:hover
+    .ctc-surface {
+    background-color: var(--connect-hover);
+
+    transform: translate3d(0, 0, 0);
+
+    transition-duration: var(--connect-enter-duration);
+
+    transition-timing-function: var(--connect-enter-ease);
+  }
+}
+
+/* =========================================
+   KEYBOARD INTERACTION
+========================================= */
+
+.landing-page
+  .landing-editorial
+  button.landing-editorial-cta.ctc-aperture:focus-visible {
+  outline: 2px solid #ffffff;
+
+  outline-offset: 5px;
+}
+
+.landing-page
+  .landing-editorial
+  button.landing-editorial-cta.ctc-aperture:focus-visible
+  .ctc-surface {
+  background-color: var(--connect-hover);
+
+  transform: translate3d(0, 0, 0);
+
+  transition-duration: var(--connect-enter-duration);
+
+  transition-timing-function: var(--connect-enter-ease);
+}
+
+/* =========================================
+   TOUCH DEVICES
+
+   Prevent sticky hover behaviour.
+========================================= */
+
+@media (hover: none), (pointer: coarse) {
+  .landing-page
+    .landing-editorial
+    button.landing-editorial-cta.ctc-aperture:active
+    .ctc-surface {
+    background-color: var(--connect-hover);
+
+    transform: translate3d(0, 0, 0);
+
+    transition-duration: 0.15s;
+  }
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+  .landing-page .landing-editorial button.landing-editorial-cta.ctc-aperture {
+    font-size: 17px;
+
+    padding: 0.72em 0.9em;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+  .landing-page .landing-editorial button.landing-editorial-cta.ctc-aperture {
+    font-size: 16px;
+
+    min-height: 44px;
+
+    padding: 0.75em 0.95em;
+
+    gap: 0.55em;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-page
+    .landing-editorial
+    button.landing-editorial-cta.ctc-aperture
+    .ctc-surface {
+    transition: none;
+  }
+}

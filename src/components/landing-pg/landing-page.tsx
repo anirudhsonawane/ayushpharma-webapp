@@ -11,6 +11,12 @@ import "./landing-scroll.css";
 import "./landing-hero.css";
 
 /* =========================================
+   NEW CONTACT BUTTON STYLING
+========================================= */
+
+import "../ctc-form/ctc-button.css";
+
+/* =========================================
    ORIGINAL NAVIGATION
 ========================================= */
 
@@ -254,7 +260,11 @@ export function LandingPage() {
           </h1>
 
           {/* =================================
-              NEW MAGNETIC APERTURE CTA
+              HORIZONTAL CAPSULE CONTACT CTA
+
+              Original contact controller.
+              New Creaton-inspired hover.
+              Hollow circle indicator.
           ================================= */}
 
           <ContactCTA />
