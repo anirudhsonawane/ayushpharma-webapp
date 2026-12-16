@@ -3,17 +3,17 @@
 
    REFINED AURORA EDITORIAL FOOTER
 
-   VERSION 02
+   VERSION 03
 
-   Improved typography
-   Refined royal blue gradient
-   Responsive navbar clearance
-   Existing GSAP integration preserved
+   Subtle hover interactions
+   Shared contact page navigation
+   Existing GSAP integration
 ========================================= */
 
 @font-face {
   font-family: "Soiren";
   src: url("/fonts/soiren.otf") format("opentype");
+
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -24,8 +24,6 @@
 ========================================= */
 
 .monumental-footer {
-  /* PRIMARY COLOURS */
-
   --footer-background: #102f80;
   --footer-midnight: #081a37;
   --footer-deep: #102e59;
@@ -35,14 +33,10 @@
   --footer-soft-blue: #b7d5f4;
   --footer-white: #ffffff;
 
-  /* TEXT COLOURS */
-
   --footer-foreground: #ffffff;
   --footer-bottom-foreground: #102e59;
 
-  /* =======================================
-     AURORA GRADIENT SETTINGS
-  ======================================= */
+  /* AURORA GRADIENT */
 
   --aurora-duration: 21s;
   --aurora-angle: 165deg;
@@ -53,20 +47,13 @@
   --aurora-soft-depth: 79%;
   --aurora-white-depth: 94%;
 
-  /* =======================================
-     TYPOGRAPHY SYSTEM
-
-     Soiren for display typography.
-     Arial for informational content.
-  ======================================= */
+  /* TYPOGRAPHY */
 
   --footer-heading-font: "Soiren", Arial, Helvetica, sans-serif;
 
   --footer-body-font: Arial, Helvetica, sans-serif;
 
-  /* =======================================
-     RESPONSIVE SPACING
-  ======================================= */
+  /* SPACING */
 
   --footer-padding-x: clamp(24px, 4.5vw, 100px);
 
@@ -74,22 +61,17 @@
 
   --footer-padding-bottom: 26px;
 
-  /* =======================================
-     MOTION SYSTEM
-  ======================================= */
+  /* SUBTLE HOVER MOTION */
 
-  --footer-hover-duration: 0.55s;
+  --footer-hover-duration: 0.3s;
 
   --footer-hover-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-  --footer-roll-ease: cubic-bezier(0.76, 0, 0.24, 1);
 
   position: relative;
 
   isolation: isolate;
 
   width: 100%;
-
   min-width: 0;
 
   background: var(--footer-background);
@@ -99,7 +81,6 @@
   font-family: var(--footer-body-font);
 
   -webkit-font-smoothing: antialiased;
-
   -moz-osx-font-smoothing: grayscale;
 }
 
@@ -124,10 +105,7 @@ html.is-loading .monumental-footer {
 /* =========================================
    MASTER FOOTER CURTAIN
 
-   Preserve the existing GSAP target.
-
-   Do not apply independent transforms
-   to this container.
+   Existing GSAP animation target.
 ========================================= */
 
 .monumental-footer-curtain {
@@ -136,7 +114,6 @@ html.is-loading .monumental-footer {
   isolation: isolate;
 
   display: flex;
-
   flex-direction: column;
 
   width: 100%;
@@ -154,10 +131,7 @@ html.is-loading .monumental-footer {
 /* =========================================
    REFINED AURORA GRADIENT
 
-   Removed muddy cyan tones.
-
-   Added a stronger royal-blue glow
-   with soft atmospheric transitions.
+   Existing configuration preserved.
 ========================================= */
 
 .aurora-gradient {
@@ -195,12 +169,7 @@ html.is-loading .monumental-footer {
 }
 
 /* =========================================
-   CONTINUOUS AURORA DRIFT
-
-   Animate transforms rather than
-   background-position or gradient stops.
-
-   This reduces continuous repainting.
+   CONTINUOUS GRADIENT DRIFT
 ========================================= */
 
 @keyframes auroraEditorialDrift {
@@ -214,16 +183,7 @@ html.is-loading .monumental-footer {
 }
 
 /* =========================================
-   CONTRAST PROTECTION
-
-   Subtle dark protection behind
-   white upper content.
-
-   Soft white finish behind the
-   email address and copyright row.
-
-   Avoid excessive dark overlays that
-   suppress the royal-blue glow.
+   GRADIENT CONTRAST PROTECTION
 ========================================= */
 
 .monumental-footer-curtain::after {
@@ -256,10 +216,6 @@ html.is-loading .monumental-footer {
 
 /* =========================================
    THREE-COLUMN EDITORIAL GRID
-
-   Dedicated top clearance prevents
-   the floating navbar from overlapping
-   the Main Pages heading.
 ========================================= */
 
 .monumental-footer-top {
@@ -313,6 +269,8 @@ html.is-loading .monumental-footer {
   color: var(--footer-foreground);
 
   text-decoration: none;
+
+  transition: opacity var(--footer-hover-duration) var(--footer-hover-ease);
 }
 
 .aurora-brand img {
@@ -323,16 +281,7 @@ html.is-loading .monumental-footer {
   width: clamp(48px, 5.5vw, 88px);
 
   height: auto;
-
-  transition: transform var(--footer-hover-duration) var(--footer-hover-ease);
 }
-
-/* =========================================
-   READABLE BRAND NAME
-
-   Use normal typography for the
-   smaller company name.
-========================================= */
 
 .monumental-footer .aurora-brand > span {
   font-family: var(--footer-body-font) !important;
@@ -348,11 +297,6 @@ html.is-loading .monumental-footer {
 
 /* =========================================
    SECTION LABELS
-
-   Contact
-   Main Pages
-   Office
-   Phone
 ========================================= */
 
 .monumental-footer .aurora-section-label {
@@ -370,8 +314,6 @@ html.is-loading .monumental-footer {
 
   letter-spacing: 0.015em;
 }
-
-/* Programmatic heading focus. */
 
 #footer-heading:focus {
   outline: none;
@@ -396,7 +338,11 @@ html.is-loading .monumental-footer {
 }
 
 /* =========================================
-   CONTACT LINK CONTAINER
+   SIMPLIFIED CONTACT LINK
+
+   No translation.
+   No scaling.
+   No rolling typography.
 ========================================= */
 
 .monumental-footer .aurora-contact-link {
@@ -424,17 +370,13 @@ html.is-loading .monumental-footer {
 
   cursor: pointer;
 
-  transition: transform var(--footer-hover-duration) var(--footer-hover-ease);
+  transform: none;
+
+  transition: opacity var(--footer-hover-duration) var(--footer-hover-ease);
 }
 
 /* =========================================
-   PHONE NUMBER TYPOGRAPHY
-
-   Soiren's stylised numerals make
-   consecutive digits difficult to read.
-
-   Apply Arial exclusively to telephone
-   links while retaining the same layout.
+   READABLE TELEPHONE NUMERALS
 ========================================= */
 
 .monumental-footer .aurora-contact-link[href^="tel:"] {
@@ -449,16 +391,14 @@ html.is-loading .monumental-footer {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-.monumental-footer .aurora-contact-link[href^="tel:"] .aurora-link-mask,
-.monumental-footer .aurora-contact-link[href^="tel:"] .aurora-link-roll,
-.monumental-footer .aurora-contact-link[href^="tel:"] .aurora-link-roll > span {
+.monumental-footer .aurora-contact-link[href^="tel:"] .aurora-link-text {
   font-family: var(--footer-body-font) !important;
 
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* =========================================
-   SMALL CONTACT ACTION LABELS
+   SMALL ACTION LABELS
 
    Call / Write / Enquire
 ========================================= */
@@ -484,51 +424,87 @@ html.is-loading .monumental-footer {
 }
 
 /* =========================================
-   MASKED TYPOGRAPHY ROLL
-
-   Existing hover animation preserved.
+   SINGLE CONTACT TEXT LAYER
 ========================================= */
 
-.aurora-link-mask {
+.monumental-footer .aurora-link-text {
+  position: relative;
+
   display: block;
 
-  height: 1.2em;
+  width: fit-content;
 
-  overflow: hidden;
-}
+  max-width: 100%;
 
-.aurora-link-roll {
-  display: block;
+  font-family: inherit !important;
 
-  transition: transform var(--footer-hover-duration) var(--footer-roll-ease);
-}
+  font-size: inherit;
 
-.aurora-link-roll > span {
-  display: block;
-
-  height: 1.2em;
+  font-weight: inherit;
 
   line-height: 1.2;
 
   white-space: nowrap;
+
+  transform: none;
 }
 
 /* =========================================
-   CONTACT LINK HOVER
+   MINIMAL HOVER UNDERLINE
+
+   A simple fade-in underline rather
+   than a large motion sequence.
+========================================= */
+
+.aurora-link-text::after {
+  content: "";
+
+  position: absolute;
+
+  right: 0;
+  bottom: -3px;
+  left: 0;
+
+  height: 1px;
+
+  background: currentColor;
+
+  opacity: 0;
+
+  pointer-events: none;
+
+  transition: opacity var(--footer-hover-duration) ease;
+}
+
+/* =========================================
+   SUBTLE CONTACT HOVER
 ========================================= */
 
 @media (hover: hover) and (pointer: fine) {
-  .aurora-contact-link:hover {
-    transform: translateX(5px);
+  .monumental-footer .aurora-contact-link:hover {
+    opacity: 0.85;
+
+    transform: none;
   }
 
-  .aurora-contact-link:hover .aurora-link-roll {
-    transform: translateY(-50%);
+  .aurora-contact-link:hover .aurora-link-text::after {
+    opacity: 1;
   }
 
-  .aurora-brand:hover img {
-    transform: translateY(-3px);
+  .aurora-brand:hover {
+    opacity: 0.85;
   }
+}
+
+/* =========================================
+   REMOVE LEGACY ROLLING TYPOGRAPHY
+========================================= */
+
+.aurora-link-mask,
+.aurora-link-roll {
+  transform: none !important;
+
+  transition: none !important;
 }
 
 /* =========================================
@@ -632,7 +608,7 @@ html.is-loading .monumental-footer {
 }
 
 /* =========================================
-   EDITORIAL NAVIGATION LINKS
+   SMALL NAVIGATION LINKS
 ========================================= */
 
 .monumental-footer-navigation a,
@@ -649,10 +625,12 @@ html.is-loading .monumental-footer {
   font-family: var(--footer-body-font) !important;
 
   text-decoration: none;
+
+  transition: opacity var(--footer-hover-duration) ease;
 }
 
 /* =========================================
-   DIRECTIONAL UNDERLINE ANIMATION
+   SUBTLE NAVIGATION UNDERLINE
 ========================================= */
 
 .monumental-footer-navigation a::after,
@@ -663,44 +641,40 @@ html.is-loading .monumental-footer {
   position: absolute;
 
   right: 0;
-
   bottom: -4px;
-
   left: 0;
 
   height: 1px;
 
   background: currentColor;
 
-  transform: scaleX(0);
+  opacity: 0;
 
-  transform-origin: right center;
-
-  transition: transform 0.4s var(--footer-hover-ease);
+  transition: opacity 0.3s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .monumental-footer-navigation a:hover,
+  .monumental-footer-location a:hover,
+  .monumental-footer-back-top:hover {
+    opacity: 0.8;
+  }
+
   .monumental-footer-navigation a:hover::after,
   .monumental-footer-location a:hover::after,
   .monumental-footer-back-top:hover::after {
-    transform: scaleX(1);
-
-    transform-origin: left center;
+    opacity: 1;
   }
 }
 
 /* =========================================
    BOTTOM — EDITORIAL EMAIL
-
-   Preserve the existing GSAP
-   wordmark and subtitle reveal.
 ========================================= */
 
 .monumental-footer-brand {
   position: relative;
 
   width: 100%;
-
   min-width: 0;
 
   margin-top: auto;
@@ -711,9 +685,7 @@ html.is-loading .monumental-footer {
 }
 
 /* =========================================
-   GSAP ANIMATION MASKS
-
-   Required by existing footer-motion.ts.
+   EXISTING GSAP ANIMATION MASKS
 ========================================= */
 
 .monumental-footer-brand-mask,
@@ -726,17 +698,11 @@ html.is-loading .monumental-footer {
 .monumental-footer-wordmark,
 .monumental-footer-subtitle {
   width: 100%;
-
   min-width: 0;
 }
 
 /* =========================================
    LARGE EMAIL WORDMARK
-
-   Readable email typography.
-
-   Slightly tighter visual hierarchy,
-   without overly stylised characters.
 ========================================= */
 
 .monumental-footer .aurora-email {
@@ -768,7 +734,7 @@ html.is-loading .monumental-footer {
 
   text-decoration: none;
 
-  transition: transform var(--footer-hover-duration) var(--footer-hover-ease);
+  transition: opacity var(--footer-hover-duration) ease;
 }
 
 .monumental-footer .aurora-email > span {
@@ -780,7 +746,7 @@ html.is-loading .monumental-footer {
 }
 
 /* =========================================
-   EMAIL DIRECTIONAL ARROW
+   EMAIL ARROW
 ========================================= */
 
 .aurora-email svg {
@@ -792,20 +758,16 @@ html.is-loading .monumental-footer {
 
   height: clamp(20px, 2.8vw, 48px);
 
-  transition: transform var(--footer-hover-duration) var(--footer-hover-ease);
+  transition: transform 0.4s var(--footer-hover-ease);
 }
-
-/* =========================================
-   EMAIL KINETIC HOVER
-========================================= */
 
 @media (hover: hover) and (pointer: fine) {
   .aurora-email:hover {
-    transform: translateX(-6px);
+    opacity: 0.8;
   }
 
   .aurora-email:hover svg {
-    transform: translateX(3px) rotate(-45deg);
+    transform: translateX(3px);
   }
 }
 
@@ -890,12 +852,12 @@ html.is-loading .monumental-footer {
 
   font-size: 17px;
 
-  transition: transform 0.4s var(--footer-hover-ease);
+  transition: transform 0.3s var(--footer-hover-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .monumental-footer-back-top:hover span {
-    transform: translateY(-4px);
+    transform: translateY(-2px);
   }
 }
 
@@ -909,6 +871,29 @@ html.is-loading .monumental-footer {
   outline-offset: 5px;
 }
 
+/* Contact links receive a clean
+   keyboard focus underline. */
+
+.monumental-footer .aurora-contact-link:focus-visible .aurora-link-text::after {
+  opacity: 1;
+}
+
+/* Avoid unwanted focus decoration
+   when returning from Contact
+   after pointer-based navigation. */
+
+.monumental-footer a[data-ctc-input="pointer"]:focus {
+  outline: none;
+
+  box-shadow: none;
+}
+
+.monumental-footer
+  .aurora-contact-link[data-ctc-input="pointer"]:focus:not(:hover)
+  .aurora-link-text::after {
+  opacity: 0;
+}
+
 .aurora-email:focus-visible {
   outline-offset: -3px;
 }
@@ -919,9 +904,6 @@ html.is-loading .monumental-footer {
 
 /* =========================================
    EXISTING GSAP ACCESSIBILITY
-
-   Preserve the previous focus-related
-   animation mask protection.
 ========================================= */
 
 .monumental-footer:focus-within .monumental-footer-curtain {
@@ -935,8 +917,6 @@ html.is-loading .monumental-footer {
 
 /* =========================================
    MASTER SCROLL CONTROLLER INTEGRATION
-
-   Existing cascade geometry preserved.
 ========================================= */
 
 .ayush-cascade-ready .ayush-cascade-viewport {
@@ -951,7 +931,6 @@ html.is-loading .monumental-footer {
   z-index: 0;
 
   width: 100%;
-
   height: 100%;
 
   min-height: 0;
@@ -976,9 +955,6 @@ html.is-loading .monumental-footer {
 
 /* =========================================
    FOOTER ACTIVE STATE
-
-   Retain independent native scrolling
-   on smaller displays.
 ========================================= */
 
 .ayush-cascade-ready .monumental-footer[data-footer-state="active"] {
@@ -996,12 +972,7 @@ html.is-loading .monumental-footer {
 }
 
 /* =========================================
-   GRADIENT PERFORMANCE OPTIMIZATION
-
-   Pause the animation while the footer
-   is hidden to reduce GPU usage.
-
-   Resume from the same animation position.
+   GRADIENT PERFORMANCE
 ========================================= */
 
 .ayush-cascade-ready
@@ -1025,11 +996,6 @@ html.is-loading .monumental-footer {
 
 /* =========================================
    DESKTOP VIEWPORT FITTING
-
-   Navbar clearance is retained here.
-
-   Avoid the previous desktop override
-   that reduced the top padding.
 ========================================= */
 
 @media (min-width: 1025px) and (min-height: 650px) {
@@ -1058,15 +1024,11 @@ html.is-loading .monumental-footer {
 
 /* =========================================
    SHORT DESKTOP VIEWPORTS
-
-   Compact vertical spacing while
-   maintaining navbar clearance.
 ========================================= */
 
 @media (min-width: 1025px) and (max-height: 649px) {
   .monumental-footer {
     --footer-padding-y: 90px;
-
     --footer-padding-bottom: 20px;
   }
 
@@ -1221,7 +1183,6 @@ html.is-loading .monumental-footer {
 
   .aurora-email svg {
     width: 22px;
-
     height: 22px;
   }
 
@@ -1237,12 +1198,7 @@ html.is-loading .monumental-footer {
     font-size: 11px;
   }
 
-  /* =====================================
-     MOBILE GRADIENT
-
-     More blue coverage behind the taller
-     information grid for readability.
-  ===================================== */
+  /* EXISTING MOBILE GRADIENT */
 
   .aurora-gradient {
     background:
@@ -1323,7 +1279,6 @@ html.is-loading .monumental-footer {
 
   .aurora-email svg {
     width: 19px;
-
     height: 19px;
   }
 
@@ -1355,10 +1310,8 @@ html.is-loading .monumental-footer {
     will-change: auto;
   }
 
-  .aurora-contact-link:hover,
-  .aurora-contact-link:hover .aurora-link-roll,
-  .aurora-email:hover,
-  .aurora-email:hover svg {
+  .aurora-email:hover svg,
+  .monumental-footer-back-top:hover span {
     transform: none;
   }
 }

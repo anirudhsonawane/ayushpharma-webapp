@@ -1,12 +1,18 @@
+import type { MouseEvent } from "react";
+
 import "./footerStyle.css";
 
 /* =========================================
    AYUSH PHARMA & ENGINEERING
 
-   AURORA EDITORIAL FOOTER
+   REFINED AURORA EDITORIAL FOOTER
 ========================================= */
 
 const EMAIL = "info@ayushpharmaeng.com";
+
+const CONTACT_ROUTE = "/contact";
+
+const CONTACT_NAVIGATION_EVENT = "ayush:open-contact";
 
 const PHONES = [
   {
@@ -21,9 +27,6 @@ const PHONES = [
 
 /* =========================================
    EXISTING WEBSITE NAVIGATION
-
-   Preserve the current homepage sections.
-   The pending About Us page is not included.
 ========================================= */
 
 const NAVIGATION = [
@@ -45,9 +48,54 @@ const NAVIGATION = [
   },
   {
     label: "Contact",
-    href: "/contact",
+    href: CONTACT_ROUTE,
   },
 ];
+
+/* =========================================
+   SHARED CONTACT PAGE NAVIGATION
+
+   Delegate navigation to the existing
+   GSAP contact page controller.
+
+   Preserve normal browser navigation
+   if the transition controller is not
+   available.
+========================================= */
+
+function handleContactNavigation(event: MouseEvent<HTMLAnchorElement>) {
+  /* Preserve opening links in new tabs. */
+
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return;
+  }
+
+  const request = new CustomEvent(CONTACT_NAVIGATION_EVENT, {
+    cancelable: true,
+
+    detail: {
+      trigger: event.currentTarget,
+
+      inputMode: event.detail === 0 ? "keyboard" : "pointer",
+    },
+  });
+
+  /* The contact controller cancels this
+     event when it handles navigation. */
+
+  const shouldNavigateNormally = window.dispatchEvent(request);
+
+  if (!shouldNavigateNormally) {
+    event.preventDefault();
+  }
+}
 
 /* =========================================
    CUSTOM EDITORIAL ARROW
@@ -68,10 +116,13 @@ function ArrowIcon() {
 }
 
 /* =========================================
-   MASKED TYPOGRAPHY LINK
+   SIMPLIFIED CONTACT LINK
 
-   Two identical text layers create
-   a smooth editorial roll on hover.
+   Single text layer.
+
+   No duplicated typography.
+   No rolling text animation.
+   No dramatic movement.
 ========================================= */
 
 function ContactLink({
@@ -83,19 +134,19 @@ function ContactLink({
   text: string;
   note: string;
 }) {
+  const isContactLink = href === CONTACT_ROUTE;
+
   return (
-    <a className="aurora-contact-link" href={href}>
+    <a
+      className="aurora-contact-link"
+      href={href}
+      onClick={isContactLink ? handleContactNavigation : undefined}
+    >
       <span className="aurora-link-note" aria-hidden="true">
         {note}
       </span>
 
-      <span className="aurora-link-mask">
-        <span className="aurora-link-roll">
-          <span>{text}</span>
-
-          <span aria-hidden="true">{text}</span>
-        </span>
-      </span>
+      <span className="aurora-link-text">{text}</span>
     </a>
   );
 }
@@ -104,10 +155,7 @@ function ContactLink({
    FOOTER COMPONENT
 
    Existing monumental-footer selectors
-   are intentionally retained.
-
-   The master scroll controller and
-   footer-motion.ts remain compatible.
+   remain unchanged for GSAP integration.
 ========================================= */
 
 export default function Footer() {
@@ -118,15 +166,11 @@ export default function Footer() {
       aria-labelledby="footer-heading"
     >
       <div className="monumental-footer-curtain">
-        {/* =================================
-            CONTINUOUS AURORA GRADIENT
-        ================================= */}
+        {/* CONTINUOUS AURORA GRADIENT */}
 
         <div className="aurora-gradient" aria-hidden="true" />
 
-        {/* =================================
-            TOP — THREE-COLUMN EDITORIAL GRID
-        ================================= */}
+        {/* THREE-COLUMN EDITORIAL GRID */}
 
         <div className="monumental-footer-top">
           {/* ===============================
@@ -156,7 +200,7 @@ export default function Footer() {
               Contact
             </h2>
 
-            {/* OVERSIZED CONTACT LINKS */}
+            {/* SUBTLE CONTACT INTERACTIONS */}
 
             <div className="aurora-contact-links">
               <ContactLink
@@ -172,7 +216,7 @@ export default function Footer() {
               />
 
               <ContactLink
-                href="/contact"
+                href={CONTACT_ROUTE}
                 text="LET’S CONNECT"
                 note="Enquire"
               />
@@ -190,14 +234,22 @@ export default function Footer() {
             <p className="aurora-section-label">(MAIN PAGES)</p>
 
             {NAVIGATION.map((item) => (
-              <a key={item.href} href={item.href}>
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={
+                  item.href === CONTACT_ROUTE
+                    ? handleContactNavigation
+                    : undefined
+                }
+              >
                 {item.label}
               </a>
             ))}
           </nav>
 
           {/* ===============================
-              COLUMN 03 — OFFICE INFORMATION
+              COLUMN 03 — OFFICE
           =============================== */}
 
           <div className="monumental-footer-location">
@@ -227,14 +279,9 @@ export default function Footer() {
 
         {/* =================================
             BOTTOM — EDITORIAL EMAIL
-
-            Retain existing GSAP wordmark
-            and subtitle animation selectors.
         ================================= */}
 
         <div className="monumental-footer-brand">
-          {/* LARGE EMAIL WORDMARK */}
-
           <div className="monumental-footer-brand-mask">
             <div className="monumental-footer-wordmark">
               <a className="aurora-email" href={`mailto:${EMAIL}`}>
@@ -245,9 +292,7 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* ===============================
-              BOTTOM RULE & COPYRIGHT
-          =============================== */}
+          {/* COPYRIGHT & BOTTOM NAVIGATION */}
 
           <div className="monumental-footer-subtitle-mask">
             <div className="monumental-footer-subtitle">

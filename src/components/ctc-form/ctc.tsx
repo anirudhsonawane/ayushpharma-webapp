@@ -18,24 +18,44 @@ import {
 import "./ctcStyle.css";
 
 /* =========================================
-   APPLICATION CONFIGURATION
+   AYUSH PHARMA & ENGINEERING
+
+   SHARED CONTACT ROUTE CONTROLLER
 ========================================= */
 
 const CONTACT_EMAIL = "info@ayushpharmaeng.com";
 
 const HOME_ROUTE = "/";
+
 const CONTACT_ROUTE = "/contact";
 
 const HOME_TITLE = "Ayush Pharma & Engineering";
 
 const CONTACT_TITLE = "Contact Us | Ayush Pharma & Engineering";
 
+/* =========================================
+   SHARED NAVIGATION EVENT
+========================================= */
+
+const CONTACT_NAVIGATION_EVENT = "ayush:open-contact";
+
+type InputMode = "pointer" | "keyboard";
+
+interface ContactNavigationDetail {
+  trigger?: HTMLElement;
+  inputMode?: InputMode;
+}
+
+/* =========================================
+   HISTORY CONFIGURATION
+========================================= */
+
 const HISTORY_KEY = "__ayushContactSession";
 
 const SESSION_ID = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 /* =========================================
-   SERVICES
+   AVAILABLE SERVICES
 ========================================= */
 
 const SERVICES = [
@@ -48,7 +68,7 @@ const SERVICES = [
 ];
 
 /* =========================================
-   ROUTE DETECTION
+   ROUTE UTILITIES
 ========================================= */
 
 function isContactRoute() {
@@ -123,7 +143,7 @@ function TransitionWord({
 }
 
 /* =========================================
-   ROUTE-AWARE CONTACT COMPONENT
+   MASTER CONTACT COMPONENT
 ========================================= */
 
 export default function ContactCTA() {
@@ -137,6 +157,13 @@ export default function ContactCTA() {
 
   const curtainRef = useRef<HTMLDivElement>(null);
 
+  /* Store the actual navigation origin.
+
+     It can be the homepage CTA or
+     a footer contact link. */
+
+  const originRef = useRef<HTMLElement | null>(null);
+
   const timelineRef = useRef<ReturnType<
     typeof playContactRouteTransition
   > | null>(null);
@@ -147,7 +174,7 @@ export default function ContactCTA() {
 
   const historyPendingRef = useRef(false);
 
-  const inputModeRef = useRef<"pointer" | "keyboard">("keyboard");
+  const inputModeRef = useRef<InputMode>("keyboard");
 
   const [isOpen, setIsOpen] = useState(isContactRoute);
 
@@ -157,7 +184,7 @@ export default function ContactCTA() {
      INPUT-AWARE FOCUS MANAGEMENT
   ======================================= */
 
-  function setInputMode(mode: "pointer" | "keyboard") {
+  function setInputMode(mode: InputMode) {
     inputModeRef.current = mode;
 
     if (triggerRef.current) {
@@ -167,15 +194,14 @@ export default function ContactCTA() {
     if (pageRef.current) {
       pageRef.current.dataset.ctcInput = mode;
     }
+
+    if (originRef.current) {
+      originRef.current.dataset.ctcInput = mode;
+    }
   }
 
   /* =======================================
      HOMEPAGE INTERACTION LOCK
-
-     The homepage remains mounted.
-
-     No changes to its geometry,
-     scroll positions or GSAP transforms.
   ======================================= */
 
   function lockHomepage(locked: boolean) {
@@ -193,7 +219,11 @@ export default function ContactCTA() {
   }
 
   /* =======================================
-     ROUTE FOCUS RESTORATION
+     RESTORE THE CORRECT FOCUS TARGET
+
+     Do not focus the hidden homepage
+     CTA when the visitor originally
+     opened Contact from the footer.
   ======================================= */
 
   function restoreRouteFocus(contact: boolean) {
@@ -205,20 +235,44 @@ export default function ContactCTA() {
       return;
     }
 
-    triggerRef.current?.focus({
-      preventScroll: true,
-    });
+    const origin = originRef.current ?? triggerRef.current;
+
+    if (
+      origin?.isConnected &&
+      origin.getClientRects().length > 0 &&
+      !origin.closest("[inert]") &&
+      window.getComputedStyle(origin).visibility !== "hidden"
+    ) {
+      origin.focus({
+        preventScroll: true,
+      });
+
+      return;
+    }
+
+    const fallback = triggerRef.current;
+
+    if (
+      fallback?.isConnected &&
+      fallback.getClientRects().length > 0 &&
+      !fallback.closest("[inert]") &&
+      window.getComputedStyle(fallback).visibility !== "hidden"
+    ) {
+      fallback.focus({
+        preventScroll: true,
+      });
+    }
   }
 
   /* =======================================
-     COMMIT ROUTE CONTENT
+     EXCHANGE ROUTE CONTENT
+
+     The exchange occurs behind the
+     existing GSAP transition curtain.
   ======================================= */
 
   function exchangePage(contact: boolean) {
     visibleRouteRef.current = contact;
-
-    /* Synchronize DOM visibility before
-       the transition curtain exits. */
 
     flushSync(() => {
       setIsOpen(contact);
@@ -236,7 +290,7 @@ export default function ContactCTA() {
   }
 
   /* =======================================
-     FINISH ROUTE TRANSITION
+     TRANSITION COMPLETION
   ======================================= */
 
   function finishTransition() {
@@ -246,9 +300,8 @@ export default function ContactCTA() {
 
     const contact = visibleRouteRef.current;
 
-    /* If browser Back or Forward was used
-       during an animation, synchronize
-       with the latest requested route. */
+    /* Synchronize rapid browser
+       Back and Forward navigation. */
 
     if (contact !== isContactRoute()) {
       syncRoute();
@@ -264,7 +317,7 @@ export default function ContactCTA() {
   }
 
   /* =======================================
-     GSAP ROUTE NAVIGATION
+     EXISTING GSAP ROUTE TRANSITION
   ======================================= */
 
   function syncRoute() {
@@ -282,14 +335,11 @@ export default function ContactCTA() {
 
     busyRef.current = true;
 
-    /* Disable both pages while the
-       transition surface is active. */
-
     lockHomepage(true);
 
     lockContactPage(true);
 
-    /* Reduced-motion fallback. */
+    /* Reduced-motion support. */
 
     if (!curtain || prefersRouteReducedMotion()) {
       exchangePage(contact);
@@ -301,10 +351,6 @@ export default function ContactCTA() {
 
     const destination: ContactDestination = contact ? "contact" : "home";
 
-    /* =====================================
-       START EDITORIAL TRANSITION
-    ===================================== */
-
     timelineRef.current = playContactRouteTransition(curtain, {
       destination,
 
@@ -315,25 +361,26 @@ export default function ContactCTA() {
       onComplete: finishTransition,
     });
 
-    /* Focus the temporary surface so
-       underlying page controls cannot
-       interfere with the transition. */
-
     curtain.focus({
       preventScroll: true,
     });
   }
 
   /* =======================================
-     OPEN CONTACT PAGE
+     SHARED CONTACT NAVIGATION
+
+     Both homepage and footer use
+     this exact same function.
   ======================================= */
 
-  function openContact(event: MouseEvent<HTMLButtonElement>) {
+  function navigateToContact(trigger: HTMLElement | null, mode: InputMode) {
     if (busyRef.current || historyPendingRef.current || isContactRoute()) {
       return;
     }
 
-    setInputMode(event.detail === 0 ? "keyboard" : "pointer");
+    originRef.current = trigger ?? triggerRef.current;
+
+    setInputMode(mode);
 
     window.history.pushState(
       {
@@ -348,6 +395,18 @@ export default function ContactCTA() {
     );
 
     syncRoute();
+  }
+
+  /* =======================================
+     HOMEPAGE CTA CLICK
+  ======================================= */
+
+  function openContact(event: MouseEvent<HTMLButtonElement>) {
+    navigateToContact(
+      event.currentTarget,
+
+      event.detail === 0 ? "keyboard" : "pointer",
+    );
   }
 
   /* =======================================
@@ -367,8 +426,9 @@ export default function ContactCTA() {
 
     const state = getHistoryState();
 
-    /* Contact opened from homepage:
-       preserve browser Forward support. */
+    /* Return to the original homepage
+       history entry, preserving its
+       existing scroll position. */
 
     if (state[HISTORY_KEY] === SESSION_ID) {
       historyPendingRef.current = true;
@@ -378,29 +438,21 @@ export default function ContactCTA() {
       return;
     }
 
-    /* Direct visit or refreshed contact
-       page: return safely to homepage. */
+    /* Direct visit or refreshed
+       contact page. */
 
     delete state[HISTORY_KEY];
 
-    window.history.replaceState(
-      state,
-
-      "",
-
-      HOME_ROUTE,
-    );
+    window.history.replaceState(state, "", HOME_ROUTE);
 
     syncRoute();
   }
 
   /* =======================================
-     EDITORIAL HOME NAVIGATION LINK
+     EDITORIAL HOME NAVIGATION
   ======================================= */
 
   function handleHomeLink(event: MouseEvent<HTMLAnchorElement>) {
-    /* Preserve standard modified clicks. */
-
     if (
       event.button !== 0 ||
       event.metaKey ||
@@ -417,7 +469,7 @@ export default function ContactCTA() {
   }
 
   /* =======================================
-     INITIAL ROUTE & BROWSER EVENTS
+     INITIALIZATION & EVENT LISTENERS
   ======================================= */
 
   useLayoutEffect(() => {
@@ -426,6 +478,34 @@ export default function ContactCTA() {
     const originalInert = root?.inert ?? false;
 
     setInputMode("keyboard");
+
+    /* =====================================
+       FOOTER CONTACT REQUEST
+
+       The footer dispatches a cancelable
+       custom event instead of performing
+       a normal browser reload.
+    ===================================== */
+
+    function handleExternalContact(event: Event) {
+      const request = event as CustomEvent<ContactNavigationDetail>;
+
+      /* Acknowledge the request so
+         the footer cancels navigation. */
+
+      request.preventDefault();
+
+      const detail = request.detail;
+
+      const trigger =
+        detail?.trigger instanceof HTMLElement ? detail.trigger : null;
+
+      navigateToContact(
+        trigger,
+
+        detail?.inputMode === "keyboard" ? "keyboard" : "pointer",
+      );
+    }
 
     function handlePointerDown() {
       setInputMode("pointer");
@@ -462,18 +542,21 @@ export default function ContactCTA() {
       syncRoute();
     }
 
+    /* SHARED CONTACT EVENT */
+
+    window.addEventListener(CONTACT_NAVIGATION_EVENT, handleExternalContact);
+
+    /* INPUT EVENTS */
+
     window.addEventListener("pointerdown", handlePointerDown, true);
 
     window.addEventListener("keydown", handleKeyDown, true);
 
+    /* BROWSER HISTORY */
+
     window.addEventListener("popstate", handlePopState);
 
-    /* =====================================
-       DIRECT CONTACT PAGE ENTRY
-
-       No unnecessary transition when
-       visiting or refreshing /contact.
-    ===================================== */
+    /* DIRECT CONTACT PAGE ENTRY */
 
     const initialContact = isContactRoute();
 
@@ -494,6 +577,11 @@ export default function ContactCTA() {
     ===================================== */
 
     return () => {
+      window.removeEventListener(
+        CONTACT_NAVIGATION_EVENT,
+        handleExternalContact,
+      );
+
       window.removeEventListener("pointerdown", handlePointerDown, true);
 
       window.removeEventListener("keydown", handleKeyDown, true);
@@ -515,13 +603,16 @@ export default function ContactCTA() {
       if (root) {
         root.inert = originalInert;
       }
+
+      originRef.current = null;
     };
   }, []);
 
   /* =======================================
-     EXISTING CONTACT FORM SUBMISSION
+     CONTACT FORM SUBMISSION
 
-     Email-client integration retained.
+     Existing mailto functionality
+     remains unchanged.
   ======================================= */
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -601,8 +692,6 @@ export default function ContactCTA() {
         <>
           {/* ===============================
               INDEPENDENT CONTACT PAGE
-
-              Native dialog removed.
           =============================== */}
 
           <section
@@ -622,7 +711,7 @@ export default function ContactCTA() {
                   type="button"
                   className="ctc-page-brand"
                   onClick={closeContact}
-                  aria-label="Return to homepage"
+                  aria-label="Return to previous page"
                 >
                   <img
                     src="/assets/brand/ap-white.png"
@@ -682,7 +771,7 @@ export default function ContactCTA() {
                 </div>
 
                 {/* =========================
-                    CONTACT FORM
+                    PROJECT ENQUIRY FORM
                 ========================= */}
 
                 <form className="ctc-page-form" onSubmit={handleSubmit}>
@@ -691,6 +780,8 @@ export default function ContactCTA() {
 
                     <h3>Tell us about your project.</h3>
                   </div>
+
+                  {/* NAME AND EMAIL */}
 
                   <div className="ctc-form-row">
                     <label className="ctc-field">
@@ -718,6 +809,8 @@ export default function ContactCTA() {
                     </label>
                   </div>
 
+                  {/* COMPANY AND PHONE */}
+
                   <div className="ctc-form-row">
                     <label className="ctc-field">
                       <span>Company</span>
@@ -742,6 +835,8 @@ export default function ContactCTA() {
                     </label>
                   </div>
 
+                  {/* SERVICE SELECTION */}
+
                   <label className="ctc-field">
                     <span>Required service *</span>
 
@@ -758,6 +853,8 @@ export default function ContactCTA() {
                     </select>
                   </label>
 
+                  {/* PROJECT REQUIREMENTS */}
+
                   <label className="ctc-field">
                     <span>Project requirements *</span>
 
@@ -768,6 +865,8 @@ export default function ContactCTA() {
                       required
                     />
                   </label>
+
+                  {/* SEND ENQUIRY */}
 
                   <div className="ctc-form-actions">
                     <button type="submit" className="ctc-submit">
@@ -802,9 +901,7 @@ export default function ContactCTA() {
               </div>
 
               {/* ===========================
-                  EDITORIAL RETURN NAVIGATION
-
-                  Inspired by the reference.
+                  EDITORIAL HOME NAVIGATION
               =========================== */}
 
               <nav
@@ -833,9 +930,12 @@ export default function ContactCTA() {
           </section>
 
           {/* ===============================
-              GLOBAL TRANSITION SURFACE
+              GLOBAL GSAP TRANSITION SURFACE
 
-              CONTACT / HOME
+              Shared by:
+              - Homepage CTA
+              - Footer Let's Connect
+              - Footer Contact navigation
           =============================== */}
 
           <div
