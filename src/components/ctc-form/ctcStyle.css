@@ -877,8 +877,22 @@ html:has(.ctc-page[open]) body {
 .ctc-page button:focus-visible,
 .ctc-page a:focus-visible {
   outline: 2px solid var(--ctc-blue);
-
   outline-offset: 5px;
+}
+
+/* Remove rectangular focus outline */
+
+.ctc-page .ctc-page-close:focus,
+.ctc-page .ctc-page-close:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Preserve accessible circular focus indicator */
+
+.ctc-page-close:focus-visible .ctc-close-icon {
+  outline: 2px solid var(--ctc-blue);
+  outline-offset: 4px;
 }
 
 /* =========================================
