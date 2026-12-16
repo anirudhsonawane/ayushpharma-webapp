@@ -2,16 +2,31 @@
    AYUSH PHARMA & ENGINEERING
 
    EDITORIAL LANDING PAGE
+
+   HERO FONT: SOIREN
+   WORDMARK FONT: SURGENA
+========================================= */
+
+@font-face {
+  font-family: "Soiren";
+  src: url("/fonts/soiren.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* =========================================
+   MASTER DESIGN CONTROLS
 ========================================= */
 
 .landing-page .landing-editorial {
-  /* =======================================
-     MASTER DESIGN CONTROLS
-  ======================================= */
-
   --editorial-inset: 3.5vw;
 
   --editorial-cta: #dfff40;
+
+  /* Editorial typography */
+
+  --editorial-font: "Soiren", Arial, Helvetica, sans-serif;
 
   /* Kinetic wordmark typography */
 
@@ -36,15 +51,16 @@
 /* =========================================
    EDITORIAL TYPOGRAPHY
 
-   Keep existing hero copy in Arial.
+   Soiren is applied exclusively to the
+   editorial landing page content.
 
-   The kinetic wordmark independently
-   uses the Surgena font.
+   Navbar and kinetic wordmark retain
+   their original Surgena typography.
 ========================================= */
 
 .landing-page .landing-editorial,
 .landing-page .landing-editorial * {
-  font-family: Arial, Helvetica, sans-serif !important;
+  font-family: var(--editorial-font) !important;
 }
 
 /* =========================================
@@ -75,6 +91,8 @@ html.is-loading .landing-page {
 
 /* =========================================
    UPPER EYEBROW
+
+   FONT: SOIREN
 ========================================= */
 
 .landing-editorial-eyebrow {
@@ -93,6 +111,8 @@ html.is-loading .landing-page {
 
 /* =========================================
    MAIN HEADLINE
+
+   FONT: SOIREN
 ========================================= */
 
 .landing-editorial-headline {
@@ -110,7 +130,7 @@ html.is-loading .landing-page {
 }
 
 /* =========================================
-   LET'S COLLABORATE CTA
+   LET'S CONNECT CTA
 ========================================= */
 
 .landing-page .landing-editorial-cta {
@@ -146,9 +166,14 @@ html.is-loading .landing-page {
 
 /* =========================================
    CTA ARROW
+
+   Preserve the original arrow glyph.
+   Soiren does not contain this character.
 ========================================= */
 
-.landing-editorial-cta span {
+.landing-page .landing-editorial-cta span {
+  font-family: Arial, Helvetica, sans-serif !important;
+
   font-size: 1.25em;
 
   transition: transform 0.4s ease;
@@ -170,6 +195,8 @@ html.is-loading .landing-page {
 
 /* =========================================
    SCROLL INDICATOR
+
+   FONT: SOIREN
 ========================================= */
 
 .landing-page .landing-editorial-scroll {
@@ -191,10 +218,8 @@ html.is-loading .landing-page {
 
    FONT: SURGENA
 
-   The actual homepage wordmark is used
-   throughout the kinetic intro animation.
-
-   No duplicate typography.
+   Preserve original kinetic animation
+   and responsive wordmark proportions.
 ========================================= */
 
 .landing-page .landing-editorial .landing-kinetic-wordmark {
@@ -241,7 +266,7 @@ html.is-loading .landing-page {
 /* =========================================
    FORCE SURGENA ON INDIVIDUAL LETTERS
 
-   Override the editorial Arial font
+   Override the editorial Soiren font
    and existing global typography rules.
 ========================================= */
 
