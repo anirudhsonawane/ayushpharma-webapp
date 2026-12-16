@@ -1,8 +1,4 @@
-/* =========================================
-   AYUSH PHARMA & ENGINEERING
-
-   ARCHITECTURAL STICKY SERVICES INDEX
-========================================= */
+/* AYUSH — ARCHITECTURAL STICKY SERVICES */
 
 .about-editorial-unit.services-stage {
   --service-white: #ffffff;
@@ -16,27 +12,18 @@
   --service-body: "Soiren", Arial, sans-serif;
 
   --service-inset: 4.5%;
-
-  /* Sticky geometry */
-
   --row-top: clamp(76px, 10svh, 110px);
   --row-peek: clamp(72px, 8.5svh, 88px);
   --row-height: clamp(220px, 36svh, 370px);
 
-  /* Editorial grid */
-
   --service-columns: minmax(0, 0.7fr) minmax(0, 3.2fr) minmax(0, 1.65fr);
 
   --service-gap: 3%;
-
-  /* Typography */
-
   --service-title-size: clamp(19px, 2.65vw, 44px);
   --service-number-size: clamp(25px, 3.3vw, 55px);
 
   position: relative;
   isolation: isolate;
-
   width: 100%;
   height: auto;
   min-height: 100svh;
@@ -45,45 +32,33 @@
   color: var(--service-navy);
 
   font-family: var(--service-body);
-
   overflow: visible;
-
   -webkit-font-smoothing: antialiased;
 }
 
-/* =========================================
-   MASTER SCROLLPORT
-========================================= */
+/* MASTER SCROLLPORT */
 
 .services-scrollport {
   position: relative;
-
   width: 100%;
   height: auto;
-
   overflow: visible;
-
   background: var(--service-white);
 }
 
 .ayush-cascade-ready .about-editorial-unit.services-stage {
   height: 100%;
   min-height: 0;
-
   overflow: hidden;
 }
 
 .ayush-cascade-ready .services-scrollport {
   height: 100%;
   min-height: 0;
-
   overflow: hidden;
   overflow-anchor: none;
-
   overscroll-behavior: none;
-
   scrollbar-width: none;
-
   scroll-behavior: auto !important;
 }
 
@@ -91,13 +66,10 @@
   display: none;
 }
 
-/* =========================================
-   SERVICES INTRODUCTION
-========================================= */
+/* SERVICES INTRODUCTION */
 
 .services-editorial-opening {
   position: relative;
-
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -107,98 +79,68 @@
   padding: clamp(100px, 14svh, 170px) var(--service-inset) 6svh;
 
   gap: clamp(24px, 4svh, 55px);
-
   background: var(--service-white);
 }
 
-/* METADATA */
-
-.services-meta,
-.services-bridge-meta,
-.services-bridge-footer {
+.services-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   gap: 15px;
 
   font-family: var(--service-body);
-
   font-size: clamp(10px, 0.85vw, 15px);
-
   line-height: 1.4;
   letter-spacing: 0.075em;
-
   color: var(--service-muted);
 }
 
-/* MONUMENTAL TYPOGRAPHY */
-
 .services-stage .services-monument {
   margin: 0;
-
   color: var(--service-blue);
 
   font-family: var(--service-display);
-
   font-size: clamp(45px, 10vw, 170px);
   font-weight: 700;
   font-synthesis: weight;
-
   line-height: 0.98;
   letter-spacing: -0.075em;
-
-  overflow-wrap: normal;
 }
 
 .services-monument > span {
   color: var(--service-teal);
 }
 
-/* ASYMMETRIC SUPPORTING CONTENT */
-
 .services-opening-bottom {
   display: grid;
-
   grid-template-columns: var(--service-columns);
-
   gap: var(--service-gap);
-
   align-items: end;
 }
 
 .services-opening-index {
   font-family: var(--service-display);
-
   font-size: clamp(15px, 1.8vw, 30px);
-
   color: var(--service-navy);
 }
 
-.services-opening-bottom p {
+.services-stage .services-opening-bottom p {
   max-width: 34em;
-
   font-family: var(--service-body);
-
   font-size: clamp(15px, 1.5vw, 25px);
-
   line-height: 1.45;
   letter-spacing: -0.02em;
-
   color: var(--service-muted);
 }
 
 .services-opening-hint {
   display: flex;
-  justify-content: flex-end;
   align-items: center;
-
+  justify-content: flex-end;
   gap: 15px;
 
   font-size: clamp(10px, 0.85vw, 14px);
-
   letter-spacing: 0.06em;
-
   color: var(--service-muted);
 }
 
@@ -206,57 +148,34 @@
   font-size: 19px;
 }
 
-/* =========================================
-   ARCHITECTURAL STICKY STACK
-========================================= */
+/* STICKY EDITORIAL STACK */
 
 .services-editorial-stack {
   position: relative;
   isolation: isolate;
-
   width: 100%;
-
   padding-inline: var(--service-inset);
-
   padding-bottom: 6svh;
-
   background: var(--service-white);
 }
-
-/* =========================================
-   FULL WIDTH STICKY ROWS
-========================================= */
 
 .services-editorial-row {
   --row-index: 0;
   --row-open: 1;
 
   position: relative;
-
   z-index: calc(2 + var(--row-index));
-
   width: 100%;
   min-width: 0;
   min-height: var(--row-height);
 
-  padding: 0;
-
   background: var(--service-white);
-
   border-top: 1px solid var(--service-line);
 }
 
 .services-editorial-row:last-child {
   border-bottom: 1px solid var(--service-line);
 }
-
-/*
-   Each row remains pinned at a slightly
-   different vertical position.
-
-   This preserves all preceding headings
-   as the next row covers their content.
-*/
 
 .ayush-cascade-ready .services-editorial-row {
   position: sticky;
@@ -265,23 +184,16 @@
 
   height: var(--row-height);
   min-height: var(--row-height);
-
   overflow: hidden;
 }
 
-/* =========================================
-   SERVICE ROW HEADINGS
-========================================= */
+/* ROW CONTENT */
 
 .services-row-header {
   display: grid;
-
   grid-template-columns: var(--service-columns);
-
   gap: var(--service-gap);
-
   align-items: start;
-
   min-width: 0;
 
   padding-top: clamp(13px, 2svh, 25px);
@@ -291,11 +203,9 @@
   display: block;
 
   font-family: var(--service-display);
-
   font-size: var(--service-number-size);
   font-weight: 700;
   font-synthesis: weight;
-
   line-height: 1;
   letter-spacing: -0.065em;
 
@@ -307,46 +217,31 @@
   min-width: 0;
 
   font-family: var(--service-display);
-
   font-size: var(--service-title-size);
-
   font-weight: 700;
   font-synthesis: weight;
-
   line-height: 1.06;
   letter-spacing: -0.045em;
 
   color: var(--service-navy);
 }
 
-/* RIGHT COLUMN DESCRIPTION */
-
 .services-stage .services-row-description {
   margin: 0;
 
   font-family: var(--service-body);
-
   font-size: clamp(12px, 1.12vw, 19px);
-
   line-height: 1.5;
   letter-spacing: -0.012em;
 
   color: var(--service-muted);
-
   opacity: var(--row-open);
 }
 
-/* =========================================
-   EXPANDED SERVICE CONTENT
-========================================= */
-
 .services-row-content {
   display: grid;
-
   grid-template-columns: var(--service-columns);
-
   gap: var(--service-gap);
-
   align-items: end;
 
   padding-top: clamp(30px, 5svh, 60px);
@@ -363,21 +258,15 @@
 
 .services-capabilities-label {
   display: block;
-
   margin-bottom: 15px;
 
-  font-family: var(--service-body);
-
   font-size: clamp(9px, 0.85vw, 14px);
-
   letter-spacing: 0.08em;
-
   color: var(--service-muted);
 }
 
 .services-capabilities ul {
   list-style: none;
-
   margin: 0;
   padding: 0;
 }
@@ -386,16 +275,12 @@
   margin: 0;
 
   font-family: var(--service-body);
-
   font-size: clamp(14px, 1.3vw, 22px);
-
   line-height: 1.5;
   letter-spacing: -0.015em;
 
   color: var(--service-navy);
 }
-
-/* MINIMAL ARCHITECTURAL ARROW */
 
 .services-row-mark {
   display: flex;
@@ -405,239 +290,11 @@
 
 .services-row-mark svg {
   width: clamp(22px, 3.4vw, 55px);
-
   aspect-ratio: 1;
-
   color: var(--service-blue);
 }
 
-/* =========================================
-   FOUNDER PORTRAIT HANDOFF
-========================================= */
-
-.services-founder-bridge {
-  --founder-reveal: 1;
-
-  position: relative;
-
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-
-  min-height: 100svh;
-
-  padding: clamp(85px, 12svh, 145px) var(--service-inset) 4svh;
-
-  gap: 25px;
-
-  overflow: hidden;
-
-  background: var(--service-white);
-}
-
-.services-bridge-layout {
-  display: grid;
-
-  grid-template-columns:
-    minmax(0, 1fr)
-    minmax(0, 1.05fr);
-
-  gap: 7%;
-
-  align-items: center;
-}
-
-.services-bridge-copy {
-  display: flex;
-  flex-direction: column;
-
-  min-width: 0;
-}
-
-.services-bridge-index {
-  display: block;
-
-  margin-bottom: 25px;
-
-  font-family: var(--service-display);
-
-  font-size: clamp(15px, 1.8vw, 30px);
-
-  color: var(--service-navy);
-}
-
-/* FOUNDER BRIDGE TYPOGRAPHY */
-
-.services-bridge-copy h2 {
-  margin: 0;
-
-  font-family: var(--service-display);
-
-  font-size: clamp(35px, 6.5vw, 110px);
-
-  font-weight: 700;
-  font-synthesis: weight;
-
-  line-height: 0.98;
-  letter-spacing: -0.07em;
-
-  color: var(--service-blue);
-}
-
-.services-bridge-copy h2 > span {
-  display: block;
-}
-
-.services-bridge-copy h2 > span:last-child {
-  color: var(--service-navy);
-}
-
-.services-bridge-copy h2 i {
-  color: var(--service-teal);
-  font-style: normal;
-}
-
-.services-stage .services-bridge-copy p {
-  max-width: 30em;
-
-  margin-top: clamp(20px, 3vw, 45px);
-
-  font-family: var(--service-body);
-
-  font-size: clamp(14px, 1.4vw, 22px);
-
-  line-height: 1.5;
-  letter-spacing: -0.02em;
-
-  color: var(--service-muted);
-}
-
-/* =========================================
-   RIGHT SIDE FOUNDER PORTRAIT
-========================================= */
-
-.services-bridge-portrait {
-  min-width: 0;
-
-  margin: 0;
-}
-
-.services-portrait-mask {
-  position: relative;
-
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-
-  width: 100%;
-
-  height: clamp(250px, 56svh, 650px);
-
-  background: linear-gradient(145deg, #f1f6fa, #c3d9e8);
-
-  overflow: hidden;
-
-  clip-path: inset(calc((1 - var(--founder-reveal)) * 100%) 0 0 0);
-
-  transform: translateY(calc((1 - var(--founder-reveal)) * 35px));
-}
-
-.services-portrait-mask img {
-  display: block;
-
-  width: 100%;
-  height: 100%;
-
-  object-fit: contain;
-  object-position: center bottom;
-
-  transform: scale(calc(1.06 - var(--founder-reveal) * 0.06));
-
-  user-select: none;
-
-  -webkit-user-drag: none;
-}
-
-.services-bridge-portrait figcaption {
-  display: flex;
-
-  align-items: baseline;
-  justify-content: space-between;
-
-  gap: 12px;
-
-  padding-top: 15px;
-
-  font-family: var(--service-body);
-
-  font-size: clamp(10px, 0.9vw, 15px);
-
-  letter-spacing: 0.055em;
-
-  color: var(--service-muted);
-}
-
-/* =========================================
-   EDITORIAL LINKS
-========================================= */
-
-.services-bridge-link,
-.services-bridge-footer a {
-  display: inline-flex;
-
-  align-items: center;
-
-  gap: 14px;
-
-  width: max-content;
-
-  color: var(--service-blue);
-
-  text-decoration: none;
-
-  border-bottom: 1px solid currentColor;
-
-  padding-bottom: 8px;
-
-  font-family: var(--service-body);
-
-  font-size: clamp(13px, 1.25vw, 21px);
-}
-
-.services-bridge-link {
-  margin-top: 26px;
-}
-
-.services-bridge-link svg,
-.services-bridge-footer a svg {
-  width: 18px;
-  height: 18px;
-
-  transition: transform 0.65s cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .services-bridge-link:hover svg,
-  .services-bridge-footer a:hover svg {
-    transform: translate(3px, -3px);
-  }
-}
-
-.services-bridge-link:focus-visible,
-.services-bridge-footer a:focus-visible {
-  outline: 2px solid var(--service-blue);
-  outline-offset: 5px;
-}
-
-.services-bridge-footer {
-  border-top: 1px solid var(--service-line);
-
-  padding-top: 18px;
-}
-
-/* =========================================
-   TABLET AND MOBILE
-========================================= */
+/* MOBILE */
 
 @media (max-width: 800px) {
   .about-editorial-unit.services-stage {
@@ -650,7 +307,6 @@
 
   .services-editorial-opening {
     min-height: 48svh;
-
     padding-top: 95px;
   }
 
@@ -660,24 +316,19 @@
 
   .services-opening-hint {
     grid-column: 2;
-
     justify-content: flex-start;
   }
 
   .ayush-cascade-ready .services-editorial-row {
     position: relative;
-
     top: auto;
-
     height: auto;
     min-height: 0;
-
     overflow: visible;
   }
 
   .services-editorial-row {
     padding-bottom: 25px;
-
     min-height: 0;
   }
 
@@ -691,17 +342,13 @@
 
   .services-stage .services-row-description {
     grid-column: 2;
-
     font-size: 14px;
-
     opacity: 1;
   }
 
   .services-row-content {
     padding-top: 20px;
-
     opacity: 1;
-
     transform: none;
   }
 
@@ -712,105 +359,44 @@
   .services-row-mark {
     grid-column: 2;
   }
-
-  .services-founder-bridge {
-    min-height: 100svh;
-
-    padding-top: 95px;
-  }
-
-  .services-bridge-layout {
-    grid-template-columns: minmax(0, 1fr);
-
-    gap: 30px;
-  }
-
-  .services-bridge-copy h2 {
-    font-size: clamp(45px, 11vw, 75px);
-  }
-
-  .services-portrait-mask {
-    height: clamp(260px, 45svh, 450px);
-  }
-
-  .services-bridge-meta,
-  .services-bridge-footer {
-    flex-wrap: wrap;
-  }
 }
 
-/* =========================================
-   SHORT DESKTOP VIEWPORTS
-========================================= */
+/* SHORT VIEWPORTS */
 
 @media (min-width: 801px) and (max-height: 649px) {
   .ayush-cascade-ready .services-editorial-row {
     position: relative;
     top: auto;
-
     height: auto;
     min-height: 220px;
-
     overflow: visible;
   }
 
-  .services-row-description,
+  .services-stage .services-row-description,
   .services-row-content {
     opacity: 1 !important;
-
     transform: none;
-  }
-
-  .services-founder-bridge {
-    padding-top: 85px;
-  }
-
-  .services-bridge-copy h2 {
-    font-size: clamp(35px, 5.5vw, 80px);
-  }
-
-  .services-portrait-mask {
-    height: 48svh;
   }
 }
 
-/* =========================================
-   REDUCED MOTION ACCESSIBILITY
-========================================= */
+/* ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
   .services-scrollport {
     height: auto !important;
-
     overflow: visible !important;
   }
 
   .services-editorial-row {
     position: relative !important;
-
     top: auto !important;
-
     height: auto !important;
-
     overflow: visible !important;
   }
 
-  .services-row-description,
+  .services-stage .services-row-description,
   .services-row-content {
     opacity: 1 !important;
-
     transform: none !important;
-  }
-
-  .services-portrait-mask,
-  .services-portrait-mask img {
-    clip-path: none !important;
-
-    transform: none !important;
-  }
-
-  .services-bridge-link svg,
-  .services-bridge-footer a svg {
-    transition: none !important;
   }
 }
