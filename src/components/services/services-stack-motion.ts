@@ -3,127 +3,87 @@ import gsap from "gsap";
 /* =========================================
    AYUSH PHARMA & ENGINEERING
 
-   EDITORIAL STICKY STACK
+   ARCHITECTURAL STICKY INDEX
 
-   CONTINUOUS GSAP SCROLL INTEGRATION
+   MASTER GSAP INTEGRATION
 ========================================= */
 
 export const SERVICES_STACK_MOTION = {
-  /* Existing logical section stops */
-
   startStop: 3,
 
   endStop: 4,
 
-  /* =======================================
-     SCROLL DISTANCE
+  /* Scroll distance allocated to Services */
 
-     Services receives four times the
-     distance of a normal segment.
-  ======================================= */
+  segmentWeight: 5.5,
 
-  segmentWeight: 4,
+  /* Internal sequence / outgoing transition */
 
-  /* =======================================
-     STACK / SECTION EXIT DISTRIBUTION
+  stackShare: 0.86,
 
-     First 80%:
-     Introduction and sticky cards.
+  /* Portrait reveal */
 
-     Final 20%:
-     Seamless handoff to Our Methodology.
-  ======================================= */
+  portraitStart: 0.95,
 
-  stackShare: 0.8,
+  portraitDistance: 0.55,
 
-  /* =======================================
-     DESKTOP RECESSION
-  ======================================= */
+  mobileBreakpoint: 800,
 
-  desktopScale: 0.925,
-
-  desktopBrightness: 0.965,
-
-  /* =======================================
-     MOBILE RECESSION
-  ======================================= */
-
-  mobileScale: 0.96,
-
-  mobileBrightness: 1,
-
-  mobileBreakpoint: 600,
+  minimumStickyHeight: 650,
 } as const;
-
-/* =========================================
-   UTILITIES
-========================================= */
 
 const clamp = gsap.utils.clamp(0, 1);
 
-const ease = gsap.parseEase("power1.inOut");
+const revealEase = gsap.parseEase("power2.inOut");
 
 /* =========================================
-   WEIGHTED SCROLL LENGTH
-
-   Preserve nine logical section stops.
-
-   Increase only the physical scroll
-   distance allocated to Services.
+   WEIGHTED SCROLL DISTANCE
 ========================================= */
 
 export function getWeightedSegmentCount(segmentCount: number) {
-  return segmentCount + SERVICES_STACK_MOTION.segmentWeight - 1;
+  return Array.from({ length: segmentCount }, (_, index) =>
+    index === SERVICES_STACK_MOTION.startStop
+      ? SERVICES_STACK_MOTION.segmentWeight
+      : 1,
+  ).reduce((total, weight) => total + weight, 0);
 }
 
 /* =========================================
-   MAP LOGICAL STOPS TO SCROLL PIXELS
+   WEIGHTED NAVIGATION STOPS
 ========================================= */
 
 export function getWeightedStops(
   start: number,
-
   end: number,
-
   segmentCount: number,
 ): number[] {
   const distance = Math.max(0, end - start);
 
-  const weightedCount = getWeightedSegmentCount(segmentCount);
+  const totalWeight = Math.max(1, getWeightedSegmentCount(segmentCount));
 
-  let accumulatedWeight = 0;
+  let accumulated = 0;
 
-  const stops: number[] = [Math.round(start)];
+  const stops = [Math.round(start)];
 
-  for (let segment = 0; segment < segmentCount; segment++) {
-    const weight =
-      segment === SERVICES_STACK_MOTION.startStop
+  for (let index = 0; index < segmentCount; index++) {
+    accumulated +=
+      index === SERVICES_STACK_MOTION.startStop
         ? SERVICES_STACK_MOTION.segmentWeight
         : 1;
 
-    accumulatedWeight += weight;
-
-    const position = start + distance * (accumulatedWeight / weightedCount);
-
-    stops.push(Math.round(position));
+    stops.push(Math.round(start + distance * (accumulated / totalWeight)));
   }
 
   return stops;
 }
 
 /* =========================================
-   CONVERT SCROLL PIXELS TO LOGICAL PROGRESS
-
-   Existing animation modules continue
-   receiving their original logical
-   segment numbers.
+   LOGICAL PROGRESS
 ========================================= */
 
 export function getWeightedLogicalProgress(
   position: number,
-
   stops: number[],
-
   tolerance = 2,
 ): number {
   if (stops.length < 2) {
@@ -142,7 +102,6 @@ export function getWeightedLogicalProgress(
 
   for (let index = 0; index < last; index++) {
     const start = stops[index];
-
     const end = stops[index + 1];
 
     if (Math.abs(position - start) <= tolerance) {
@@ -154,13 +113,7 @@ export function getWeightedLogicalProgress(
     }
 
     if (position >= start && position <= end) {
-      const distance = Math.max(
-        1,
-
-        end - start,
-      );
-
-      return index + clamp((position - start) / distance);
+      return index + clamp((position - start) / Math.max(1, end - start));
     }
   }
 
@@ -168,80 +121,53 @@ export function getWeightedLogicalProgress(
 }
 
 /* =========================================
-   SERVICES STACK PROGRESS
-
-   0 = Services opening
-
-   1 = Final stacked card
+   INTERNAL SERVICES PROGRESS
 ========================================= */
 
 export function getServicesStackProgress(logical: number) {
-  const config = SERVICES_STACK_MOTION;
+  const { startStop, stackShare } = SERVICES_STACK_MOTION;
 
-  return clamp((logical - config.startStop) / config.stackShare);
+  return clamp((logical - startStop) / stackShare);
 }
 
 /* =========================================
-   REMAP SERVICES SCENE
+   MASTER SCENE PROGRESS
 
-   Hold the physical Services section
-   while its internal cards scroll.
-
-   After the stack completes, restore
-   the original Services -> Why Us
-   transition.
+   Hold Services in the global sticky
+   viewport until the internal sequence
+   has completed.
 ========================================= */
 
 export function getServicesSceneProgress(logical: number) {
-  const config = SERVICES_STACK_MOTION;
+  const { startStop, endStop, stackShare } = SERVICES_STACK_MOTION;
 
-  if (logical <= config.startStop || logical >= config.endStop) {
+  if (logical <= startStop || logical >= endStop) {
     return logical;
   }
 
-  const progress = logical - config.startStop;
+  const progress = logical - startStop;
 
-  if (progress <= config.stackShare) {
-    return config.startStop;
+  if (progress <= stackShare) {
+    return startStop;
   }
 
-  const outgoingProgress = clamp(
-    (progress - config.stackShare) / (1 - config.stackShare),
-  );
-
-  return config.startStop + outgoingProgress;
+  return startStop + clamp((progress - stackShare) / (1 - stackShare));
 }
 
 /* =========================================
-   CONTINUOUS SERVICES RANGE
-
-   Direction-aware boundary handling.
-
-   Forward at stop 3:
-   Native scrolling enters Services.
-
-   Reverse at stop 4:
-   Native scrolling returns through
-   the stack.
-
-   Outside Services:
-   Existing controller remains active.
+   CONTINUOUS SCROLL RANGE
 ========================================= */
 
 export function isServicesNativeRange(
   position: number,
-
   stops: number[],
-
   direction?: 1 | -1,
-
   tolerance = 2,
 ) {
-  const config = SERVICES_STACK_MOTION;
+  const { startStop, endStop } = SERVICES_STACK_MOTION;
 
-  const start = stops[config.startStop];
-
-  const end = stops[config.endStop];
+  const start = stops[startStop];
+  const end = stops[endStop];
 
   if (start === undefined || end === undefined) {
     return false;
@@ -263,23 +189,21 @@ export function isServicesNativeRange(
 }
 
 /* =========================================
-   INITIALIZE SERVICE STACK RENDERER
+   ARCHITECTURAL STICKY RENDERER
 ========================================= */
 
 export function initializeServicesStack(section: HTMLElement) {
   const config = SERVICES_STACK_MOTION;
 
-  const scrollport = section.querySelector<HTMLElement>(".services-scrollport");
+  const port = section.querySelector<HTMLElement>(".services-scrollport");
 
-  const cards = Array.from(
-    section.querySelectorAll<HTMLElement>(".services-stack-card"),
+  const rows = Array.from(
+    section.querySelectorAll<HTMLElement>("[data-service-row]"),
   );
 
-  const surfaces = cards.map((card) =>
-    card.querySelector<HTMLElement>(".services-stack-surface"),
-  );
+  const founder = section.querySelector<HTMLElement>("[data-founder-bridge]");
 
-  if (!scrollport || cards.length === 0) {
+  if (!port || rows.length === 0) {
     return {
       render: (_value: number) => {},
 
@@ -287,184 +211,172 @@ export function initializeServicesStack(section: HTMLElement) {
     };
   }
 
-  const port: HTMLElement = scrollport;
+  const scrollport = port;
 
-  const originalScrollTop = port.scrollTop;
+  const initialScrollTop = scrollport.scrollTop;
 
-  const originalStyles = cards.map((card) => ({
-    scale: card.style.getPropertyValue("--stack-scale"),
+  const initialRows = rows.map((row) => ({
+    value: row.style.getPropertyValue("--row-open"),
 
-    brightness: card.style.getPropertyValue("--stack-brightness"),
+    priority: row.style.getPropertyPriority("--row-open"),
   }));
+
+  const initialFounder = founder
+    ? {
+        value: founder.style.getPropertyValue("--founder-reveal"),
+
+        priority: founder.style.getPropertyPriority("--founder-reveal"),
+      }
+    : null;
 
   let destroyed = false;
 
   /* =======================================
-     AVOID REPEATED STYLE WRITES
-  ======================================= */
+     UTILITY
+  ======================================== */
 
-  function setProperty(
-    element: HTMLElement,
-
-    property: string,
-
-    value: string,
-  ) {
+  function setProperty(element: HTMLElement, property: string, value: string) {
     if (element.style.getPropertyValue(property) !== value) {
-      element.style.setProperty(
-        property,
-
-        value,
-      );
+      element.style.setProperty(property, value);
     }
   }
 
   /* =======================================
-     PROGRESS-DRIVEN RENDERING
-  ======================================= */
+     RENDER STICKY SERVICES
+  ======================================== */
 
   function render(value: number) {
-    if (destroyed) {
-      return;
-    }
+    if (destroyed) return;
 
     const progress = clamp(value);
 
-    const mobile = section.clientWidth <= config.mobileBreakpoint;
+    const height = Math.max(1, scrollport.clientHeight);
 
-    const minimumScale = mobile ? config.mobileScale : config.desktopScale;
+    const distance = Math.max(0, scrollport.scrollHeight - height);
 
-    const minimumBrightness = mobile
-      ? config.mobileBrightness
-      : config.desktopBrightness;
+    const target = distance * progress;
 
-    /* ===================================
-       SCROLL INTERNAL VIEWPORT
+    /* Existing GSAP master progress */
 
-       No independent wheel listeners.
-
-       No extra ScrollTrigger.
-
-       Document scroll remains the
-       single source of truth.
-    =================================== */
-
-    const availableScroll = Math.max(
-      0,
-
-      port.scrollHeight - port.clientHeight,
-    );
-
-    const targetScroll = availableScroll * progress;
-
-    if (Math.abs(port.scrollTop - targetScroll) > 0.5) {
-      port.scrollTop = targetScroll;
+    if (Math.abs(scrollport.scrollTop - target) > 0.5) {
+      scrollport.scrollTop = target;
     }
 
-    /* ===================================
-       MEASURE STICKY CARD GEOMETRY
+    const stickyEnabled =
+      section.clientWidth > config.mobileBreakpoint &&
+      window.innerHeight >= config.minimumStickyHeight;
 
-       Measure outer card wrappers.
+    /* =====================================
+       STICKY ROW OVERLAP
 
-       Do not measure scaled surfaces.
-    =================================== */
+       Keep numbers and titles visible.
 
-    const bounds = cards.map((card) => card.getBoundingClientRect());
+       Conceal descriptions and capabilities
+       as the next editorial row overlaps.
+    ====================================== */
 
-    const computedStyle = window.getComputedStyle(section);
+    if (stickyEnabled) {
+      const bounds = rows.map((row) => row.getBoundingClientRect());
 
-    const stackingOffset =
-      parseFloat(computedStyle.getPropertyValue("--stack-offset")) || 7;
+      rows.forEach((row, index) => {
+        const current = bounds[index];
+        const next = bounds[index + 1];
 
-    /* ===================================
-       PREVIOUS CARD RECESSION
-    =================================== */
+        let openness = 1;
 
-    cards.forEach((card, index) => {
-      if (!surfaces[index]) {
-        return;
-      }
+        if (next) {
+          const computed = window.getComputedStyle(row);
 
-      const current = bounds[index];
+          const nextComputed = window.getComputedStyle(rows[index + 1]);
 
-      const next = bounds[index + 1];
+          const currentTop = parseFloat(computed.top);
 
-      let overlap = 0;
+          const nextTop = parseFloat(nextComputed.top);
 
-      if (next && current.height > 0) {
-        overlap = clamp(
-          (current.bottom - next.top) /
-            Math.max(
-              1,
+          const peek =
+            Number.isFinite(currentTop) && Number.isFinite(nextTop)
+              ? Math.max(1, nextTop - currentTop)
+              : 72;
 
-              current.height - stackingOffset,
-            ),
-        );
-      }
+          const visibleHeight = next.top - current.top;
 
-      const recessed = ease(overlap);
+          const availableHeight = Math.max(1, current.height - peek);
 
-      const scale = 1 - (1 - minimumScale) * recessed;
+          openness = clamp((visibleHeight - peek) / availableHeight);
+        }
 
-      const brightness = 1 - (1 - minimumBrightness) * recessed;
+        setProperty(row, "--row-open", revealEase(openness).toFixed(4));
+      });
+    } else {
+      rows.forEach((row) => {
+        setProperty(row, "--row-open", "1");
+      });
+    }
 
-      setProperty(
-        card,
+    /* =====================================
+       FOUNDER PORTRAIT REVEAL
 
-        "--stack-scale",
+       Reveal the portrait from the lower
+       right while the Services rows release.
+    ====================================== */
 
-        scale.toFixed(5),
+    if (founder) {
+      const viewport = scrollport.getBoundingClientRect();
+
+      const portrait = founder.querySelector<HTMLElement>(
+        ".services-portrait-mask",
       );
 
-      setProperty(
-        card,
+      if (portrait) {
+        const bounds = portrait.getBoundingClientRect();
 
-        "--stack-brightness",
+        const top = bounds.top - viewport.top;
 
-        brightness.toFixed(5),
-      );
-    });
+        const reveal =
+          progress >= 1
+            ? 1
+            : clamp(
+                (height * config.portraitStart - top) /
+                  (height * config.portraitDistance),
+              );
+
+        setProperty(founder, "--founder-reveal", revealEase(reveal).toFixed(4));
+      }
+    }
   }
 
   /* =======================================
      COMPLETE CLEANUP
-
-     React HMR and media-query changes
-     must restore the initial geometry.
-  ======================================= */
+  ======================================== */
 
   function destroy() {
-    if (destroyed) {
-      return;
-    }
+    if (destroyed) return;
 
     destroyed = true;
 
-    port.scrollTop = originalScrollTop;
+    scrollport.scrollTop = initialScrollTop;
 
-    cards.forEach((card, index) => {
-      const original = originalStyles[index];
+    rows.forEach((row, index) => {
+      const original = initialRows[index];
 
-      if (original.scale) {
-        card.style.setProperty(
-          "--stack-scale",
-
-          original.scale,
-        );
+      if (original.value) {
+        row.style.setProperty("--row-open", original.value, original.priority);
       } else {
-        card.style.removeProperty("--stack-scale");
-      }
-
-      if (original.brightness) {
-        card.style.setProperty(
-          "--stack-brightness",
-
-          original.brightness,
-        );
-      } else {
-        card.style.removeProperty("--stack-brightness");
+        row.style.removeProperty("--row-open");
       }
     });
+
+    if (founder && initialFounder) {
+      if (initialFounder.value) {
+        founder.style.setProperty(
+          "--founder-reveal",
+          initialFounder.value,
+          initialFounder.priority,
+        );
+      } else {
+        founder.style.removeProperty("--founder-reveal");
+      }
+    }
   }
 
   render(0);

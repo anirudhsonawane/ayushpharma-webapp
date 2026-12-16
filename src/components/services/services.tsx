@@ -7,31 +7,80 @@ const SERVICES = [
     id: "airflow-visualisation",
     number: "01",
     title: "Airflow Visualisation",
-    description: "Smoke studies for critical environments.",
+
+    description:
+      "Visualising airflow patterns through smoke studies in critical pharmaceutical environments to support contamination control and process evaluation.",
+
+    capabilities: [
+      "Airflow visualisation studies",
+      "Smoke studies",
+      "Airflow pattern assessment",
+      "Technical documentation",
+    ],
   },
+
   {
     id: "aseptic-process-simulation",
     number: "02",
     title: "Aseptic Process Simulation",
-    description: "Supporting aseptic process evaluation.",
+
+    description:
+      "Supporting the evaluation of aseptic manufacturing processes through structured simulation, technical assessment and documentation.",
+
+    capabilities: [
+      "Aseptic process assessment",
+      "Process simulation support",
+      "Contamination control evaluation",
+      "Technical reporting",
+    ],
   },
+
   {
     id: "airflow-testing",
     number: "03",
     title: "Airflow Testing",
-    description: "Airflow performance assessment.",
+
+    description:
+      "Assessing airflow performance to support reliable and controlled environmental conditions within pharmaceutical facilities.",
+
+    capabilities: [
+      "Air velocity measurement",
+      "Airflow performance assessment",
+      "Environmental evaluation",
+      "Technical reporting",
+    ],
   },
+
   {
     id: "cleanroom-validation",
     number: "04",
     title: "Cleanroom Validation",
-    description: "Controlled environment qualification.",
+
+    description:
+      "Supporting the qualification and performance verification of controlled environments in accordance with applicable technical requirements.",
+
+    capabilities: [
+      "Cleanroom qualification",
+      "Performance verification",
+      "Controlled environment assessment",
+      "Validation documentation",
+    ],
   },
+
   {
     id: "technical-consultancy",
     number: "05",
     title: "Technical Consultancy",
-    description: "Engineering expertise. Practical solutions.",
+
+    description:
+      "Providing practical engineering guidance, technical expertise and documentation support throughout pharmaceutical validation projects.",
+
+    capabilities: [
+      "Technical consultancy",
+      "Validation support",
+      "Engineering documentation",
+      "Audit support",
+    ],
   },
 ] as const;
 
@@ -57,139 +106,174 @@ export default function Services() {
       aria-labelledby="services-heading"
     >
       <div className="services-scrollport">
-        {/* Services introduction */}
+        {/* =====================================
+            SERVICES INTRODUCTION
+        ====================================== */}
 
-        <div className="services-opening">
-          <div className="services-opening-meta">
-            <span>03 / OUR SERVICES</span>
-            <span>EST. 2012</span>
+        <header className="services-editorial-opening">
+          <div className="services-meta">
+            <span>04 / OUR EXPERTISE</span>
+
+            <span>PHARMACEUTICAL ENGINEERING</span>
           </div>
 
-          <header className="services-header">
-            <h2 id="services-heading" className="services-heading">
-              <span>Expertise meets</span>
+          <h2 id="services-heading" className="services-monument">
+            Services offered
+            <span>.</span>
+          </h2>
 
-              <span>
-                precision
-                <i className="services-punctuation">.</i>
-              </span>
-            </h2>
-          </header>
+          <div className="services-opening-bottom">
+            <div className="services-opening-index">(04)</div>
 
-          <div className="services-scroll-hint" aria-hidden="true">
-            Scroll to explore
-            <span>↓</span>
+            <p>
+              Specialised expertise for critical pharmaceutical environments.
+              Built on experience, driven by precision.
+            </p>
+
+            <span className="services-opening-hint">
+              SCROLL TO EXPLORE
+              <span aria-hidden="true">↓</span>
+            </span>
           </div>
-        </div>
+        </header>
 
-        {/* Two-column sticky composition */}
+        {/* =====================================
+            ARCHITECTURAL STICKY INDEX
+        ====================================== */}
 
-        <div className="services-composition">
-          <div
-            className="services-stack"
-            aria-label="Our specialised services"
-            style={
-              {
-                "--stack-last-index": SERVICES.length,
-              } as CSSProperties
-            }
-          >
-            {/* Five specialised services */}
-
-            {SERVICES.map((service, index) => (
-              <article
-                key={service.id}
-                className="services-stack-card"
-                data-service-id={service.id}
-                style={
-                  {
-                    "--stack-index": index,
-                  } as CSSProperties
-                }
-                aria-labelledby={`service-title-${service.id}`}
-              >
-                <div className="services-stack-surface">
-                  <div className="services-card-copy">
-                    <h3
-                      id={`service-title-${service.id}`}
-                      className="services-card-title"
-                    >
-                      {service.title}
-                    </h3>
-
-                    <p className="services-card-description">
-                      {service.description}
-                    </p>
-                  </div>
-
-                  <span className="services-card-number" aria-hidden="true">
-                    {service.number}
-                  </span>
-                </div>
-              </article>
-            ))}
-
-            {/* Sixth card — Contact CTA */}
-
+        <div
+          className="services-editorial-stack"
+          style={
+            {
+              "--service-count": SERVICES.length,
+            } as CSSProperties
+          }
+        >
+          {SERVICES.map((service, index) => (
             <article
-              className="services-stack-card services-stack-card-final"
-              data-service-id="lets-talk"
+              key={service.id}
+              className="services-editorial-row"
+              data-service-row
+              data-service-id={service.id}
               style={
                 {
-                  "--stack-index": SERVICES.length,
+                  "--row-index": index,
                 } as CSSProperties
               }
+              aria-labelledby={`service-${service.id}`}
             >
-              <a
-                href="#contact"
-                className="services-stack-surface services-talk-link"
-                aria-label="Let's Talk — Contact Ayush Pharma and Engineering"
-              >
-                <span className="services-talk-eyebrow">
-                  HAVE A PROJECT IN MIND?
+              {/* STICKY ROW HEADING */}
+
+              <div className="services-row-header">
+                <span className="services-row-number" aria-hidden="true">
+                  {service.number}
                 </span>
 
-                <div className="services-talk-copy">
-                  <h3 className="services-talk-heading">
-                    Let's Talk
-                    <span>.</span>
-                  </h3>
+                <h3 id={`service-${service.id}`} className="services-row-title">
+                  {service.title}
+                </h3>
 
-                  <p className="services-talk-description">
-                    Your requirements. Our expertise.
-                  </p>
-                </div>
+                <p className="services-row-description">
+                  {service.description}
+                </p>
+              </div>
 
-                <div className="services-talk-footer">
-                  <span className="services-card-arrow" aria-hidden="true">
-                    <ArrowIcon />
+              {/* SERVICE CAPABILITIES */}
+
+              <div className="services-row-content">
+                <div className="services-row-spacer" aria-hidden="true" />
+
+                <div className="services-capabilities">
+                  <span className="services-capabilities-label">
+                    OUR CAPABILITIES / {service.number}
                   </span>
+
+                  <ul>
+                    {service.capabilities.map((capability) => (
+                      <li key={capability}>{capability}</li>
+                    ))}
+                  </ul>
                 </div>
-              </a>
+
+                <div className="services-row-mark" aria-hidden="true">
+                  <ArrowIcon />
+                </div>
+              </div>
             </article>
+          ))}
+        </div>
+
+        {/* =====================================
+            FOUNDER PORTRAIT HANDOFF
+        ====================================== */}
+
+        <section
+          className="services-founder-bridge"
+          aria-labelledby="services-founder-heading"
+          data-founder-bridge
+        >
+          <div className="services-bridge-meta">
+            <span>THE PEOPLE BEHIND THE PRECISION</span>
+
+            <span>EST. 2012 — INDIA</span>
           </div>
 
-          {/* Right-hand editorial statement */}
+          <div className="services-bridge-layout">
+            {/* LEFT EDITORIAL CONTENT */}
 
-          <aside className="services-statement">
-            <span className="services-statement-label">WHAT WE DO</span>
+            <div className="services-bridge-copy">
+              <span className="services-bridge-index">(05)</span>
 
-            <h3 className="services-statement-heading">
-              <span>Precision in</span>
+              <h2 id="services-founder-heading">
+                <span>Expertise.</span>
 
-              <span>
-                every process
-                <i className="services-punctuation">.</i>
-              </span>
-            </h3>
+                <span>
+                  Experience
+                  <i>.</i>
+                </span>
+              </h2>
 
-            <p className="services-statement-description">
-              <span>Five specialised services.</span>
+              <p>
+                Behind every process is a commitment to precision, technical
+                excellence and quality.
+              </p>
 
-              <span>One commitment to excellence.</span>
-            </p>
-          </aside>
-        </div>
+              <a href="#experts" className="services-bridge-link">
+                Meet our founder
+                <ArrowIcon />
+              </a>
+            </div>
+
+            {/* RIGHT FOUNDER PORTRAIT */}
+
+            <figure className="services-bridge-portrait">
+              <div className="services-portrait-mask">
+                <img
+                  src="/assets/images/founder.png"
+                  alt="Anand Uttam Sonawane, Founder of AYUSH Pharma and Engineering"
+                  loading="eager"
+                  decoding="async"
+                  draggable={false}
+                />
+              </div>
+
+              <figcaption>
+                <span>ANAND UTTAM SONAWANE</span>
+
+                <span>FOUNDER</span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <footer className="services-bridge-footer">
+            <span>PRECISION IN EVERY PROCESS.</span>
+
+            <a href="#contact">
+              Let's Talk
+              <ArrowIcon />
+            </a>
+          </footer>
+        </section>
       </div>
     </section>
   );
