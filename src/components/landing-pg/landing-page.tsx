@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 
+import ContactCTA from "../ctc-form/ctc";
+
 import { LandingMenu } from "./landing-menu";
 import { useLandingHover } from "./landing-hover";
 import { useLandingScroll } from "./landing-scroll";
@@ -43,6 +45,7 @@ const WORDMARK_MAX_HEIGHT_RATIO = 0.28;
 
 /* =========================================
    AYUSH PHARMA & ENGINEERING
+
    EDITORIAL LANDING PAGE
 ========================================= */
 
@@ -61,12 +64,6 @@ export function LandingPage() {
 
   /* =======================================
      RESPONSIVE SURGENA WORDMARK FITTING
-
-     Calculate the actual rendered width
-     using Surgena's character dimensions.
-
-     Recalculate after font loading
-     and whenever the viewport changes.
   ======================================= */
 
   useLayoutEffect(() => {
@@ -80,9 +77,7 @@ export function LandingPage() {
 
     let disposed = false;
 
-    /* =====================================
-       FIT WORDMARK TO AVAILABLE WIDTH
-    ===================================== */
+    /* FIT WORDMARK TO AVAILABLE WIDTH */
 
     const fitWordmark = () => {
       if (disposed) {
@@ -91,23 +86,15 @@ export function LandingPage() {
 
       const styles = window.getComputedStyle(wordmark);
 
-      /* Current horizontal inset */
-
       const inset = parseFloat(styles.left) || 0;
-
-      /* Current typography size */
 
       const fontSize = parseFloat(styles.fontSize);
 
-      /* Actual rendered wordmark width */
-
       const wordmarkWidth = wordmark.offsetWidth;
-
-      /* Available homepage width */
 
       const availableWidth = page.clientWidth - inset * 2;
 
-      /* Safety checks */
+      /* SAFETY CHECKS */
 
       if (
         wordmarkWidth <= 0 ||
@@ -118,43 +105,24 @@ export function LandingPage() {
         return;
       }
 
-      /* ===================================
-         CALCULATE RESPONSIVE FONT SIZE
-
-         Preserve the original proportions.
-
-         No scaleX distortion.
-         No stretched characters.
-      =================================== */
+      /* RESPONSIVE FONT SIZE */
 
       const fittedSize = (fontSize * availableWidth) / wordmarkWidth;
-
-      /* Prevent excessive typography
-         on short landscape screens. */
 
       const maximumSize = page.clientHeight * WORDMARK_MAX_HEIGHT_RATIO;
 
       const finalSize = Math.min(fittedSize, maximumSize);
-
-      /* Avoid unnecessary layout updates. */
 
       if (Math.abs(finalSize - fontSize) > 0.5) {
         wordmark.style.fontSize = `${finalSize}px`;
       }
     };
 
-    /* =====================================
-       INITIAL TYPOGRAPHY FIT
-    ===================================== */
+    /* INITIAL TYPOGRAPHY FIT */
 
     fitWordmark();
 
-    /* =====================================
-       WAIT FOR SURGENA
-
-       Recalculate the font size once
-       the actual custom font is available.
-    ===================================== */
+    /* WAIT FOR SURGENA */
 
     if ("fonts" in document) {
       document.fonts
@@ -163,17 +131,11 @@ export function LandingPage() {
           fitWordmark();
         })
         .catch(() => {
-          /* Keep the fallback layout
-             if the font cannot load. */
+          /* Retain fallback layout. */
         });
     }
 
-    /* =====================================
-       RESPONSIVE VIEWPORT OBSERVER
-
-       Observe the wordmark as well as
-       the page to detect font-size changes.
-    ===================================== */
+    /* RESPONSIVE VIEWPORT OBSERVER */
 
     const observer = new ResizeObserver(() => {
       fitWordmark();
@@ -183,9 +145,7 @@ export function LandingPage() {
 
     observer.observe(wordmark);
 
-    /* =====================================
-       CLEANUP
-    ===================================== */
+    /* CLEANUP */
 
     return () => {
       disposed = true;
@@ -202,19 +162,13 @@ export function LandingPage() {
       aria-label="Ayush Pharma and Engineering"
     >
       {/* ===================================
-          OCEAN BLUE & TEAL BACKGROUND
-
-          Shared background configuration
-          remains inside index.html.
+          ORIGINAL BACKGROUND
       =================================== */}
 
       <div className="landing-background" aria-hidden="true" />
 
       {/* ===================================
           ORIGINAL NAVBAR
-
-          No changes to the AP logo,
-          hover effects or navigation.
       =================================== */}
 
       <header className="landing-navbar">
@@ -251,9 +205,7 @@ export function LandingPage() {
           </span>
         </a>
 
-        {/* =================================
-            DESKTOP NAVIGATION
-        ================================= */}
+        {/* DESKTOP NAVIGATION */}
 
         <nav className="landing-navigation" aria-label="Main navigation">
           {navigation.map((item) => (
@@ -292,8 +244,6 @@ export function LandingPage() {
       =================================== */}
 
       <div className="landing-content landing-editorial">
-        {/* MAIN COPY */}
-
         <div className="landing-editorial-copy">
           <p className="landing-editorial-eyebrow">
             Built on experience. Driven by excellence.
@@ -303,17 +253,14 @@ export function LandingPage() {
             Expertise in Airflow Visualisation and Aseptic Process Simulation.
           </h1>
 
-          {/* COLLABORATION BUTTON */}
+          {/* =================================
+              NEW MAGNETIC APERTURE CTA
+          ================================= */}
 
-          <a className="landing-editorial-cta" href="#contact">
-            Let’s Connect
-            <span aria-hidden="true">→</span>
-          </a>
+          <ContactCTA />
         </div>
 
-        {/* =================================
-            SCROLL INDICATOR
-        ================================= */}
+        {/* SCROLL INDICATOR */}
 
         <a className="landing-editorial-scroll" href="#about">
           (Scroll for more)
@@ -322,14 +269,7 @@ export function LandingPage() {
         {/* =================================
             PERSISTENT KINETIC WORDMARK
 
-            Font: Surgena
-
-            The same typography is used
-            throughout the intro and
-            final homepage.
-
-            GSAP animates this element
-            into its final position.
+            ORIGINAL SURGENA FONT
         ================================= */}
 
         <div

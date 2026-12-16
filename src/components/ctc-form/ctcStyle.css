@@ -1,0 +1,229 @@
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+
+   MAGNETIC APERTURE CTA
+========================================= */
+
+/* =========================================
+   PRESERVE SOIREN TYPOGRAPHY
+========================================= */
+
+.landing-page
+  .landing-editorial
+  :is(
+    .landing-editorial-eyebrow,
+    .landing-editorial-headline,
+    .landing-editorial-scroll,
+    .ctc-aperture,
+    .ctc-label
+  ) {
+  font-family: "Soiren", Arial, Helvetica, sans-serif !important;
+}
+
+/* =========================================
+   MASTER CTA CONTAINER
+
+   Original responsive padding,
+   margins and font sizes remain
+   inside landing-hero.css.
+========================================= */
+
+.landing-page .landing-editorial .ctc-aperture {
+  position: relative;
+
+  isolation: isolate;
+
+  background: transparent;
+
+  transition: none;
+
+  color: #101019;
+}
+
+/* =========================================
+   OVERRIDE LEGACY CTA SPAN ANIMATIONS
+
+   GSAP now independently controls
+   each inner CTA element.
+========================================= */
+
+.landing-page .landing-editorial .ctc-aperture span {
+  font-size: inherit;
+
+  transition: none;
+
+  transform: none;
+}
+
+/* =========================================
+   ANIMATED BUTTON SURFACE
+
+   Only this surface contracts.
+
+   The original anchor retains its
+   layout dimensions to prevent shifts.
+========================================= */
+
+.landing-page .landing-editorial .ctc-aperture .ctc-surface {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: -1;
+
+  border-radius: 999px;
+
+  background: var(--editorial-cta, #dfff40);
+
+  pointer-events: none;
+
+  transition: none;
+}
+
+/* =========================================
+   CTA LABEL
+========================================= */
+
+.landing-page .landing-editorial .ctc-label {
+  position: relative;
+
+  white-space: nowrap;
+}
+
+/* =========================================
+   CUSTOM ARROW CONTAINER
+========================================= */
+
+.landing-page .landing-editorial .ctc-icon {
+  position: relative;
+
+  display: grid;
+
+  place-items: center;
+
+  flex: 0 0 1.25em;
+
+  width: 1.25em;
+
+  height: 1.25em;
+
+  pointer-events: none;
+}
+
+/* =========================================
+   SVG ARROW
+========================================= */
+
+.ctc-icon svg {
+  position: relative;
+
+  display: block;
+
+  width: 100%;
+
+  height: 100%;
+
+  z-index: 1;
+
+  overflow: visible;
+}
+
+/* =========================================
+   MAGNETIC DISC
+
+   Hidden in the initial state.
+
+   GSAP expands this circle during
+   the magnetic compression.
+========================================= */
+
+.landing-page .landing-editorial .ctc-aperture .ctc-disc {
+  position: absolute;
+
+  left: 50%;
+
+  top: 50%;
+
+  width: var(--ctc-disc-size, 2em);
+
+  height: var(--ctc-disc-size, 2em);
+
+  border-radius: 50%;
+
+  background: #101019;
+
+  transform: translate(-50%, -50%) scale(0);
+
+  pointer-events: none;
+}
+
+/* =========================================
+   DESKTOP HOVER
+
+   Preserve the white hover background.
+
+   Hover is suspended during the
+   magnetic aperture transition.
+========================================= */
+
+@media (hover: hover) and (pointer: fine) {
+  .landing-page
+    .landing-editorial
+    .ctc-aperture:not([data-ctc-active])
+    .ctc-surface {
+    transition: background-color 0.4s ease;
+  }
+
+  .landing-page
+    .landing-editorial
+    .ctc-aperture:not([data-ctc-active]):hover
+    .ctc-surface {
+    background-color: #ffffff;
+  }
+
+  .landing-page
+    .landing-editorial
+    .ctc-aperture:not([data-ctc-active])
+    .ctc-icon
+    svg {
+    transition: transform 0.4s ease;
+  }
+
+  .landing-page
+    .landing-editorial
+    .ctc-aperture:not([data-ctc-active]):hover
+    .ctc-icon
+    svg {
+    transform: translate(3px, -3px);
+  }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .ctc-aperture *,
+  .ctc-aperture {
+    transition: none !important;
+  }
+}
+
+/* =========================================
+   DIRECT CONTACT REVEAL
+
+   The actual Monumental Footer rises
+   over the homepage.
+
+   This temporary stacking state is
+   exclusive to the hero CTA.
+
+   Normal forward and reverse scroll
+   transitions remain unchanged.
+========================================= */
+
+.ayush-cascade-ready[data-ctc-direct]
+  .ayush-cascade-viewport
+  > .monumental-footer {
+  z-index: 3 !important;
+}

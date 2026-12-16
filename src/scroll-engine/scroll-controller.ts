@@ -2,6 +2,10 @@ import gsap from "gsap";
 
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+import {
+  CONTACT_APERTURE,
+  playContactAperture,
+} from "../components/ctc-form/ctc-motion";
 
 import {
   initializeFounderMotion,
@@ -28,9 +32,7 @@ import {
   depthExchange,
   paperUnstack,
 } from "./quiet-luxury-motion";
-import {
-  createReverseDepthExchange,
-} from "./reverse-depth-motion";
+import { createReverseDepthExchange } from "./reverse-depth-motion";
 
 import {
   ABOUT_SCROLL_SEGMENTS,
@@ -43,8 +45,19 @@ import {
   REVERSE_TIMING_EXCEPTIONS,
   REVERSE_RENDER_EXCEPTIONS,
 } from "./scroll-config";
-import type { AboutMotionElements, ScrollDirection, TouchGesture } from "./scroll-types";
-import { clamp, smooth, phase, remap, saveProperties, restoreProperties } from "./scroll-utils";
+import type {
+  AboutMotionElements,
+  ScrollDirection,
+  TouchGesture,
+} from "./scroll-types";
+import {
+  clamp,
+  smooth,
+  phase,
+  remap,
+  saveProperties,
+  restoreProperties,
+} from "./scroll-utils";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
@@ -216,6 +229,8 @@ export function initializeScrollController({
     let reverseSnapshotSegment = -1;
 
     let scrollTween: gsap.core.Tween | null = null;
+
+    let directContactStart: number | null = null;
 
     let pendingDirection: ScrollDirection | null = null;
 
@@ -1206,6 +1221,16 @@ export function initializeScrollController({
 
       if (!bounds) return;
 
+      // Only the hero CTA bypasses intermediate scenes. The existing footer
+      // renderer remains the source of truth for the actual reveal.
+      if (directContactStart !== null) {
+        const distance = Math.max(1, bounds.end - directContactStart);
+        footerMotion.render(
+          clamp((window.scrollY - directContactStart) / distance),
+        );
+        return;
+      }
+
       const raw =
         clamp((window.scrollY - bounds.start) / bounds.distance) * segmentCount;
 
@@ -2075,11 +2100,76 @@ export function initializeScrollController({
 
       event.preventDefault();
 
+      const isContactCTA =
+        hash === "#contact" && link.classList.contains("ctc-aperture");
+      if (isContactCTA && link.hasAttribute("data-ctc-active")) return;
+
       stopTransition();
 
       resetWheelGesture();
 
       touchGesture = null;
+
+      if (isContactCTA) {
+        clearReverseVisual();
+        activeVisualSegment = -1;
+        renderScene(0);
+        lastLogicalPosition = 0;
+        directContactStart = window.scrollY;
+        track.setAttribute("data-ctc-direct", "");
+        const resetCTA = playContactAperture(link);
+        const clearDirectContact = () => {
+          directContactStart = null;
+          resetCTA();
+        };
+        destinationIndex = logicalStop;
+
+        const tween = gsap.to(window, {
+          delay: CONTACT_APERTURE.compression,
+          duration: CONTACT_APERTURE.scroll,
+          ease: CONTACT_APERTURE.ease,
+          scrollTo: { y: destination, autoKill: false },
+          overwrite: "auto",
+          onUpdate: () => {
+            ScrollTrigger.update();
+            syncFromScroll();
+          },
+          onComplete: () => {
+            clearDirectContact();
+            if (scrollTween !== tween) {
+              track.removeAttribute("data-ctc-direct");
+              return;
+            }
+            scrollTween = null;
+            const finalStop = getStops()?.[logicalStop] ?? destination;
+            destinationIndex = null;
+            resetWheelGesture();
+            window.scrollTo(0, finalStop);
+            ScrollTrigger.update();
+            syncFromScroll(true);
+            track.removeAttribute("data-ctc-direct");
+            const heading =
+              footerPanel.querySelector<HTMLElement>("#footer-heading");
+            if (heading) {
+              heading.setAttribute("tabindex", "-1");
+              heading.focus({ preventScroll: true });
+            }
+            scheduleNativeSettle();
+          },
+          onInterrupt: () => {
+            clearDirectContact();
+            track.removeAttribute("data-ctc-direct");
+            if (scrollTween !== tween) return;
+            scrollTween = null;
+            destinationIndex = null;
+            resetWheelGesture();
+            syncFromScroll(true);
+            scheduleNativeSettle();
+          },
+        });
+        scrollTween = tween;
+        return;
+      }
 
       window.scrollTo({
         top: destination,
