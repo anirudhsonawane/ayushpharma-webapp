@@ -15,7 +15,6 @@ import "./ctcStyle.css";
 const CONTACT_EMAIL = "info@ayushpharmaeng.com";
 
 const HOME_ROUTE = "/";
-
 const CONTACT_ROUTE = "/contact";
 
 const HOME_TITLE = "Ayush Pharma & Engineering";
@@ -24,13 +23,6 @@ const CONTACT_TITLE = "Contact Us | Ayush Pharma & Engineering";
 
 /* =========================================
    HISTORY API CONFIGURATION
-
-   Identify contact entries created by
-   this particular application session.
-
-   This prevents direct contact visits
-   from accidentally navigating away
-   from the website when closed.
 ========================================= */
 
 const HISTORY_KEY = "__ayushContactSession";
@@ -118,11 +110,11 @@ export default function ContactCTA() {
 
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   const motionRef = useRef<ReturnType<typeof createContactPageMotion>>(null);
-
-  /* Prevent duplicate history navigation. */
 
   const historyPendingRef = useRef(false);
 
@@ -131,20 +123,76 @@ export default function ContactCTA() {
   const [status, setStatus] = useState("");
 
   /* =======================================
+     FOCUS MANAGEMENT
+
+     Never automatically focus the Close
+     button or any other interactive control.
+  ======================================= */
+
+  function focusContactPanel() {
+    const panel = panelRef.current;
+
+    if (!panel) {
+      return;
+    }
+
+    panel.focus({
+      preventScroll: true,
+    });
+
+    panel.scrollTop = 0;
+  }
+
+  function focusContactHeading() {
+    const heading = headingRef.current;
+
+    if (!heading) {
+      return;
+    }
+
+    heading.focus({
+      preventScroll: true,
+    });
+  }
+
+  /* =======================================
+     FOCUS AFTER ANIMATION
+
+     Transfer focus to the heading only if
+     the visitor has not already focused
+     another control using the keyboard.
+  ======================================= */
+
+  function focusHeadingAfterReveal() {
+    const dialog = dialogRef.current;
+    const panel = panelRef.current;
+    const activeElement = document.activeElement;
+
+    if (!dialog?.open || !isContactRoute()) {
+      return;
+    }
+
+    if (
+      activeElement === panel ||
+      activeElement === dialog ||
+      !dialog.contains(activeElement)
+    ) {
+      focusContactHeading();
+    }
+  }
+
+  /* =======================================
      COMPLETE REVERSE TRANSITION
   ======================================= */
 
   function finishClose() {
     const dialog = dialogRef.current;
-
     const trigger = triggerRef.current;
-
     const motion = motionRef.current;
 
     motionRef.current = null;
 
-    /* Close the native dialog before
-       reverting its animation styles. */
+    /* Close before reverting animation styles. */
 
     if (dialog?.open) {
       dialog.close();
@@ -156,8 +204,7 @@ export default function ContactCTA() {
 
     document.title = HOME_TITLE;
 
-    /* Restore focus without moving
-       the underlying homepage. */
+    /* Restore homepage keyboard focus. */
 
     trigger?.focus({
       preventScroll: true,
@@ -176,7 +223,6 @@ export default function ContactCTA() {
 
   function showContactPage(immediate = false) {
     const trigger = triggerRef.current;
-
     const dialog = dialogRef.current;
 
     if (!trigger || !dialog) {
@@ -186,10 +232,7 @@ export default function ContactCTA() {
     document.title = CONTACT_TITLE;
 
     /* =====================================
-       HANDLE INTERRUPTED REVERSE MOTION
-
-       Browser Forward can be pressed
-       while the reverse timeline plays.
+       INTERRUPTED REVERSE ANIMATION
     ===================================== */
 
     if (dialog.open) {
@@ -219,15 +262,9 @@ export default function ContactCTA() {
 
       setIsOpen(true);
 
-      const panel = dialog.querySelector<HTMLElement>(".ctc-page-panel");
+      focusContactPanel();
 
-      if (panel) {
-        panel.scrollTop = 0;
-      }
-
-      closeRef.current?.focus({
-        preventScroll: true,
-      });
+      focusContactHeading();
 
       return;
     }
@@ -238,13 +275,7 @@ export default function ContactCTA() {
 
     const motion = createContactPageMotion(trigger, dialog, {
       onOpened: () => {
-        if (!isContactRoute()) {
-          return;
-        }
-
-        closeRef.current?.focus({
-          preventScroll: true,
-        });
+        focusHeadingAfterReveal();
       },
 
       onClosed: finishClose,
@@ -260,21 +291,20 @@ export default function ContactCTA() {
 
     setIsOpen(true);
 
-    const panel = dialog.querySelector<HTMLElement>(".ctc-page-panel");
+    /* =====================================
+       PERMANENT AUTOFOCUS FIX
 
-    if (panel) {
-      panel.scrollTop = 0;
-    }
+       Immediately redirect native dialog
+       focus to the non-interactive panel.
+
+       The Close button must not receive
+       automatic focus during the transition.
+    ===================================== */
+
+    focusContactPanel();
 
     /* =====================================
        DIRECT URL / REFRESH
-
-       Display the completed contact page
-       immediately, without replaying
-       the homepage button animation.
-
-       Retain the timeline so the reverse
-       transition can still be played.
     ===================================== */
 
     if (immediate) {
@@ -282,9 +312,7 @@ export default function ContactCTA() {
         motion.timeline.progress(1, true).pause();
       }
 
-      closeRef.current?.focus({
-        preventScroll: true,
-      });
+      focusContactHeading();
 
       return;
     }
@@ -296,20 +324,12 @@ export default function ContactCTA() {
     if (motion) {
       motion.play();
     } else {
-      closeRef.current?.focus({
-        preventScroll: true,
-      });
+      focusContactHeading();
     }
   }
 
   /* =======================================
      HIDE CONTACT PAGE
-
-     Reverse the existing GSAP timeline.
-
-     Does not directly alter browser
-     history. Route synchronization
-     owns the navigation state.
   ======================================= */
 
   function hideContactPage() {
@@ -373,9 +393,6 @@ export default function ContactCTA() {
       );
     }
 
-    /* pushState does not emit popstate,
-       so synchronize manually. */
-
     syncRoute(false);
   }
 
@@ -398,11 +415,6 @@ export default function ContactCTA() {
 
     /* =====================================
        CONTACT OPENED FROM HOMEPAGE
-
-       Use the browser history entry.
-
-       Browser Forward can reopen
-       the contact page afterwards.
     ===================================== */
 
     if (state[HISTORY_KEY] === SESSION_ID) {
@@ -415,10 +427,6 @@ export default function ContactCTA() {
 
     /* =====================================
        DIRECT CONTACT URL OR REFRESH
-
-       Return to homepage without
-       leaving the website or adding
-       an unnecessary history entry.
     ===================================== */
 
     delete state[HISTORY_KEY];
@@ -436,9 +444,6 @@ export default function ContactCTA() {
 
   /* =======================================
      BROWSER BACK / FORWARD SUPPORT
-
-     Layout effect also handles direct
-     contact visits before browser paint.
   ======================================= */
 
   useLayoutEffect(() => {
@@ -480,7 +485,7 @@ export default function ContactCTA() {
   /* =======================================
      CONTACT FORM SUBMISSION
 
-     Current mailto implementation retained.
+     Existing mailto functionality retained.
   ======================================= */
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -561,11 +566,6 @@ export default function ContactCTA() {
 
       {/* ===================================
           ROUTE-AWARE CONTACT PAGE
-
-          Native dialog + React portal.
-
-          Independent from the existing
-          master GSAP scroll controller.
       =================================== */}
 
       {createPortal(
@@ -582,7 +582,19 @@ export default function ContactCTA() {
             closeContact();
           }}
         >
-          <div className="ctc-page-panel" data-native-scroll>
+          {/* =================================
+              NON-INTERACTIVE FOCUS TARGET
+
+              Prevent automatic focus on
+              the Close button.
+          ================================= */}
+
+          <div
+            ref={panelRef}
+            tabIndex={-1}
+            className="ctc-page-panel"
+            data-native-scroll
+          >
             {/* ===============================
                 CONTACT NAVIGATION
             =============================== */}
@@ -602,8 +614,15 @@ export default function ContactCTA() {
 
               <span className="ctc-page-index">CONTACT / 01</span>
 
+              {/* =============================
+                  CORRECTED CLOSE BUTTON
+
+                  No headingRef.
+                  No automatic focus.
+                  Proper button semantics.
+              ============================= */}
+
               <button
-                ref={closeRef}
                 type="button"
                 className="ctc-page-close"
                 aria-label="Close contact page"
@@ -611,7 +630,7 @@ export default function ContactCTA() {
               >
                 <span>Close</span>
 
-                <span className="ctc-close-icon">
+                <span className="ctc-close-icon" aria-hidden="true">
                   <CloseIcon />
                 </span>
               </button>
@@ -629,7 +648,16 @@ export default function ContactCTA() {
                   THE NEXT STEP IS YOURS.
                 </p>
 
+                {/* ===========================
+                    CORRECT HEADING REFERENCE
+
+                    Automatic focus is applied
+                    here after the page reveal.
+                =========================== */}
+
                 <h2
+                  ref={headingRef}
+                  tabIndex={-1}
                   id="ctc-page-heading"
                   className="ctc-page-heading"
                   data-ctc-reveal
