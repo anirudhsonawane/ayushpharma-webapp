@@ -462,14 +462,14 @@ html:has(.ctc-page[open]) body {
 /* =========================================
    CLOSE BUTTON HOVER
 
-   Original blue fill and rotation.
+   Rotation only; the circle stays transparent.
 ========================================= */
 
 @media (hover: hover) and (pointer: fine) {
   .ctc-page-close:hover .ctc-close-icon {
-    background-color: var(--ctc-blue);
+    background-color: transparent;
 
-    color: #ffffff;
+    color: var(--ctc-blue);
   }
 
   .ctc-page-close:hover svg {
@@ -892,71 +892,64 @@ html:has(.ctc-page[open]) body {
 }
 
 /* =========================================
-   KEYBOARD ACCESSIBILITY
-
-   Standard keyboard indicators are
-   preserved for other buttons and links.
-
-   The Close control has its own
-   keyboard-focus appearance.
+   INPUT-AWARE FOCUS MANAGEMENT
 ========================================= */
 
+/* The global landing outline must not appear
+   after pointer navigation or while compressing. */
+.landing-page .landing-editorial button.ctc-aperture:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.landing-page
+  .landing-editorial
+  button.ctc-aperture[data-ctc-input="keyboard"]:focus-visible:not(
+    [data-ctc-active]
+  ) {
+  outline: 2px solid #ffffff;
+  outline-offset: 6px;
+}
+
+/* Keep visible focus for other interactive elements. */
 .ctc-page button:not(.ctc-page-close):focus-visible,
 .ctc-page a:focus-visible {
   outline: 2px solid var(--ctc-blue);
-
   outline-offset: 5px;
 }
 
-/* =========================================
-   PROGRAMMATIC FOCUS TARGETS
-
-   The panel receives initial focus.
-   The heading receives focus after reveal.
-
-   Neither needs a decorative focus ring
-   because neither is an interactive control.
-========================================= */
-
+/* Programmatic focus targets are not controls. */
 .ctc-page:focus,
-.ctc-page:focus-visible,
 .ctc-page .ctc-page-panel:focus,
-.ctc-page .ctc-page-panel:focus-visible,
-.ctc-page .ctc-page-heading:focus,
-.ctc-page .ctc-page-heading:focus-visible {
+.ctc-page .ctc-page-heading:focus {
   outline: none;
-
   box-shadow: none;
 }
 
-/* =========================================
-   CLOSE BUTTON FOCUS
-
-   No rectangular outline.
-   No additional circular outline.
-   No text underline.
-========================================= */
-
+/* The Close control never receives a second ring. */
 .ctc-page .ctc-page-close:focus {
   outline: none;
-
   box-shadow: none;
 }
 
-/* =========================================
-   DELIBERATE KEYBOARD FOCUS
+/* Genuine keyboard focus thickens the existing
+   circular border from the inside. No blue fill. */
+.ctc-page[data-ctc-input="keyboard"]
+  .ctc-page-close:focus-visible
+  .ctc-close-icon {
+  box-shadow: inset 0 0 0 2px var(--ctc-blue);
+}
 
-   This activates only when the Close
-   button actually receives visible focus.
-
-   It is no longer automatically focused
-   by the contact page transition.
-========================================= */
-
-.ctc-page .ctc-page-close:focus-visible .ctc-close-icon {
-  background-color: var(--ctc-blue);
-
-  color: #ffffff;
+@media (forced-colors: active) {
+  .landing-page
+    .landing-editorial
+    button.ctc-aperture[data-ctc-input="keyboard"]:focus-visible:not(
+      [data-ctc-active]
+    ),
+  .ctc-page[data-ctc-input="keyboard"] .ctc-page-close:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 4px;
+  }
 }
 
 /* =========================================

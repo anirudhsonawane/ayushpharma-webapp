@@ -1,4 +1,10 @@
-import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+} from "react";
 
 import { createPortal } from "react-dom";
 
@@ -129,6 +135,46 @@ export default function ContactCTA() {
      button or any other interactive control.
   ======================================= */
 
+  // Track actual input modality, not programmatic focus.
+  function setInputMode(mode: "pointer" | "keyboard") {
+    if (triggerRef.current) {
+      triggerRef.current.dataset.ctcInput = mode;
+    }
+    if (dialogRef.current) {
+      dialogRef.current.dataset.ctcInput = mode;
+    }
+  }
+
+  function handlePointerDown() {
+    setInputMode("pointer");
+  }
+
+  function handleKeyDown(event: KeyboardEvent) {
+    if (
+      [
+        "Tab",
+        "Enter",
+        " ",
+        "Escape",
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight",
+        "Home",
+        "End",
+      ].includes(event.key)
+    ) {
+      setInputMode("keyboard");
+    }
+  }
+
+  // Native dialog autofocus must not select a visible action.
+  function openDialog(dialog: HTMLDialogElement) {
+    panelRef.current?.setAttribute("autofocus", "");
+    dialog.showModal();
+    focusContactPanel();
+  }
+
   function focusContactPanel() {
     const panel = panelRef.current;
 
@@ -258,11 +304,9 @@ export default function ContactCTA() {
     ===================================== */
 
     if (prefersReducedMotion()) {
-      dialog.showModal();
+      openDialog(dialog);
 
       setIsOpen(true);
-
-      focusContactPanel();
 
       focusContactHeading();
 
@@ -287,21 +331,9 @@ export default function ContactCTA() {
        OPEN NATIVE FULL-SCREEN DIALOG
     ===================================== */
 
-    dialog.showModal();
+    openDialog(dialog);
 
     setIsOpen(true);
-
-    /* =====================================
-       PERMANENT AUTOFOCUS FIX
-
-       Immediately redirect native dialog
-       focus to the non-interactive panel.
-
-       The Close button must not receive
-       automatic focus during the transition.
-    ===================================== */
-
-    focusContactPanel();
 
     /* =====================================
        DIRECT URL / REFRESH
@@ -374,10 +406,12 @@ export default function ContactCTA() {
      No browser reload.
   ======================================= */
 
-  function openContact() {
+  function openContact(event: MouseEvent<HTMLButtonElement>) {
     if (historyPendingRef.current || dialogRef.current?.open) {
       return;
     }
+
+    setInputMode(event.detail === 0 ? "keyboard" : "pointer");
 
     if (!isContactRoute()) {
       window.history.pushState(
@@ -400,7 +434,11 @@ export default function ContactCTA() {
      CLOSE CONTACT ROUTE
   ======================================= */
 
-  function closeContact() {
+  function closeContact(event?: MouseEvent<HTMLButtonElement>) {
+    if (event) {
+      setInputMode(event.detail === 0 ? "keyboard" : "pointer");
+    }
+
     if (historyPendingRef.current) {
       return;
     }
@@ -453,6 +491,9 @@ export default function ContactCTA() {
       syncRoute(false);
     };
 
+    setInputMode("pointer");
+    window.addEventListener("pointerdown", handlePointerDown, true);
+    window.addEventListener("keydown", handleKeyDown, true);
     window.addEventListener("popstate", handlePopState);
 
     /* Initial route synchronization. */
@@ -464,6 +505,8 @@ export default function ContactCTA() {
     ===================================== */
 
     return () => {
+      window.removeEventListener("pointerdown", handlePointerDown, true);
+      window.removeEventListener("keydown", handleKeyDown, true);
       window.removeEventListener("popstate", handlePopState);
 
       historyPendingRef.current = false;
