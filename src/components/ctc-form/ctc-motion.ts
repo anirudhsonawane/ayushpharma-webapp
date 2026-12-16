@@ -3,211 +3,365 @@ import gsap from "gsap";
 /* =========================================
    AYUSH PHARMA & ENGINEERING
 
-   MAGNETIC APERTURE TRANSITION
+   MAGNETIC APERTURE PAGE TRANSITION
 ========================================= */
 
 export const CONTACT_APERTURE = {
   compression: 0.7,
-
   scroll: 1.4,
+  pageReveal: 1.2,
+  contentReveal: 0.65,
+  contentStagger: 0.045,
 
-  ease: "power4.inOut",
+  ease: "power3.inOut",
+  revealEase: "power4.inOut",
+  contentEase: "power3.out",
 } as const;
 
 /* =========================================
-   PLAY MAGNETIC APERTURE
-
-   Animate only the inner CTA layers.
-
-   The existing kinetic intro retains
-   ownership of the outer anchor.
+   REDUCED MOTION
 ========================================= */
 
-export function playContactAperture(link: HTMLAnchorElement): () => void {
-  const surface = link.querySelector<HTMLElement>(".ctc-surface");
+export function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
-  const label = link.querySelector<HTMLElement>(".ctc-label");
+/* =========================================
+   MAGNETIC BUTTON APERTURE
 
-  const icon = link.querySelector<HTMLElement>(".ctc-icon");
+   Animate the inner surface independently
+   of the original button dimensions.
+========================================= */
 
-  const disc = link.querySelector<HTMLElement>(".ctc-disc");
+function appendAperture(timeline: gsap.core.Timeline, trigger: HTMLElement) {
+  const surface = trigger.querySelector<HTMLElement>(".ctc-surface");
 
-  const arrow = link.querySelector<SVGSVGElement>(".ctc-icon svg");
+  const label = trigger.querySelector<HTMLElement>(".ctc-label");
 
-  /* VALIDATE REQUIRED ELEMENTS */
+  const icon = trigger.querySelector<HTMLElement>(".ctc-icon");
+
+  const disc = trigger.querySelector<HTMLElement>(".ctc-disc");
+
+  const arrow = trigger.querySelector<SVGSVGElement>(".ctc-icon svg");
 
   if (!surface || !label || !icon || !disc || !arrow) {
-    return () => {};
+    return;
   }
 
-  /* =======================================
-     RESPONSIVE BUTTON GEOMETRY
-  ======================================= */
-
-  const width = link.offsetWidth;
-
-  const height = link.offsetHeight;
+  const width = trigger.offsetWidth;
+  const height = trigger.offsetHeight;
 
   if (!width || !height) {
-    return () => {};
+    return;
   }
 
   const iconCenter = icon.offsetLeft + icon.offsetWidth / 2;
 
   const travel = height / 2 - iconCenter;
 
-  /* PREVENT DUPLICATE ACTIVATIONS */
+  const startingColor = window.getComputedStyle(surface).backgroundColor;
 
-  link.setAttribute("data-ctc-active", "");
+  /* Preserve the current hover position. */
+
+  const arrowX = gsap.getProperty(arrow, "x");
+  const arrowY = gsap.getProperty(arrow, "y");
+
+  trigger.setAttribute("data-ctc-active", "");
 
   /* =======================================
-     GSAP CONTEXT
+     INITIAL BUTTON GEOMETRY
+  ======================================= */
+
+  gsap.set(surface, {
+    width,
+    right: "auto",
+    backgroundColor: startingColor,
+  });
+
+  gsap.set(icon, {
+    x: 0,
+    "--ctc-disc-size": `${height * 0.78}px`,
+  });
+
+  gsap.set(disc, {
+    xPercent: -50,
+    yPercent: -50,
+    x: 0,
+    y: 0,
+    scale: 0,
+  });
+
+  gsap.set(arrow, {
+    x: arrowX,
+    y: arrowY,
+    rotation: 0,
+    transformOrigin: "50% 50%",
+  });
+
+  /* =======================================
+     01 — CHROMATIC RESET
+
+     Smoothly transition from white hover
+     to the original lime colour.
+  ======================================= */
+
+  timeline.to(
+    surface,
+    {
+      backgroundColor: "#dfff40",
+      duration: 0.22,
+      ease: "power2.out",
+    },
+    0,
+  );
+
+  /* =======================================
+     02 — CONTINUOUS MAGNETIC COMPRESSION
+
+     One continuous tween prevents the
+     previous segmented compression jerk.
+  ======================================= */
+
+  timeline.to(
+    surface,
+    {
+      width: height,
+      duration: CONTACT_APERTURE.compression,
+      ease: CONTACT_APERTURE.ease,
+    },
+    0,
+  );
+
+  timeline.to(
+    icon,
+    {
+      x: travel,
+      duration: CONTACT_APERTURE.compression,
+      ease: CONTACT_APERTURE.ease,
+    },
+    0,
+  );
+
+  /* =======================================
+     03 — TYPOGRAPHIC DISAPPEARANCE
+  ======================================= */
+
+  timeline.to(
+    label,
+    {
+      x: -18,
+      autoAlpha: 0,
+      duration: 0.24,
+      ease: "power2.inOut",
+    },
+    0.06,
+  );
+
+  /* =======================================
+     04 — MAGNETIC DISC
+  ======================================= */
+
+  timeline.to(
+    disc,
+    {
+      scale: 1,
+      duration: 0.43,
+      ease: "power3.inOut",
+    },
+    0.16,
+  );
+
+  /* =======================================
+     05 — DIRECTIONAL ARROW
+  ======================================= */
+
+  timeline.to(
+    arrow,
+    {
+      x: 0,
+      y: 0,
+      rotation: 135,
+      duration: 0.5,
+      ease: "power3.inOut",
+    },
+    0.2,
+  );
+
+  timeline.to(
+    arrow,
+    {
+      color: "#dfff40",
+      duration: 0.24,
+      ease: "power2.inOut",
+    },
+    0.26,
+  );
+}
+
+/* =========================================
+   FULL-SCREEN CONTACT PAGE TIMELINE
+========================================= */
+
+interface ContactMotionOptions {
+  onOpened: () => void;
+  onClosed: () => void;
+}
+
+export function createContactPageMotion(
+  trigger: HTMLElement,
+  dialog: HTMLDialogElement,
+  options: ContactMotionOptions,
+) {
+  const panel = dialog.querySelector<HTMLElement>(".ctc-page-panel");
+
+  const content = gsap.utils.toArray<HTMLElement>(
+    dialog.querySelectorAll("[data-ctc-reveal]"),
+  );
+
+  if (!panel) {
+    return null;
+  }
+
+  let timeline!: gsap.core.Timeline;
+
+  let disposed = false;
+
+  /* =======================================
+     ISOLATED GSAP CONTEXT
   ======================================= */
 
   const context = gsap.context(() => {
-    /* INITIAL BUTTON SURFACE */
+    /* Contact page starts below viewport. */
 
-    gsap.set(surface, {
-      width,
-      right: "auto",
-      backgroundColor: "#dfff40",
+    gsap.set(panel, {
+      yPercent: 101,
     });
 
-    /* INITIAL ICON POSITION */
+    /* Prepare staggered editorial content. */
 
-    gsap.set(icon, {
-      x: 0,
-      "--ctc-disc-size": `${height * 0.78}px`,
+    gsap.set(content, {
+      y: 28,
+      autoAlpha: 0,
     });
 
-    /* INITIAL MAGNETIC DISC */
+    /* One reversible master timeline. */
 
-    gsap.set(disc, {
-      x: 0,
-      y: 0,
-      xPercent: -50,
-      yPercent: -50,
-      scale: 0,
-    });
+    timeline = gsap.timeline({
+      paused: true,
 
-    /* INITIAL ARROW */
+      defaults: {
+        overwrite: "auto",
+      },
 
-    gsap.set(arrow, {
-      x: 0,
-      y: 0,
-      rotation: 0,
-      transformOrigin: "50% 50%",
+      onComplete: options.onOpened,
+
+      onReverseComplete: options.onClosed,
     });
 
     /* =====================================
-       MASTER BUTTON TIMELINE
+       PHASE 01 — CTA APERTURE
     ===================================== */
 
-    const timeline = gsap.timeline({
-      defaults: {
-        ease: CONTACT_APERTURE.ease,
+    appendAperture(timeline, trigger);
+
+    /* =====================================
+       PHASE 02 — FULL-SCREEN PAGE REVEAL
+
+       No window scrolling or footer jump.
+    ===================================== */
+
+    timeline.to(
+      panel,
+      {
+        yPercent: 0,
+        duration: CONTACT_APERTURE.pageReveal,
+        ease: CONTACT_APERTURE.revealEase,
       },
-    });
+      CONTACT_APERTURE.compression,
+    );
 
-    timeline
+    /* =====================================
+       PHASE 03 — EDITORIAL CONTENT REVEAL
+    ===================================== */
 
-      /* 01 — MAGNETIC COMPRESSION */
-
-      .to(
-        surface,
-        {
-          width: width * 0.85 + height * 0.15,
-          duration: 0.2,
-        },
-        0,
-      )
-
-      .to(
-        icon,
-        {
-          x: travel * 0.15,
-          duration: 0.2,
-        },
-        0,
-      )
-
-      /* 02 — DARK CIRCULAR ENCLOSURE */
-
-      .to(
-        disc,
-        {
-          scale: 1,
-          duration: 0.25,
-        },
-        0.1,
-      )
-
-      .to(
-        arrow,
-        {
-          color: "#dfff40",
-          duration: 0.2,
-        },
-        0.15,
-      )
-
-      /* 03 — TYPOGRAPHIC APERTURE */
-
-      .to(
-        surface,
-        {
-          width: height,
-          duration: 0.5,
-        },
-        0.2,
-      )
-
-      .to(
-        icon,
-        {
-          x: travel,
-          duration: 0.5,
-        },
-        0.2,
-      )
-
-      .to(
-        label,
-        {
-          x: -24,
-          autoAlpha: 0,
-          duration: 0.27,
-        },
-        0.19,
-      )
-
-      /* 04 — DIRECTIONAL HANDOFF */
-
-      .to(
-        arrow,
-        {
-          rotation: 135,
-          duration: 0.4,
-        },
-        0.3,
-      );
-  }, link);
+    timeline.to(
+      content,
+      {
+        y: 0,
+        autoAlpha: 1,
+        duration: CONTACT_APERTURE.contentReveal,
+        stagger: CONTACT_APERTURE.contentStagger,
+        ease: CONTACT_APERTURE.contentEase,
+      },
+      CONTACT_APERTURE.compression + 0.4,
+    );
+  });
 
   /* =======================================
-     RESET CTA
-
-     Restore original responsive dimensions,
-     colours and hover functionality.
-
-     Called on completion or interruption.
+     RETURN TRANSITION CONTROLS
   ======================================= */
 
-  let reset = false;
+  return {
+    timeline,
+
+    play() {
+      if (disposed) return;
+
+      timeline.timeScale(1);
+      timeline.play();
+    },
+
+    reverse() {
+      if (disposed) return;
+
+      if (timeline.time() === 0) {
+        options.onClosed();
+        return;
+      }
+
+      /* Slightly faster but still cinematic
+         reverse transition. */
+
+      timeline.timeScale(1.25);
+      timeline.reverse();
+    },
+
+    dispose() {
+      if (disposed) return;
+
+      disposed = true;
+
+      context.revert();
+
+      trigger.removeAttribute("data-ctc-active");
+    },
+  };
+}
+
+/* =========================================
+   LEGACY CONTROLLER COMPATIBILITY
+
+   Retain these exports because the existing
+   scroll-controller.ts imports this function.
+
+   The new CTA is a button rather than an
+   anchor, so that legacy navigation branch
+   is no longer activated by the hero CTA.
+========================================= */
+
+export function playContactAperture(link: HTMLAnchorElement): () => void {
+  const context = gsap.context(() => {
+    const timeline = gsap.timeline();
+
+    appendAperture(timeline, link);
+  });
+
+  let disposed = false;
 
   return () => {
-    if (reset) return;
+    if (disposed) return;
 
-    reset = true;
+    disposed = true;
 
     context.revert();
 

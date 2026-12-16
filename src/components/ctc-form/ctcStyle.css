@@ -1,11 +1,19 @@
 /* =========================================
    AYUSH PHARMA & ENGINEERING
 
-   MAGNETIC APERTURE CTA
+   MAGNETIC APERTURE CONTACT EXPERIENCE
 ========================================= */
 
+@font-face {
+  font-family: "Soiren";
+  src: url("/fonts/soiren.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 /* =========================================
-   PRESERVE SOIREN TYPOGRAPHY
+   PRESERVE LANDING TYPOGRAPHY
 ========================================= */
 
 .landing-page
@@ -23,29 +31,33 @@
 /* =========================================
    MASTER CTA CONTAINER
 
-   Original responsive padding,
-   margins and font sizes remain
-   inside landing-hero.css.
+   The actual button must always remain
+   transparent, including on hover.
 ========================================= */
 
-.landing-page .landing-editorial .ctc-aperture {
+.landing-page .landing-editorial button.ctc-aperture {
   position: relative;
 
   isolation: isolate;
 
-  background: transparent;
+  appearance: none;
+
+  border: 0;
+
+  background: transparent !important;
+
+  box-shadow: none;
+
+  color: #101019;
+
+  cursor: pointer;
 
   transition: none;
 
-  color: #101019;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* =========================================
-   OVERRIDE LEGACY CTA SPAN ANIMATIONS
-
-   GSAP now independently controls
-   each inner CTA element.
-========================================= */
+/* Disable the original span hover rules. */
 
 .landing-page .landing-editorial .ctc-aperture span {
   font-size: inherit;
@@ -56,12 +68,7 @@
 }
 
 /* =========================================
-   ANIMATED BUTTON SURFACE
-
-   Only this surface contracts.
-
-   The original anchor retains its
-   layout dimensions to prevent shifts.
+   INDEPENDENT ANIMATED SURFACE
 ========================================= */
 
 .landing-page .landing-editorial .ctc-aperture .ctc-surface {
@@ -73,7 +80,7 @@
 
   border-radius: 999px;
 
-  background: var(--editorial-cta, #dfff40);
+  background-color: var(--editorial-cta, #dfff40);
 
   pointer-events: none;
 
@@ -81,20 +88,22 @@
 }
 
 /* =========================================
-   CTA LABEL
+   SOIREN BUTTON LABEL
 ========================================= */
 
-.landing-page .landing-editorial .ctc-label {
+.landing-page .landing-editorial .ctc-aperture .ctc-label {
   position: relative;
 
   white-space: nowrap;
+
+  z-index: 1;
 }
 
 /* =========================================
-   CUSTOM ARROW CONTAINER
+   CUSTOM SVG ICON
 ========================================= */
 
-.landing-page .landing-editorial .ctc-icon {
+.landing-page .landing-editorial .ctc-aperture .ctc-icon {
   position: relative;
 
   display: grid;
@@ -108,11 +117,9 @@
   height: 1.25em;
 
   pointer-events: none;
-}
 
-/* =========================================
-   SVG ARROW
-========================================= */
+  z-index: 2;
+}
 
 .ctc-icon svg {
   position: relative;
@@ -123,18 +130,13 @@
 
   height: 100%;
 
-  z-index: 1;
+  z-index: 2;
 
   overflow: visible;
 }
 
 /* =========================================
    MAGNETIC DISC
-
-   Hidden in the initial state.
-
-   GSAP expands this circle during
-   the magnetic compression.
 ========================================= */
 
 .landing-page .landing-editorial .ctc-aperture .ctc-disc {
@@ -150,20 +152,28 @@
 
   border-radius: 50%;
 
-  background: #101019;
+  background-color: #101019;
 
   transform: translate(-50%, -50%) scale(0);
 
   pointer-events: none;
+
+  z-index: 1;
 }
 
 /* =========================================
-   DESKTOP HOVER
+   ACTIVE TRANSITION
 
-   Preserve the white hover background.
+   Disable pointer interaction while
+   GSAP controls the CTA layers.
+========================================= */
 
-   Hover is suspended during the
-   magnetic aperture transition.
+.landing-page .landing-editorial .ctc-aperture[data-ctc-active] {
+  pointer-events: none;
+}
+
+/* =========================================
+   ORIGINAL WHITE HOVER
 ========================================= */
 
 @media (hover: hover) and (pointer: fine) {
@@ -171,7 +181,7 @@
     .landing-editorial
     .ctc-aperture:not([data-ctc-active])
     .ctc-surface {
-    transition: background-color 0.4s ease;
+    transition: background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .landing-page
@@ -186,7 +196,7 @@
     .ctc-aperture:not([data-ctc-active])
     .ctc-icon
     svg {
-    transition: transform 0.4s ease;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .landing-page
@@ -199,31 +209,804 @@
 }
 
 /* =========================================
-   REDUCED MOTION ACCESSIBILITY
+   CONTACT PAGE
+
+   Native browser top layer.
+
+   This page is independent of the
+   existing cascade scroll engine.
 ========================================= */
 
-@media (prefers-reduced-motion: reduce) {
-  .ctc-aperture *,
-  .ctc-aperture {
-    transition: none !important;
+.ctc-page {
+  --ctc-blue: #0b5497;
+
+  --ctc-dark-blue: #12376b;
+
+  --ctc-accent: #ff2d55;
+
+  --ctc-lime: #dfff40;
+
+  --ctc-ink: #101019;
+
+  --ctc-muted: #657180;
+
+  --ctc-border: #d8e0e8;
+
+  --ctc-inset: clamp(24px, 4.5vw, 88px);
+
+  position: fixed;
+
+  inset: 0;
+
+  width: 100%;
+
+  height: 100%;
+
+  max-width: none;
+
+  max-height: none;
+
+  margin: 0;
+
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  color: var(--ctc-ink);
+
+  overflow: hidden;
+
+  overscroll-behavior: none;
+
+  font-family: "Soiren", Arial, sans-serif;
+}
+
+.ctc-page:not([open]) {
+  display: none;
+}
+
+.ctc-page[open] {
+  display: block;
+}
+
+.ctc-page::backdrop {
+  background: transparent;
+}
+
+.ctc-page *,
+.ctc-page *::before,
+.ctc-page *::after {
+  box-sizing: border-box;
+}
+
+/* Lock the website only while contact
+   is open. No permanent scroll changes. */
+
+html:has(.ctc-page[open]),
+html:has(.ctc-page[open]) body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* =========================================
+   ANIMATED PAGE PANEL
+========================================= */
+
+.ctc-page-panel {
+  position: relative;
+
+  display: flex;
+
+  flex-direction: column;
+
+  width: 100%;
+
+  height: 100%;
+
+  min-height: 0;
+
+  background: #ffffff;
+
+  overflow-x: hidden;
+
+  overflow-y: auto;
+
+  overscroll-behavior: contain;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+/* =========================================
+   CONTACT HEADER
+========================================= */
+
+.ctc-page-header {
+  position: sticky;
+
+  top: 0;
+
+  z-index: 5;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 20px;
+
+  padding: clamp(18px, 3vh, 36px) var(--ctc-inset);
+
+  background: #ffffff;
+}
+
+/* =========================================
+   COMPANY LOGO
+========================================= */
+
+.ctc-page-brand {
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: flex-start;
+
+  width: clamp(64px, 7vw, 115px);
+
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  cursor: pointer;
+}
+
+.ctc-page-brand img {
+  display: block;
+
+  width: 100%;
+
+  height: auto;
+
+  filter: brightness(0) saturate(100%) invert(23%) sepia(95%) saturate(1600%)
+    hue-rotate(190deg) brightness(87%);
+}
+
+/* =========================================
+   CONTACT INDEX
+========================================= */
+
+.ctc-page-index {
+  color: var(--ctc-blue);
+
+  font-family: "Soiren", Arial, sans-serif;
+
+  font-size: clamp(10px, 0.9vw, 14px);
+
+  letter-spacing: 0.08em;
+}
+
+/* =========================================
+   CLOSE BUTTON
+========================================= */
+
+.ctc-page-close {
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 14px;
+
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  color: var(--ctc-blue);
+
+  font-family: "Soiren", Arial, sans-serif;
+
+  font-size: 15px;
+
+  cursor: pointer;
+}
+
+.ctc-close-icon {
+  display: grid;
+
+  place-items: center;
+
+  width: 46px;
+
+  height: 46px;
+
+  border: 1px solid var(--ctc-blue);
+
+  border-radius: 50%;
+
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+}
+
+.ctc-close-icon svg {
+  width: 20px;
+
+  height: 20px;
+
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ctc-page-close:hover .ctc-close-icon {
+    background: var(--ctc-blue);
+
+    color: #ffffff;
+  }
+
+  .ctc-page-close:hover svg {
+    transform: rotate(90deg);
   }
 }
 
 /* =========================================
-   DIRECT CONTACT REVEAL
-
-   The actual Monumental Footer rises
-   over the homepage.
-
-   This temporary stacking state is
-   exclusive to the hero CTA.
-
-   Normal forward and reverse scroll
-   transitions remain unchanged.
+   ASYMMETRIC EDITORIAL GRID
 ========================================= */
 
-.ayush-cascade-ready[data-ctc-direct]
-  .ayush-cascade-viewport
-  > .monumental-footer {
-  z-index: 3 !important;
+.ctc-page-main {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.15fr)
+    minmax(0, 0.85fr);
+
+  align-items: start;
+
+  gap: clamp(40px, 7vw, 130px);
+
+  flex: 1 0 auto;
+
+  width: 100%;
+
+  padding: clamp(30px, 7vh, 100px) var(--ctc-inset) clamp(40px, 7vh, 90px);
+}
+
+/* =========================================
+   LEFT EDITORIAL CONTENT
+========================================= */
+
+.ctc-page-editorial {
+  min-width: 0;
+
+  padding-top: 12px;
+}
+
+.ctc-page-eyebrow {
+  margin: 0 0 clamp(20px, 3vw, 42px);
+
+  color: var(--ctc-blue);
+
+  font-size: clamp(10px, 1vw, 15px);
+
+  letter-spacing: 0.08em;
+
+  line-height: 1.4;
+}
+
+/* =========================================
+   EDITORIAL HEADLINE
+========================================= */
+
+.ctc-page-heading {
+  margin: 0;
+
+  color: var(--ctc-blue);
+
+  font-family: "Soiren", Arial, sans-serif;
+
+  font-size: clamp(42px, 5.6vw, 105px);
+
+  font-weight: 400;
+
+  line-height: 1.02;
+
+  letter-spacing: -0.055em;
+
+  overflow-wrap: anywhere;
+}
+
+.ctc-page-heading > span {
+  display: block;
+}
+
+.ctc-page-heading i {
+  color: var(--ctc-accent);
+
+  font-style: normal;
+}
+
+/* =========================================
+   EDITORIAL DESCRIPTION
+========================================= */
+
+.ctc-page-description {
+  max-width: 460px;
+
+  margin: clamp(25px, 4vw, 55px) 0 0;
+
+  color: var(--ctc-muted);
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  font-size: clamp(15px, 1.2vw, 19px);
+
+  font-weight: 400;
+
+  line-height: 1.65;
+}
+
+/* =========================================
+   CONTACT INFORMATION
+========================================= */
+
+.ctc-page-email {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: 10px;
+
+  margin-top: clamp(35px, 6vh, 75px);
+}
+
+.ctc-page-email > span {
+  color: var(--ctc-muted);
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  font-size: 10px;
+
+  letter-spacing: 0.12em;
+}
+
+.ctc-page-email a {
+  color: var(--ctc-blue);
+
+  font-size: clamp(14px, 1.4vw, 23px);
+
+  text-decoration: none;
+
+  overflow-wrap: anywhere;
+}
+
+.ctc-page-email a:hover {
+  text-decoration: underline;
+}
+
+.ctc-page-email p {
+  margin: 0;
+
+  color: var(--ctc-muted);
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  font-size: 13px;
+}
+
+/* =========================================
+   RIGHT CONTACT FORM
+========================================= */
+
+.ctc-page-form {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: clamp(19px, 2.8vh, 32px);
+
+  width: 100%;
+
+  min-width: 0;
+}
+
+/* =========================================
+   FORM INTRODUCTION
+========================================= */
+
+.ctc-form-heading {
+  margin-bottom: 8px;
+}
+
+.ctc-form-heading > span {
+  color: var(--ctc-muted);
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  font-size: 10px;
+
+  letter-spacing: 0.12em;
+}
+
+.ctc-form-heading h3 {
+  margin: 14px 0 0;
+
+  color: var(--ctc-blue);
+
+  font-family: "Soiren", Arial, sans-serif;
+
+  font-size: clamp(21px, 2vw, 34px);
+
+  font-weight: 400;
+
+  line-height: 1.2;
+
+  letter-spacing: -0.025em;
+}
+
+/* =========================================
+   RESPONSIVE FORM GRID
+========================================= */
+
+.ctc-form-row {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 24px;
+}
+
+/* =========================================
+   FORM FIELD
+========================================= */
+
+.ctc-field {
+  display: flex;
+
+  flex-direction: column;
+
+  min-width: 0;
+
+  gap: 10px;
+
+  color: var(--ctc-blue);
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  font-size: 12px;
+
+  font-weight: 600;
+}
+
+/* =========================================
+   MINIMAL EDITORIAL INPUTS
+========================================= */
+
+.ctc-field input,
+.ctc-field select,
+.ctc-field textarea {
+  display: block;
+
+  width: 100%;
+
+  min-width: 0;
+
+  min-height: 44px;
+
+  padding: 10px 0 13px;
+
+  border: 0;
+
+  border-bottom: 1px solid var(--ctc-border);
+
+  border-radius: 0;
+
+  outline: none;
+
+  background: #ffffff;
+
+  color: var(--ctc-ink);
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  font-size: 15px;
+
+  font-weight: 400;
+
+  line-height: 1.5;
+
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.ctc-field input::placeholder,
+.ctc-field textarea::placeholder {
+  color: #87929e;
+
+  opacity: 1;
+}
+
+.ctc-field select:invalid {
+  color: #87929e;
+}
+
+.ctc-field input:focus,
+.ctc-field select:focus,
+.ctc-field textarea:focus {
+  border-bottom-color: var(--ctc-blue);
+
+  box-shadow: 0 1px 0 var(--ctc-blue);
+}
+
+.ctc-field textarea {
+  min-height: 90px;
+
+  resize: vertical;
+}
+
+/* =========================================
+   SUBMIT ACTIONS
+========================================= */
+
+.ctc-form-actions {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: 12px;
+}
+
+.ctc-submit {
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 35px;
+
+  min-height: 58px;
+
+  padding: 17px 27px;
+
+  border: 0;
+
+  border-radius: 999px;
+
+  background: var(--ctc-lime);
+
+  color: var(--ctc-ink);
+
+  font-family: "Soiren", Arial, sans-serif;
+
+  font-size: clamp(15px, 1.3vw, 20px);
+
+  font-weight: 400;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.45s ease,
+    color 0.45s ease;
+}
+
+.ctc-submit svg {
+  flex-shrink: 0;
+
+  width: 24px;
+
+  height: 24px;
+
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ctc-submit:hover {
+    background: var(--ctc-blue);
+
+    color: #ffffff;
+  }
+
+  .ctc-submit:hover svg {
+    transform: translate(3px, -3px);
+  }
+}
+
+.ctc-form-actions p {
+  margin: 0;
+
+  color: var(--ctc-muted);
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  font-size: 11px;
+
+  line-height: 1.5;
+}
+
+.ctc-form-status:not(:empty) {
+  color: var(--ctc-blue);
+
+  font-size: 13px;
+}
+
+/* =========================================
+   CONTACT PAGE SIGNATURE
+========================================= */
+
+.ctc-page-signature {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 20px;
+
+  margin: 0 var(--ctc-inset);
+
+  padding: 24px 0;
+
+  border-top: 1px solid var(--ctc-border);
+
+  color: var(--ctc-blue);
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  font-size: 10px;
+
+  font-weight: 500;
+
+  letter-spacing: 0.08em;
+}
+
+/* =========================================
+   KEYBOARD ACCESSIBILITY
+========================================= */
+
+.ctc-page button:focus-visible,
+.ctc-page a:focus-visible {
+  outline: 2px solid var(--ctc-blue);
+
+  outline-offset: 5px;
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 1000px) {
+  .ctc-page-main {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+
+    gap: 40px;
+  }
+
+  .ctc-page-heading {
+    font-size: clamp(34px, 5vw, 62px);
+  }
+
+  .ctc-form-row {
+    gap: 16px;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+
+   Independent native scrolling inside
+   the contact page.
+========================================= */
+
+@media (max-width: 760px) {
+  .ctc-page {
+    --ctc-inset: 24px;
+  }
+
+  .ctc-page-header {
+    padding-block: 18px;
+  }
+
+  .ctc-page-main {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 48px;
+
+    padding-top: 25px;
+  }
+
+  .ctc-page-editorial {
+    padding-top: 0;
+  }
+
+  .ctc-page-heading {
+    font-size: clamp(37px, 8.5vw, 65px);
+
+    line-height: 1.05;
+  }
+
+  .ctc-page-description {
+    margin-top: 24px;
+  }
+
+  .ctc-page-email {
+    margin-top: 24px;
+  }
+
+  .ctc-page-form {
+    gap: 24px;
+  }
+
+  .ctc-field input,
+  .ctc-field select,
+  .ctc-field textarea {
+    font-size: 16px;
+  }
+
+  .ctc-page-signature {
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    gap: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .ctc-page {
+    --ctc-inset: 20px;
+  }
+
+  .ctc-page-index {
+    display: none;
+  }
+
+  .ctc-form-row {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 24px;
+  }
+
+  .ctc-page-close {
+    font-size: 13px;
+
+    gap: 10px;
+  }
+
+  .ctc-close-icon {
+    width: 42px;
+
+    height: 42px;
+  }
+
+  .ctc-submit {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .ctc-aperture,
+  .ctc-aperture *,
+  .ctc-page,
+  .ctc-page * {
+    animation: none !important;
+
+    transition: none !important;
+  }
 }
