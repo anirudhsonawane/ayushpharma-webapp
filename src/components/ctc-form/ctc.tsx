@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 
 import { createPortal } from "react-dom";
 
@@ -9,10 +9,37 @@ import "./ctcStyle.css";
 /* =========================================
    AYUSH PHARMA & ENGINEERING
 
-   CONTACT PAGE CONFIGURATION
+   ROUTE-AWARE CONTACT PAGE
 ========================================= */
 
 const CONTACT_EMAIL = "info@ayushpharmaeng.com";
+
+const HOME_ROUTE = "/";
+
+const CONTACT_ROUTE = "/contact";
+
+const HOME_TITLE = "Ayush Pharma & Engineering";
+
+const CONTACT_TITLE = "Contact Us | Ayush Pharma & Engineering";
+
+/* =========================================
+   HISTORY API CONFIGURATION
+
+   Identify contact entries created by
+   this particular application session.
+
+   This prevents direct contact visits
+   from accidentally navigating away
+   from the website when closed.
+========================================= */
+
+const HISTORY_KEY = "__ayushContactSession";
+
+const SESSION_ID = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+/* =========================================
+   SERVICES
+========================================= */
 
 const SERVICES = [
   "Airflow Visualisation / Smoke Study",
@@ -22,6 +49,30 @@ const SERVICES = [
   "Technical Consultancy",
   "Other Requirements",
 ];
+
+/* =========================================
+   CONTACT ROUTE DETECTION
+========================================= */
+
+function isContactRoute() {
+  const pathname = window.location.pathname.replace(/\/+$/, "");
+
+  return pathname === CONTACT_ROUTE;
+}
+
+/* =========================================
+   SAFE HISTORY STATE
+========================================= */
+
+function getHistoryState(): Record<string, unknown> {
+  const state = window.history.state;
+
+  if (state && typeof state === "object" && !Array.isArray(state)) {
+    return { ...state };
+  }
+
+  return {};
+}
 
 /* =========================================
    CUSTOM SVG ARROW
@@ -71,6 +122,10 @@ export default function ContactCTA() {
 
   const motionRef = useRef<ReturnType<typeof createContactPageMotion>>(null);
 
+  /* Prevent duplicate history navigation. */
+
+  const historyPendingRef = useRef(false);
+
   const [isOpen, setIsOpen] = useState(false);
 
   const [status, setStatus] = useState("");
@@ -88,8 +143,8 @@ export default function ContactCTA() {
 
     motionRef.current = null;
 
-    /* Close the modal before reverting its
-       animation styles to prevent flashing. */
+    /* Close the native dialog before
+       reverting its animation styles. */
 
     if (dialog?.open) {
       dialog.close();
@@ -99,8 +154,10 @@ export default function ContactCTA() {
 
     setIsOpen(false);
 
-    /* Return keyboard focus without moving
-       the existing homepage scroll position. */
+    document.title = HOME_TITLE;
+
+    /* Restore focus without moving
+       the underlying homepage. */
 
     trigger?.focus({
       preventScroll: true,
@@ -108,17 +165,44 @@ export default function ContactCTA() {
   }
 
   /* =======================================
-     OPEN CONTACT PAGE
+     SHOW CONTACT PAGE
+
+     immediate = true:
+     Direct URL or page refresh.
+
+     immediate = false:
+     Normal animated navigation.
   ======================================= */
 
-  function openContact() {
+  function showContactPage(immediate = false) {
     const trigger = triggerRef.current;
 
     const dialog = dialogRef.current;
 
-    if (!trigger || !dialog || dialog.open) {
+    if (!trigger || !dialog) {
       return;
     }
+
+    document.title = CONTACT_TITLE;
+
+    /* =====================================
+       HANDLE INTERRUPTED REVERSE MOTION
+
+       Browser Forward can be pressed
+       while the reverse timeline plays.
+    ===================================== */
+
+    if (dialog.open) {
+      const currentMotion = motionRef.current;
+
+      if (currentMotion?.timeline.reversed()) {
+        currentMotion.play();
+      }
+
+      return;
+    }
+
+    /* Reset previous animation context. */
 
     motionRef.current?.dispose();
 
@@ -127,13 +211,19 @@ export default function ContactCTA() {
     setStatus("");
 
     /* =====================================
-       ACCESSIBLE REDUCED MOTION
+       REDUCED MOTION SUPPORT
     ===================================== */
 
     if (prefersReducedMotion()) {
       dialog.showModal();
 
       setIsOpen(true);
+
+      const panel = dialog.querySelector<HTMLElement>(".ctc-page-panel");
+
+      if (panel) {
+        panel.scrollTop = 0;
+      }
 
       closeRef.current?.focus({
         preventScroll: true,
@@ -143,11 +233,15 @@ export default function ContactCTA() {
     }
 
     /* =====================================
-       PREPARE MASTER ANIMATION
+       CREATE GSAP MASTER TIMELINE
     ===================================== */
 
     const motion = createContactPageMotion(trigger, dialog, {
       onOpened: () => {
+        if (!isContactRoute()) {
+          return;
+        }
+
         closeRef.current?.focus({
           preventScroll: true,
         });
@@ -158,11 +252,13 @@ export default function ContactCTA() {
 
     motionRef.current = motion;
 
-    /* Render the dialog in the browser's
-       top layer rather than inside the
-       existing cascade scroll engine. */
+    /* =====================================
+       OPEN NATIVE FULL-SCREEN DIALOG
+    ===================================== */
 
     dialog.showModal();
+
+    setIsOpen(true);
 
     const panel = dialog.querySelector<HTMLElement>(".ctc-page-panel");
 
@@ -170,16 +266,55 @@ export default function ContactCTA() {
       panel.scrollTop = 0;
     }
 
-    setIsOpen(true);
+    /* =====================================
+       DIRECT URL / REFRESH
 
-    motion?.play();
+       Display the completed contact page
+       immediately, without replaying
+       the homepage button animation.
+
+       Retain the timeline so the reverse
+       transition can still be played.
+    ===================================== */
+
+    if (immediate) {
+      if (motion) {
+        motion.timeline.progress(1, true).pause();
+      }
+
+      closeRef.current?.focus({
+        preventScroll: true,
+      });
+
+      return;
+    }
+
+    /* =====================================
+       NORMAL MAGNETIC APERTURE TRANSITION
+    ===================================== */
+
+    if (motion) {
+      motion.play();
+    } else {
+      closeRef.current?.focus({
+        preventScroll: true,
+      });
+    }
   }
 
   /* =======================================
-     CLOSE CONTACT PAGE
+     HIDE CONTACT PAGE
+
+     Reverse the existing GSAP timeline.
+
+     Does not directly alter browser
+     history. Route synchronization
+     owns the navigation state.
   ======================================= */
 
-  function closeContact() {
+  function hideContactPage() {
+    document.title = HOME_TITLE;
+
     if (!dialogRef.current?.open) {
       return;
     }
@@ -192,31 +327,160 @@ export default function ContactCTA() {
       return;
     }
 
+    if (motion.timeline.reversed()) {
+      return;
+    }
+
     motion.reverse();
   }
 
   /* =======================================
-     CLEANUP ON UNMOUNT
+     SYNCHRONIZE UI WITH CURRENT URL
   ======================================= */
 
-  useEffect(() => {
+  function syncRoute(immediate = false) {
+    if (isContactRoute()) {
+      showContactPage(immediate);
+    } else {
+      hideContactPage();
+    }
+  }
+
+  /* =======================================
+     OPEN CONTACT ROUTE
+
+     Homepage → /contact
+
+     No browser reload.
+  ======================================= */
+
+  function openContact() {
+    if (historyPendingRef.current || dialogRef.current?.open) {
+      return;
+    }
+
+    if (!isContactRoute()) {
+      window.history.pushState(
+        {
+          ...getHistoryState(),
+
+          [HISTORY_KEY]: SESSION_ID,
+        },
+
+        "",
+
+        CONTACT_ROUTE,
+      );
+    }
+
+    /* pushState does not emit popstate,
+       so synchronize manually. */
+
+    syncRoute(false);
+  }
+
+  /* =======================================
+     CLOSE CONTACT ROUTE
+  ======================================= */
+
+  function closeContact() {
+    if (historyPendingRef.current) {
+      return;
+    }
+
+    if (!isContactRoute()) {
+      hideContactPage();
+
+      return;
+    }
+
+    const state = getHistoryState();
+
+    /* =====================================
+       CONTACT OPENED FROM HOMEPAGE
+
+       Use the browser history entry.
+
+       Browser Forward can reopen
+       the contact page afterwards.
+    ===================================== */
+
+    if (state[HISTORY_KEY] === SESSION_ID) {
+      historyPendingRef.current = true;
+
+      window.history.back();
+
+      return;
+    }
+
+    /* =====================================
+       DIRECT CONTACT URL OR REFRESH
+
+       Return to homepage without
+       leaving the website or adding
+       an unnecessary history entry.
+    ===================================== */
+
+    delete state[HISTORY_KEY];
+
+    window.history.replaceState(
+      state,
+
+      "",
+
+      HOME_ROUTE,
+    );
+
+    syncRoute(false);
+  }
+
+  /* =======================================
+     BROWSER BACK / FORWARD SUPPORT
+
+     Layout effect also handles direct
+     contact visits before browser paint.
+  ======================================= */
+
+  useLayoutEffect(() => {
+    const handlePopState = () => {
+      historyPendingRef.current = false;
+
+      syncRoute(false);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+
+    /* Initial route synchronization. */
+
+    syncRoute(true);
+
+    /* =====================================
+       CLEANUP
+    ===================================== */
+
     return () => {
+      window.removeEventListener("popstate", handlePopState);
+
+      historyPendingRef.current = false;
+
+      const dialog = dialogRef.current;
+
+      if (dialog?.open) {
+        dialog.close();
+      }
+
       motionRef.current?.dispose();
 
       motionRef.current = null;
 
-      if (dialogRef.current?.open) {
-        dialogRef.current.close();
-      }
+      document.title = HOME_TITLE;
     };
   }, []);
 
   /* =======================================
      CONTACT FORM SUBMISSION
 
-     Email-client integration.
-
-     No backend service is assumed.
+     Current mailto implementation retained.
   ======================================= */
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -284,8 +548,6 @@ export default function ContactCTA() {
         aria-expanded={isOpen}
         onClick={openContact}
       >
-        {/* Independent animated surface */}
-
         <span className="ctc-surface" aria-hidden="true" />
 
         <span className="ctc-label">Let’s Connect</span>
@@ -298,10 +560,12 @@ export default function ContactCTA() {
       </button>
 
       {/* ===================================
-          FULL-SCREEN CONTACT PAGE
+          ROUTE-AWARE CONTACT PAGE
 
-          Rendered outside landing-page
-          and the master cascade viewport.
+          Native dialog + React portal.
+
+          Independent from the existing
+          master GSAP scroll controller.
       =================================== */}
 
       {createPortal(
@@ -358,7 +622,7 @@ export default function ContactCTA() {
             =============================== */}
 
             <main className="ctc-page-main">
-              {/* LEFT — COMPANY INFORMATION */}
+              {/* LEFT — EDITORIAL CONTENT */}
 
               <div className="ctc-page-editorial">
                 <p className="ctc-page-eyebrow" data-ctc-reveal>
@@ -391,7 +655,9 @@ export default function ContactCTA() {
                 </div>
               </div>
 
-              {/* RIGHT — CONTACT FORM */}
+              {/* =============================
+                  RIGHT — CONTACT FORM
+              ============================= */}
 
               <form className="ctc-page-form" onSubmit={handleSubmit}>
                 <div className="ctc-form-heading" data-ctc-reveal>
@@ -472,7 +738,7 @@ export default function ContactCTA() {
                   </select>
                 </label>
 
-                {/* MESSAGE */}
+                {/* PROJECT REQUIREMENTS */}
 
                 <label className="ctc-field" data-ctc-reveal>
                   <span>Project requirements *</span>
@@ -508,7 +774,7 @@ export default function ContactCTA() {
             </main>
 
             {/* ===============================
-                CONTACT PAGE SIGNATURE
+                CONTACT SIGNATURE
             =============================== */}
 
             <div className="ctc-page-signature">
@@ -518,6 +784,7 @@ export default function ContactCTA() {
             </div>
           </div>
         </dialog>,
+
         document.body,
       )}
     </>
