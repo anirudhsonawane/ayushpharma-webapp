@@ -1,12 +1,8 @@
 import LandingPage from "../components/landing-pg/landing-page";
 import AboutUs from "../components/about-us/about-us";
 import Services from "../components/services/services";
+import TrustedClients from "../components/trustedClients/trustedClients";
 import Footer from "../components/footer/footer";
-
-/* =========================================
-   AYUSH PHARMA & ENGINEERING
-   MASTER HOMEPAGE
-========================================= */
 
 export default function Home() {
   return (
@@ -14,6 +10,7 @@ export default function Home() {
       <LandingPage />
       <AboutUs />
       <Services />
+      <TrustedClients />
       <Footer />
     </>
   );
