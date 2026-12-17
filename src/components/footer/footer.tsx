@@ -1,11 +1,12 @@
+import { useRef } from "react";
 import type { MouseEvent } from "react";
-
+import { useFooterMotion } from "./footer-motion";
 import "./footerStyle.css";
 
 /* =========================================
    AYUSH PHARMA & ENGINEERING
 
-   REFINED AURORA EDITORIAL FOOTER
+   CHROMATIC HORIZON FOOTER
 ========================================= */
 
 const EMAIL = "info@ayushpharmaeng.com";
@@ -26,7 +27,7 @@ const PHONES = [
 ];
 
 /* =========================================
-   EXISTING WEBSITE NAVIGATION
+   WEBSITE NAVIGATION
 ========================================= */
 
 const NAVIGATION = [
@@ -53,19 +54,10 @@ const NAVIGATION = [
 ];
 
 /* =========================================
-   SHARED CONTACT PAGE NAVIGATION
-
-   Delegate navigation to the existing
-   GSAP contact page controller.
-
-   Preserve normal browser navigation
-   if the transition controller is not
-   available.
+   SHARED CONTACT PAGE TRANSITION
 ========================================= */
 
 function handleContactNavigation(event: MouseEvent<HTMLAnchorElement>) {
-  /* Preserve opening links in new tabs. */
-
   if (
     event.defaultPrevented ||
     event.button !== 0 ||
@@ -77,18 +69,19 @@ function handleContactNavigation(event: MouseEvent<HTMLAnchorElement>) {
     return;
   }
 
-  const request = new CustomEvent(CONTACT_NAVIGATION_EVENT, {
-    cancelable: true,
+  const request = new CustomEvent(
+    CONTACT_NAVIGATION_EVENT,
 
-    detail: {
-      trigger: event.currentTarget,
+    {
+      cancelable: true,
 
-      inputMode: event.detail === 0 ? "keyboard" : "pointer",
+      detail: {
+        trigger: event.currentTarget,
+
+        inputMode: event.detail === 0 ? "keyboard" : "pointer",
+      },
     },
-  });
-
-  /* The contact controller cancels this
-     event when it handles navigation. */
+  );
 
   const shouldNavigateNormally = window.dispatchEvent(request);
 
@@ -98,7 +91,7 @@ function handleContactNavigation(event: MouseEvent<HTMLAnchorElement>) {
 }
 
 /* =========================================
-   CUSTOM EDITORIAL ARROW
+   EDITORIAL ARROW
 ========================================= */
 
 function ArrowIcon() {
@@ -116,13 +109,7 @@ function ArrowIcon() {
 }
 
 /* =========================================
-   SIMPLIFIED CONTACT LINK
-
-   Single text layer.
-
-   No duplicated typography.
-   No rolling text animation.
-   No dramatic movement.
+   CONTACT LINK
 ========================================= */
 
 function ContactLink({
@@ -152,30 +139,34 @@ function ContactLink({
 }
 
 /* =========================================
-   FOOTER COMPONENT
-
-   Existing monumental-footer selectors
-   remain unchanged for GSAP integration.
+   MAIN FOOTER COMPONENT
 ========================================= */
 
 export default function Footer() {
+  const footerRef = useRef<HTMLElement>(null);
+
+  useFooterMotion(footerRef);
+
   return (
     <footer
+      ref={footerRef}
       className="monumental-footer"
       id="contact"
       aria-labelledby="footer-heading"
     >
       <div className="monumental-footer-curtain">
-        {/* CONTINUOUS AURORA GRADIENT */}
+        {/* ===============================
+            CHROMATIC GRADIENT HORIZON
+        =============================== */}
 
         <div className="aurora-gradient" aria-hidden="true" />
 
-        {/* THREE-COLUMN EDITORIAL GRID */}
+        {/* ===============================
+            MAIN EDITORIAL GRID
+        =============================== */}
 
         <div className="monumental-footer-top">
-          {/* ===============================
-              COLUMN 01 — BRAND & CONTACT
-          =============================== */}
+          {/* COLUMN 01 — BRAND & CONTACT */}
 
           <div className="aurora-contact-column">
             <a
@@ -200,8 +191,6 @@ export default function Footer() {
               Contact
             </h2>
 
-            {/* SUBTLE CONTACT INTERACTIONS */}
-
             <div className="aurora-contact-links">
               <ContactLink
                 href={PHONES[0].href}
@@ -223,9 +212,7 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* ===============================
-              COLUMN 02 — MAIN PAGES
-          =============================== */}
+          {/* COLUMN 02 — MAIN PAGES */}
 
           <nav
             className="monumental-footer-navigation"
@@ -248,9 +235,7 @@ export default function Footer() {
             ))}
           </nav>
 
-          {/* ===============================
-              COLUMN 03 — OFFICE
-          =============================== */}
+          {/* COLUMN 03 — OFFICE */}
 
           <div className="monumental-footer-location">
             <p className="aurora-section-label">(OFFICE)</p>
@@ -277,9 +262,9 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* =================================
-            BOTTOM — EDITORIAL EMAIL
-        ================================= */}
+        {/* ===============================
+            BOTTOM EDITORIAL WORDMARK
+        =============================== */}
 
         <div className="monumental-footer-brand">
           <div className="monumental-footer-brand-mask">
