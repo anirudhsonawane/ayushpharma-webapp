@@ -168,13 +168,13 @@
 
   overflow: visible;
 
-  color: var(--about-blue);
+  color: #000000;
 
   transform-origin: center bottom;
 }
 
 .ape-about-wordmark text {
-  fill: var(--about-blue);
+  fill: #000000;
 
   font-family: var(--about-display-font);
   font-size: 218px;
