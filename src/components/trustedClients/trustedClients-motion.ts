@@ -359,7 +359,7 @@ export function useTrustedClientsMotion(
 
         let position = 0;
 
-        let velocity = config.marquee.idleSpeed;
+        let velocity: number = config.marquee.idleSpeed;
 
         let scrollVelocity = 0;
 
