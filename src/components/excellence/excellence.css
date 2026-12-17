@@ -1,0 +1,908 @@
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+
+   EXPERIENCE & EXCELLENCE
+
+   AWSMD EDITORIAL SYSTEM
+========================================= */
+
+.ape-excellence {
+  --excellence-white: #ffffff;
+  --excellence-black: #101010;
+  --excellence-blue: #0b5497;
+  --excellence-pink: #ff2d55;
+  --excellence-muted: #929292;
+  --excellence-divider: #e4e4e4;
+
+  --excellence-display-font: Arial, Helvetica, sans-serif;
+
+  --excellence-body-font: "Soiren", Arial, Helvetica, sans-serif;
+
+  --excellence-italic-font: Georgia, "Times New Roman", serif;
+
+  --excellence-inset: 1.5%;
+
+  --excellence-header-grid: minmax(0, 31.5%) minmax(0, 50%) minmax(0, 18.5%);
+
+  --excellence-stat-grid: minmax(0, 30.5%) minmax(0, 20%) minmax(0, 21%)
+    minmax(0, 28.5%);
+
+  --excellence-top-space: clamp(40px, 3vw, 75px);
+
+  --excellence-bottom-space: clamp(35px, 3vw, 65px);
+
+  --excellence-stat-space: clamp(95px, 7.8vw, 175px);
+
+  position: relative;
+
+  isolation: isolate;
+
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  overflow: clip;
+
+  border: 0;
+
+  background: var(--excellence-white);
+
+  color: var(--excellence-black);
+
+  font-family: var(--excellence-body-font);
+
+  -webkit-font-smoothing: antialiased;
+
+  text-rendering: optimizeLegibility;
+}
+
+/* =========================================
+   LOCAL RESET
+========================================= */
+
+.ape-excellence *,
+.ape-excellence *::before,
+.ape-excellence *::after {
+  box-sizing: border-box;
+}
+
+.ape-excellence h2,
+.ape-excellence p {
+  margin: 0;
+  padding: 0;
+}
+
+.ape-excellence ::selection {
+  background: var(--excellence-blue);
+
+  color: #ffffff;
+}
+
+/* =========================================
+   WHITE EDITORIAL CANVAS
+========================================= */
+
+.ape-excellence-canvas {
+  position: relative;
+
+  width: 100%;
+
+  padding: var(--excellence-top-space) var(--excellence-inset)
+    var(--excellence-bottom-space);
+
+  background: var(--excellence-white);
+}
+
+/* =========================================
+   THREE-COLUMN EDITORIAL HEADER
+========================================= */
+
+.ape-excellence-header {
+  display: grid;
+
+  grid-template-columns: var(--excellence-header-grid);
+
+  align-items: end;
+
+  width: 100%;
+}
+
+.ape-excellence-left,
+.ape-excellence-main,
+.ape-excellence-right {
+  min-width: 0;
+}
+
+.ape-excellence-left {
+  padding-left: 10px;
+
+  padding-bottom: 4px;
+}
+
+.ape-excellence-main {
+  padding-right: 24px;
+}
+
+.ape-excellence-right {
+  padding-bottom: 4px;
+}
+
+/* =========================================
+   GENERAL MASK
+========================================= */
+
+.ape-excellence-mask {
+  display: block;
+
+  overflow: hidden;
+}
+
+/* =========================================
+   EYEBROW
+========================================= */
+
+.ape-excellence-eyebrow {
+  display: block;
+
+  margin-bottom: 12px !important;
+
+  color: #777777;
+
+  font-family: var(--excellence-body-font);
+
+  font-size: clamp(9px, 0.65vw, 13px);
+
+  font-weight: 500;
+
+  line-height: 1.4;
+
+  letter-spacing: 0.08em;
+
+  text-transform: uppercase;
+}
+
+/* =========================================
+   MAIN HEADLINE
+========================================= */
+
+.ape-excellence-headline {
+  display: block;
+
+  color: var(--excellence-black);
+
+  font-family: var(--excellence-display-font);
+
+  font-size: clamp(30px, 2.65vw, 65px);
+
+  font-weight: 400;
+
+  line-height: 0.99;
+
+  letter-spacing: -0.065em;
+}
+
+.ape-excellence-headline-line {
+  display: block;
+
+  padding-bottom: 0.045em;
+}
+
+/* =========================================
+   INDIVIDUAL WORD MASKING
+
+   Protect ascenders and descenders
+   while the word moves vertically.
+========================================= */
+
+.ape-excellence-word-mask {
+  display: inline-block;
+
+  max-width: 100%;
+
+  overflow: hidden;
+
+  vertical-align: baseline;
+
+  padding: 0.12em 0.045em 0.15em;
+
+  margin: -0.12em -0.045em -0.15em;
+}
+
+.ape-excellence-word {
+  display: inline-block;
+
+  transform-origin: center bottom;
+
+  backface-visibility: hidden;
+}
+
+/* =========================================
+   ITALIC TYPOGRAPHIC EMPHASIS
+========================================= */
+
+.ape-excellence-word-italic {
+  color: var(--excellence-blue);
+
+  font-family: var(--excellence-italic-font);
+
+  font-size: 1.035em;
+
+  font-weight: 400;
+
+  font-style: italic;
+
+  letter-spacing: -0.07em;
+}
+
+.ape-excellence-accent {
+  color: var(--excellence-pink);
+}
+
+/* =========================================
+   SUPPORTING DESCRIPTION
+
+   GSAP temporarily changes each word
+   to Venice Blue before returning it
+   to the final muted grey.
+========================================= */
+
+.ape-excellence-description {
+  max-width: 380px;
+
+  color: var(--excellence-muted);
+
+  font-family: var(--excellence-body-font);
+
+  font-size: clamp(12px, 0.86vw, 18px);
+
+  font-weight: 400;
+
+  line-height: 1.4;
+
+  letter-spacing: -0.025em;
+}
+
+/* =========================================
+   DISCOVER EXPERTISE BUTTON
+========================================= */
+
+.ape-excellence-discover {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  min-height: 24px;
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  color: var(--excellence-black);
+
+  font-family: var(--excellence-body-font);
+
+  font-size: clamp(11px, 0.7vw, 14px);
+
+  font-weight: 600;
+
+  line-height: 1.4;
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+  transition: color 0.35s ease;
+}
+
+.ape-excellence-discover-icon {
+  display: grid;
+
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 15px;
+  height: 15px;
+
+  overflow: hidden;
+
+  border-radius: 50%;
+
+  background: var(--excellence-blue);
+
+  color: #ffffff;
+
+  transition:
+    background-color 0.35s ease,
+    transform 0.35s ease;
+}
+
+.ape-excellence-discover-icon svg {
+  display: block;
+
+  width: 10px;
+  height: 10px;
+
+  transition: transform 0.35s ease;
+}
+
+.ape-excellence-discover:hover {
+  color: var(--excellence-blue);
+}
+
+.ape-excellence-discover:hover .ape-excellence-discover-icon {
+  transform: scale(1.12);
+
+  background: var(--excellence-black);
+}
+
+.ape-excellence-discover:hover .ape-excellence-discover-icon svg {
+  transform: translateY(1px);
+}
+
+.ape-excellence-discover:focus-visible {
+  outline: 2px solid var(--excellence-blue);
+
+  outline-offset: 4px;
+}
+
+/* =========================================
+   STATISTICS WRAPPER
+
+   Preserve the large editorial
+   whitespace from the reference.
+========================================= */
+
+.ape-excellence-statistics {
+  position: relative;
+
+  width: 100%;
+
+  margin-top: var(--excellence-stat-space);
+
+  scroll-margin-top: 80px;
+}
+
+/* =========================================
+   SHARED STATISTICS GRID
+========================================= */
+
+.ape-excellence-stat-labels,
+.ape-excellence-stat-values {
+  display: grid;
+
+  grid-template-columns: var(--excellence-stat-grid);
+
+  width: 100%;
+}
+
+/* =========================================
+   STATISTICS LABELS
+========================================= */
+
+.ape-excellence-stat-labels {
+  align-items: end;
+
+  padding-bottom: clamp(13px, 1.2vw, 25px);
+}
+
+.ape-excellence-stat-label {
+  display: block;
+
+  padding-right: 15px;
+
+  color: var(--excellence-muted);
+
+  font-family: var(--excellence-body-font);
+
+  font-size: clamp(10px, 0.68vw, 14px);
+
+  font-weight: 400;
+
+  line-height: 1.4;
+
+  letter-spacing: -0.025em;
+}
+
+/* =========================================
+   HORIZONTAL EDITORIAL DIVIDERS
+========================================= */
+
+.ape-excellence-divider {
+  display: block;
+
+  width: 100%;
+  height: 1px;
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+
+  background: var(--excellence-divider);
+
+  transform-origin: left center;
+}
+
+/* =========================================
+   STATISTICS VALUE ROW
+========================================= */
+
+.ape-excellence-stat-values {
+  align-items: center;
+
+  min-height: clamp(78px, 5.4vw, 115px);
+
+  padding-block: clamp(18px, 1.3vw, 28px);
+}
+
+.ape-excellence-stat {
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+
+  min-width: 0;
+}
+
+/* =========================================
+   SUPPORTING EDITORIAL COPY
+========================================= */
+
+.ape-excellence-stat-intro {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  justify-content: center;
+}
+
+.ape-excellence-stat-outro {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-end;
+
+  justify-content: center;
+
+  margin-left: auto;
+
+  padding-left: 18px;
+
+  text-align: right;
+}
+
+.ape-excellence-stat-copy {
+  display: block;
+
+  color: var(--excellence-black);
+
+  font-family: var(--excellence-body-font);
+
+  font-size: clamp(10px, 0.68vw, 14px);
+
+  font-weight: 500;
+
+  line-height: 1.4;
+
+  letter-spacing: -0.02em;
+}
+
+/* =========================================
+   ROLLING STATISTICS TYPOGRAPHY
+========================================= */
+
+.ape-excellence-number {
+  position: relative;
+
+  display: inline-flex;
+
+  flex-shrink: 0;
+
+  color: var(--excellence-blue);
+
+  font-family: var(--excellence-display-font);
+
+  font-size: clamp(38px, 3vw, 75px);
+
+  font-weight: 500;
+
+  font-variant-numeric: tabular-nums;
+
+  line-height: 1;
+
+  letter-spacing: -0.065em;
+
+  white-space: nowrap;
+}
+
+.ape-excellence-number-visual {
+  display: inline-flex;
+
+  align-items: flex-start;
+
+  line-height: 1;
+}
+
+/* =========================================
+   INDIVIDUAL NUMERIC MASK
+
+   Only one digit can be visible
+   inside each mask at a time.
+========================================= */
+
+.ape-excellence-digit-mask {
+  position: relative;
+
+  display: inline-block;
+
+  width: 0.55em;
+  height: 1em;
+
+  overflow: hidden;
+
+  vertical-align: top;
+}
+
+/* =========================================
+   MECHANICAL NUMBER TRACK
+
+   Each numerical track contains
+   eleven frames.
+
+   Default CSS displays the correct
+   final digit without animation.
+========================================= */
+
+.ape-excellence-digit-track {
+  display: flex;
+
+  flex-direction: column;
+
+  width: 100%;
+
+  transform: translateY(calc(-100% + 1em));
+
+  backface-visibility: hidden;
+}
+
+/* =========================================
+   INDIVIDUAL NUMBER FRAME
+========================================= */
+
+.ape-excellence-digit {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  flex: 0 0 1em;
+
+  width: 100%;
+  height: 1em;
+
+  line-height: 1;
+
+  text-align: center;
+}
+
+/* =========================================
+   STATIC NUMERICAL SYMBOLS
+========================================= */
+
+.ape-excellence-symbol-mask {
+  display: inline-block;
+
+  height: 1em;
+
+  overflow: hidden;
+
+  padding-left: 0.025em;
+}
+
+.ape-excellence-symbol {
+  display: block;
+
+  height: 1em;
+
+  line-height: 1;
+}
+
+/* =========================================
+   MOBILE LABELS
+========================================= */
+
+.ape-excellence-mobile-label {
+  display: none;
+}
+
+/* =========================================
+   SCREEN READER ACCESSIBILITY
+========================================= */
+
+.ape-excellence-sr-only {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  margin: -1px;
+  padding: 0;
+
+  overflow: hidden;
+
+  clip: rect(0, 0, 0, 0);
+
+  white-space: nowrap;
+
+  border: 0;
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 1200px) {
+  .ape-excellence {
+    --excellence-inset: 3%;
+
+    --excellence-header-grid: minmax(0, 27%) minmax(0, 51%) minmax(0, 22%);
+
+    --excellence-stat-grid: minmax(0, 27%) minmax(0, 20%) minmax(0, 20%)
+      minmax(0, 33%);
+  }
+
+  .ape-excellence-headline {
+    font-size: clamp(28px, 3vw, 45px);
+  }
+
+  .ape-excellence-main {
+    padding-right: 18px;
+  }
+
+  .ape-excellence-left {
+    padding-left: 0;
+  }
+
+  .ape-excellence-right {
+    padding-left: 10px;
+  }
+
+  .ape-excellence-number {
+    font-size: clamp(36px, 4vw, 55px);
+  }
+}
+
+/* =========================================
+   SMALL TABLETS
+========================================= */
+
+@media (min-width: 768px) and (max-width: 900px) {
+  .ape-excellence {
+    --excellence-header-grid: minmax(0, 23%) minmax(0, 51%) minmax(0, 26%);
+  }
+
+  .ape-excellence-headline {
+    font-size: clamp(27px, 3.5vw, 35px);
+  }
+
+  .ape-excellence-stat-outro {
+    display: none;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 767px) {
+  .ape-excellence {
+    --excellence-inset: 5%;
+
+    --excellence-top-space: 45px;
+
+    --excellence-bottom-space: 40px;
+
+    --excellence-stat-space: 55px;
+  }
+
+  .ape-excellence-header {
+    grid-template-columns: 1fr;
+
+    align-items: start;
+
+    row-gap: 24px;
+  }
+
+  .ape-excellence-main {
+    grid-row: 1;
+
+    padding: 0;
+  }
+
+  .ape-excellence-right {
+    grid-row: 2;
+
+    padding: 0;
+  }
+
+  .ape-excellence-left {
+    grid-row: 3;
+
+    padding: 0;
+  }
+
+  .ape-excellence-eyebrow {
+    margin-bottom: 15px !important;
+
+    font-size: 10px;
+  }
+
+  .ape-excellence-headline {
+    max-width: 100%;
+
+    font-size: clamp(32px, 7vw, 52px);
+
+    line-height: 1.04;
+
+    letter-spacing: -0.06em;
+  }
+
+  .ape-excellence-headline-line {
+    display: inline;
+  }
+
+  .ape-excellence-headline-line + .ape-excellence-headline-line::before {
+    content: " ";
+  }
+
+  .ape-excellence-description {
+    max-width: 350px;
+
+    font-size: 14px;
+
+    line-height: 1.45;
+  }
+
+  .ape-excellence-discover {
+    min-height: 32px;
+
+    font-size: 12px;
+  }
+
+  .ape-excellence-discover-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* HIDE DESKTOP LABELS */
+
+  .ape-excellence-stat-labels {
+    display: none;
+  }
+
+  /* RESPONSIVE STATISTICS GRID */
+
+  .ape-excellence-stat-values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 30px 15px;
+
+    padding-block: 25px;
+  }
+
+  .ape-excellence-stat {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    justify-content: flex-start;
+
+    gap: 9px;
+  }
+
+  .ape-excellence-stat-intro {
+    grid-column: 1 / -1;
+  }
+
+  .ape-excellence-stat-outro {
+    display: none;
+  }
+
+  .ape-excellence-mobile-label {
+    display: block;
+
+    color: var(--excellence-muted);
+
+    font-family: var(--excellence-body-font);
+
+    font-size: 11px;
+
+    line-height: 1.4;
+  }
+
+  .ape-excellence-number {
+    font-size: clamp(43px, 10vw, 64px);
+  }
+
+  .ape-excellence-stat-copy {
+    font-size: 12px;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE DEVICES
+========================================= */
+
+@media (max-width: 375px) {
+  .ape-excellence-headline {
+    font-size: 31px;
+  }
+
+  .ape-excellence-description {
+    font-size: 13px;
+  }
+
+  .ape-excellence-number {
+    font-size: 43px;
+  }
+
+  .ape-excellence-stat-values {
+    column-gap: 12px;
+  }
+}
+
+/* =========================================
+   TOUCH DEVICE OPTIMISATION
+========================================= */
+
+@media (hover: none) {
+  .ape-excellence-discover:hover .ape-excellence-discover-icon {
+    transform: none;
+
+    background: var(--excellence-blue);
+  }
+
+  .ape-excellence-discover:hover .ape-excellence-discover-icon svg {
+    transform: none;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+
+   All content is displayed in its
+   final state without animation.
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .ape-excellence *,
+  .ape-excellence *::before,
+  .ape-excellence *::after {
+    animation-duration: 0.01ms !important;
+
+    transition-duration: 0.01ms !important;
+
+    scroll-behavior: auto !important;
+  }
+
+  .ape-excellence-digit-track {
+    transform: translateY(calc(-100% + 1em));
+  }
+}
