@@ -1,3 +1,541 @@
+
+/* ===== landingMenu.css ===== */
+
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+   ANIMATED NAVIGATION MENU
+========================================= */
+
+/* =========================================
+   MENU CONTROLS
+========================================= */
+
+.ape-menu {
+  /* Animation */
+
+  --ape-menu-duration: 0.65s;
+  --ape-menu-close-duration: 0.4s;
+
+  --ape-menu-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Hamburger animation controls */
+
+  --ape-hover-duration: 0.45s;
+  --ape-hover-scale: 0.65;
+  --ape-cross-duration: 0.5s;
+
+  /* Button */
+
+  --ape-button-size: 48px;
+  --ape-bar-width: 38px;
+  --ape-bar-height: 1.5px;
+  --ape-bar-gap: 10px;
+
+  /* Panel */
+
+  --ape-panel-width: 440px;
+  --ape-panel-padding: 30px;
+  --ape-panel-background: #17105d;
+  --ape-panel-radius: 4px;
+
+  /* Typography */
+
+  --ape-link-size: 34px;
+  --ape-link-padding: 22px;
+
+  /* Layout */
+
+  position: static;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: flex-end;
+
+  justify-self: end;
+  align-self: center;
+
+  width: max-content;
+  min-width: 0;
+}
+
+/* =========================================
+   HAMBURGER BUTTON
+
+   Explicit reset for Safari
+========================================= */
+
+.landing-page .ape-menu-trigger {
+  position: relative;
+
+  display: block;
+
+  width: var(--ape-button-size);
+  height: var(--ape-button-size);
+
+  min-width: var(--ape-button-size);
+  min-height: var(--ape-button-size);
+
+  flex-shrink: 0;
+
+  padding: 0;
+  margin: 0;
+
+  border: 0;
+  border-radius: 0;
+
+  background: transparent;
+  background-image: none;
+
+  box-shadow: none;
+
+  appearance: none;
+  -webkit-appearance: none;
+
+  color: #ffffff;
+
+  cursor: pointer;
+
+  overflow: visible;
+
+  z-index: 40;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* =========================================
+   HAMBURGER LINES
+
+   Outer element controls positioning
+   and rotation only.
+
+   Inner pseudo-element controls
+   visual scaling independently.
+========================================= */
+
+.ape-menu-bar {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  display: block;
+
+  width: var(--ape-bar-width);
+  height: var(--ape-bar-height);
+
+  background: transparent;
+
+  transform-origin: center center;
+
+  pointer-events: none;
+
+  transition: transform var(--ape-cross-duration) var(--ape-menu-ease);
+}
+
+/* =========================================
+   VISIBLE HAMBURGER LINE
+
+   Permanent right-side anchor prevents
+   horizontal jumping on hover-out.
+========================================= */
+
+.ape-menu-bar::before {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  background-color: #ffffff;
+
+  border-radius: 1px;
+
+  transform: scaleX(1);
+
+  transform-origin: right center;
+
+  pointer-events: none;
+
+  transition: transform var(--ape-hover-duration) var(--ape-menu-ease);
+}
+
+/* =========================================
+   TOP HAMBURGER LINE
+========================================= */
+
+.ape-menu-bar:first-child {
+  transform: translate(-50%, calc(-50% - var(--ape-bar-gap) / 2));
+}
+
+/* =========================================
+   BOTTOM HAMBURGER LINE
+========================================= */
+
+.ape-menu-bar:last-child {
+  transform: translate(-50%, calc(-50% + var(--ape-bar-gap) / 2));
+}
+
+/* =========================================
+   HAMBURGER HOVER
+
+   Only the visible bottom line scales.
+
+   The outer element remains stationary,
+   eliminating position changes and jerks.
+========================================= */
+
+@media (hover: hover) and (pointer: fine) {
+  .ape-menu:not(.is-open)
+    .ape-menu-trigger:hover
+    .ape-menu-bar:last-child::before {
+    transform: scaleX(var(--ape-hover-scale));
+  }
+}
+
+/* =========================================
+   KEYBOARD FOCUS
+========================================= */
+
+.ape-menu:not(.is-open)
+  .ape-menu-trigger:focus-visible
+  .ape-menu-bar:last-child::before {
+  transform: scaleX(var(--ape-hover-scale));
+}
+
+/* =========================================
+   HAMBURGER TO CROSS
+
+   Rotation is applied independently
+   from the hover scaling animation.
+========================================= */
+
+.ape-menu.is-open .ape-menu-bar:first-child {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.ape-menu.is-open .ape-menu-bar:last-child {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* Restore full line width when menu opens */
+
+.ape-menu.is-open .ape-menu-bar::before {
+  transform: scaleX(1);
+}
+
+/* =========================================
+   MENU PANEL — CLOSED STATE
+========================================= */
+
+.ape-menu-panel {
+  position: absolute;
+
+  top: calc(100% + 8px);
+  right: var(--landing-padding, 24px);
+
+  z-index: 35;
+
+  display: flex;
+  flex-direction: column;
+
+  width: min(
+    var(--ape-panel-width),
+    calc(100% - 2 * var(--landing-padding, 24px))
+  );
+
+  max-height: 70vh;
+  max-height: 70svh;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  padding: var(--ape-panel-padding);
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--ape-panel-radius);
+
+  background-color: var(--ape-panel-background);
+
+  color: #ffffff;
+
+  font-family: var(--landing-font);
+
+  opacity: 0;
+  visibility: hidden;
+
+  pointer-events: none;
+
+  transform: translateY(-12px) scale(0.96);
+
+  transform-origin: top right;
+
+  clip-path: inset(0 0 100% 0);
+
+  transition:
+    transform var(--ape-menu-close-duration) var(--ape-menu-ease),
+    opacity var(--ape-menu-close-duration) ease,
+    clip-path var(--ape-menu-close-duration) var(--ape-menu-ease),
+    visibility 0s var(--ape-menu-close-duration);
+}
+
+/* =========================================
+   MENU PANEL — OPEN STATE
+========================================= */
+
+.ape-menu.is-open .ape-menu-panel {
+  opacity: 1;
+  visibility: visible;
+
+  pointer-events: auto;
+
+  transform: translateY(0) scale(1);
+
+  clip-path: inset(0 0 0 0);
+
+  transition:
+    transform var(--ape-menu-duration) var(--ape-menu-ease),
+    opacity 0.4s ease,
+    clip-path var(--ape-menu-duration) var(--ape-menu-ease),
+    visibility 0s;
+}
+
+/* =========================================
+   MENU HEADER
+========================================= */
+
+.ape-menu-heading {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  padding-bottom: 15px;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+
+  font-size: 11px;
+
+  letter-spacing: 0.08em;
+
+  text-transform: uppercase;
+
+  opacity: 0.65;
+}
+
+/* =========================================
+   MENU NAVIGATION LINKS
+========================================= */
+
+.ape-menu-links {
+  display: flex;
+  flex-direction: column;
+}
+
+.ape-menu-link {
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 20px;
+
+  padding: var(--ape-link-padding) 0;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+
+  color: #ffffff;
+
+  text-decoration: none;
+
+  font-family: var(--landing-font);
+  font-size: var(--ape-link-size);
+  font-weight: 400;
+
+  line-height: 1.2;
+
+  opacity: 0;
+
+  transform: translateY(22px);
+
+  transition:
+    transform 0.65s var(--ape-menu-ease),
+    opacity 0.4s ease;
+}
+
+.ape-menu.is-open .ape-menu-link {
+  opacity: 1;
+
+  transform: translateY(0);
+}
+
+/* =========================================
+   MENU LINK INDEX
+========================================= */
+
+.ape-menu-index {
+  flex-shrink: 0;
+
+  font-size: 11px;
+  font-weight: 400;
+
+  opacity: 0.55;
+}
+
+/* =========================================
+   MENU LINK LABEL
+========================================= */
+
+.ape-menu-label {
+  flex: 1;
+
+  min-width: 0;
+
+  transition: transform 0.45s var(--ape-menu-ease);
+}
+
+/* =========================================
+   MENU LINK ARROW
+========================================= */
+
+.ape-menu-arrow {
+  display: block;
+
+  flex-shrink: 0;
+
+  font-family: Arial, sans-serif;
+  font-size: 25px;
+
+  transition:
+    transform 0.45s var(--ape-menu-ease),
+    opacity 0.3s ease;
+
+  opacity: 0.7;
+}
+
+/* =========================================
+   MENU LINK HOVER ANIMATION
+========================================= */
+
+@media (hover: hover) and (pointer: fine) {
+  .ape-menu-link:hover .ape-menu-label {
+    transform: translateX(8px);
+  }
+
+  .ape-menu-link:hover .ape-menu-arrow {
+    transform: translate(4px, -4px);
+
+    opacity: 1;
+  }
+}
+
+.ape-menu-link:focus-visible .ape-menu-label {
+  transform: translateX(8px);
+}
+
+.ape-menu-link:focus-visible .ape-menu-arrow {
+  transform: translate(4px, -4px);
+
+  opacity: 1;
+}
+
+/* =========================================
+   MENU FOOTER
+========================================= */
+
+.ape-menu-footer {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  padding-top: 22px;
+
+  font-size: 10px;
+
+  line-height: 1.4;
+
+  opacity: 0.55;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+  .ape-menu {
+    --ape-button-size: 44px;
+    --ape-bar-width: 32px;
+
+    --ape-panel-width: 400px;
+    --ape-link-size: 30px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+  .ape-menu {
+    --ape-button-size: 44px;
+    --ape-bar-width: 30px;
+    --ape-bar-gap: 9px;
+
+    --ape-panel-padding: 24px;
+
+    --ape-link-size: 27px;
+    --ape-link-padding: 20px;
+  }
+
+  .ape-menu-panel {
+    top: calc(100% + 4px);
+
+    left: var(--landing-padding, 20px);
+    right: var(--landing-padding, 20px);
+
+    width: auto;
+  }
+
+  .ape-menu-link {
+    gap: 14px;
+  }
+
+  .ape-menu-arrow {
+    font-size: 22px;
+  }
+
+  .ape-menu-footer {
+    font-size: 9px;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .ape-menu *,
+  .ape-menu *::before,
+  .ape-menu *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+
+/* ===== landing-pg.css ===== */
+
 /* =========================================
    AYUSH PHARMA & ENGINEERING
    LANDING PAGE
@@ -2254,5 +2792,1550 @@ html.is-loading.is-live-preview .landing-page {
     --experience-number-size: 36px;
 
     --experience-plus-size: 20px;
+  }
+}
+
+
+/* ===== landing-scroll.css ===== */
+
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+
+   GSAP CENTRE-COLLAPSE NAVBAR
+========================================= */
+
+/* =========================================
+   GLOBAL SCROLL NAVBAR CONTROLS
+========================================= */
+
+.landing-page {
+  /* Collapsed capsule dimensions */
+
+  --dock-width: 130px;
+  --dock-height: 49px;
+
+  /* Capsule position */
+
+  --dock-top: 12px;
+  --dock-side-padding: 12px;
+
+  /* Collapsed AP logo */
+
+  --dock-logo-width: 40px;
+
+  /* Capsule appearance */
+
+  --dock-background: #17171d;
+  --dock-radius: 100px;
+
+  /* Dropdown appearance */
+
+  --dock-panel-radius: 16px;
+  --dock-panel-gap: 12px;
+
+  /* Stacking order */
+
+  --dock-z-index: 1000;
+}
+
+/* =========================================
+   NAVBAR PROGRESS
+
+   0 = Original full-width navbar
+   1 = Fully collapsed centre capsule
+========================================= */
+
+.landing-navbar {
+  --dock-progress: 0;
+
+  --dock-base-brand-track: var(--nav-brand-track, 10vw);
+
+  --dock-base-links-track: var(--nav-links-track, 70vw);
+}
+
+/* =========================================
+   EXISTING GSAP BRAND HOVER COMPATIBILITY
+
+   The hover controller animates its own
+   numerical progress independently
+   from the scroll controller.
+========================================= */
+
+.landing-page.landing-gsap-hover .landing-navbar {
+  --dock-base-brand-track: calc(
+    10vw + (var(--brand-expanded-width) - 10vw) * var(--gsap-brand-progress, 0)
+  );
+
+  --dock-base-links-track: calc(
+    70vw - (var(--brand-expanded-width) - 10vw) * var(--gsap-brand-progress, 0)
+  );
+}
+
+/* Preserve the original desktop grid
+   before the scroll controller activates. */
+
+@media (min-width: 901px) {
+  .landing-page.landing-gsap-hover .landing-navbar {
+    grid-template-columns:
+      var(--dock-base-brand-track)
+      minmax(0, var(--dock-base-links-track))
+      minmax(0, 1fr);
+
+    transition: none !important;
+  }
+}
+
+/* =========================================
+   NORMAL WEBSITE STATE
+
+   Do not make the navbar fixed while
+   the original preloader is running.
+
+   This preserves the existing live
+   homepage preview and reveal.
+========================================= */
+
+html:not(.is-loading) .landing-page.landing-scroll-nav-ready {
+  z-index: 2;
+}
+
+/* =========================================
+   FIXED NAVBAR
+
+   The positioning layer remains full
+   width, but only the centre capsule
+   becomes visible after scrolling.
+========================================= */
+
+html:not(.is-loading) .landing-page.landing-scroll-nav-ready .landing-navbar {
+  position: fixed;
+
+  top: calc(var(--dock-top) * var(--dock-progress));
+
+  left: 0;
+  right: 0;
+
+  z-index: var(--dock-z-index);
+
+  width: 100%;
+
+  min-height: calc(var(--dock-height) * var(--dock-progress));
+
+  /* Preserve the original vertical padding
+     and gradually remove it on collapse. */
+
+  padding-block: calc(var(--navbar-padding-y) * (1 - var(--dock-progress)));
+
+  /* =====================================
+     SYMMETRICAL COLLAPSE
+
+     Both sides move towards the exact
+     horizontal centre of the viewport.
+  ===================================== */
+
+  padding-inline: calc(
+    var(--landing-padding) * (1 - var(--dock-progress)) +
+      ((100% - var(--dock-width)) / 2 + var(--dock-side-padding)) *
+      var(--dock-progress)
+  );
+
+  background: transparent;
+
+  overflow: visible;
+
+  pointer-events: none;
+
+  /* GSAP handles all interpolation. */
+
+  transition: none !important;
+}
+
+/* =========================================
+   DESKTOP GRID INTERPOLATION
+
+   Original:
+
+   Logo | Navigation Links | Hamburger
+
+   Collapsed:
+
+   Logo | Hamburger
+========================================= */
+
+@media (min-width: 901px) {
+  html:not(.is-loading) .landing-page.landing-scroll-nav-ready .landing-navbar {
+    grid-template-columns:
+      calc(
+        var(--dock-base-brand-track) * (1 - var(--dock-progress)) +
+          var(--dock-logo-width) * var(--dock-progress)
+      )
+      minmax(0, calc(var(--dock-base-links-track) * (1 - var(--dock-progress))))
+      minmax(0, 1fr);
+
+    column-gap: 0;
+  }
+}
+
+/* =========================================
+   FLOATING CAPSULE BACKGROUND
+
+   The background contracts independently
+   from the invisible positioning layer.
+========================================= */
+
+html:not(.is-loading)
+  .landing-page.landing-scroll-nav-ready
+  .landing-navbar::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  bottom: 0;
+  left: 50%;
+
+  z-index: -1;
+
+  width: calc(100% + (var(--dock-width) - 100%) * var(--dock-progress));
+
+  background-color: var(--dock-background);
+
+  border-radius: calc(var(--dock-radius) * var(--dock-progress));
+
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+
+  opacity: var(--dock-progress);
+
+  transform: translateX(-50%);
+
+  pointer-events: none;
+}
+
+/* =========================================
+   AP LOGO WIDTH
+
+   Gradually reduce the actual logo width
+   without using a scale transform.
+
+   This prevents conflicts with the
+   existing brand hover animation.
+========================================= */
+
+html:not(.is-loading)
+  .landing-page.landing-scroll-nav-ready
+  .landing-navbar
+  .landing-brand-logo {
+  width: calc(
+    var(--logo-width) + (var(--dock-logo-width) - var(--logo-width)) *
+      var(--dock-progress)
+  );
+
+  height: auto;
+
+  transition: none;
+}
+
+/* =========================================
+   RESTORE INTERACTIVE ELEMENTS
+
+   The invisible full-width navbar must
+   not block the website content.
+========================================= */
+
+html:not(.is-loading) .landing-page.landing-scroll-nav-ready .landing-brand,
+html:not(.is-loading) .landing-page.landing-scroll-nav-ready .landing-nav-link,
+html:not(.is-loading) .landing-page.landing-scroll-nav-ready .ape-menu-trigger {
+  pointer-events: auto;
+}
+
+/* =========================================
+   DESKTOP NAVIGATION
+
+   Hide interactive links while collapsed.
+========================================= */
+
+.landing-page.landing-scroll-nav-ready .landing-navigation {
+  min-width: 0;
+
+  transition: none !important;
+}
+
+.landing-page.landing-scroll-nav-ready
+  .landing-nav-is-collapsed
+  .landing-navigation,
+.landing-page.landing-scroll-nav-ready
+  .landing-nav-is-collapsed
+  .landing-nav-link,
+.landing-page.landing-scroll-nav-ready .landing-nav-docking .landing-nav-link {
+  pointer-events: none;
+}
+
+/* =========================================
+   BRAND HOVER — COLLAPSED STATE
+
+   Retain the original Ayush and
+   Pharma & Engineering reveal.
+
+   In the collapsed navbar, display the
+   company name underneath the AP logo
+   rather than across the hamburger.
+========================================= */
+
+.landing-page.landing-scroll-nav-ready
+  .landing-nav-is-collapsed
+  .landing-brand-reveal {
+  top: calc(100% + 16px);
+
+  left: 0;
+
+  z-index: 50;
+
+  gap: 9px;
+
+  padding: 10px 12px;
+
+  transform: none;
+
+  pointer-events: none;
+}
+
+.landing-page.landing-scroll-nav-ready
+  .landing-nav-is-collapsed
+  .landing-brand-reveal::before {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  z-index: -1;
+
+  background: var(--dock-background);
+
+  border-radius: 8px;
+
+  opacity: var(--brand-open, 0);
+
+  transition: opacity 0.2s ease;
+}
+
+/* Smaller brand typography inside tooltip */
+
+.landing-page.landing-scroll-nav-ready
+  .landing-nav-is-collapsed
+  .landing-brand-name {
+  font-size: 21px;
+}
+
+.landing-page.landing-scroll-nav-ready
+  .landing-nav-is-collapsed
+  .landing-brand-subtitle {
+  font-size: 10px;
+}
+
+.landing-page.landing-scroll-nav-ready
+  .landing-nav-is-collapsed
+  .landing-brand-divider {
+  height: 28px;
+}
+
+/* Prevent tooltip from moving across
+   the navbar while docking. */
+
+.landing-page.landing-scroll-nav-ready
+  .landing-nav-docking
+  .landing-brand-reveal {
+  visibility: hidden;
+}
+
+/* Give the expanded menu priority over
+   the brand tooltip. */
+
+.landing-page.landing-scroll-nav-ready
+  .landing-nav-is-collapsed:has(.ape-menu.is-open)
+  .landing-brand-reveal {
+  visibility: hidden;
+}
+
+/* =========================================
+   HAMBURGER MENU
+
+   Keep the existing hamburger size
+   and hover/cross animations.
+========================================= */
+
+.landing-page.landing-scroll-nav-ready .ape-menu {
+  justify-self: end;
+
+  align-self: center;
+
+  min-width: 0;
+}
+
+/* =========================================
+   DROPDOWN MENU POSITION
+
+   Expanded navbar:
+   Original right-aligned dropdown.
+
+   Collapsed navbar:
+   Centre-aligned dropdown.
+
+   The alignment follows the same
+   GSAP scroll progress variable.
+========================================= */
+
+html:not(.is-loading)
+  .landing-page.landing-scroll-nav-ready
+  .landing-navbar
+  .ape-menu-panel {
+  --dock-panel-width: min(
+    var(--ape-panel-width, 440px),
+    calc(100% - 2 * var(--landing-padding))
+  );
+
+  width: var(--dock-panel-width);
+
+  left: auto;
+
+  right: calc(
+    var(--landing-padding) * (1 - var(--dock-progress)) +
+      ((100% - var(--dock-panel-width)) / 2) * var(--dock-progress)
+  );
+
+  top: calc(
+    100% + 8px * (1 - var(--dock-progress)) + var(--dock-panel-gap) *
+      var(--dock-progress)
+  );
+
+  border-radius: calc(
+    var(--ape-panel-radius, 4px) * (1 - var(--dock-progress)) +
+      var(--dock-panel-radius) * var(--dock-progress)
+  );
+
+  transform-origin: calc(100% - 50% * var(--dock-progress)) top;
+}
+
+/* =========================================
+   COLLAPSED DROPDOWN BACKGROUND
+========================================= */
+
+html:not(.is-loading)
+  .landing-page.landing-scroll-nav-ready
+  .landing-nav-is-collapsed
+  .ape-menu-panel {
+  background-color: var(--dock-background);
+}
+
+/* =========================================
+   EXISTING GSAP HOVER COMPATIBILITY
+
+   Prevent CSS transitions from competing
+   with the existing GSAP timelines.
+========================================= */
+
+/* Brand reveal */
+
+.landing-page.landing-gsap-hover .landing-brand-divider,
+.landing-page.landing-gsap-hover .landing-brand-name,
+.landing-page.landing-gsap-hover .landing-brand-subtitle {
+  transition: none !important;
+}
+
+/* Navigation letter roll */
+
+.landing-page.landing-gsap-hover .nav-roll-letter {
+  transition: none !important;
+
+  transition-delay: 0s !important;
+
+  will-change: transform;
+}
+
+/* Navigation underline */
+
+.landing-page.landing-gsap-hover .landing-nav-link::after,
+.landing-page.landing-gsap-hover .landing-nav-link:hover::after,
+.landing-page.landing-gsap-hover .landing-nav-link:focus-visible::after {
+  transform: scaleX(var(--gsap-underline-progress, 0));
+
+  transform-origin: left center;
+
+  transition: none !important;
+}
+
+/* Hamburger bottom line */
+
+.landing-page.landing-gsap-hover
+  .ape-menu
+  .ape-menu-trigger
+  .ape-menu-bar:last-child::before {
+  transform: scaleX(var(--gsap-menu-scale, 1));
+
+  transform-origin: right center;
+
+  transition: none !important;
+}
+
+/* AirFlow Visualisation / Smoke Study */
+
+.landing-page.landing-gsap-hover .landing-service-text {
+  transition: none !important;
+
+  will-change: transform;
+}
+
+.landing-page.landing-gsap-hover .landing-service-switch {
+  pointer-events: auto;
+}
+
+/* Expanded menu link hover */
+
+.landing-page.landing-gsap-hover .ape-menu-label,
+.landing-page.landing-gsap-hover .ape-menu-arrow {
+  transition: none !important;
+
+  will-change: transform;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+  .landing-page {
+    --dock-width: 124px;
+
+    --dock-height: 49px;
+
+    --dock-logo-width: 38px;
+
+    --dock-side-padding: 12px;
+  }
+
+  html:not(.is-loading) .landing-page.landing-scroll-nav-ready .landing-navbar {
+    grid-template-columns:
+      minmax(0, 1fr)
+      auto;
+
+    column-gap: 12px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+  .landing-page {
+    --dock-width: 118px;
+
+    --dock-height: 48px;
+
+    --dock-top: 10px;
+
+    --dock-side-padding: 11px;
+
+    --dock-logo-width: 36px;
+
+    --dock-panel-radius: 12px;
+
+    --dock-panel-gap: 10px;
+  }
+
+  /* Preserve the original full-width
+     mobile menu dropdown. */
+
+  html:not(.is-loading)
+    .landing-page.landing-scroll-nav-ready
+    .landing-navbar
+    .ape-menu-panel {
+    --dock-panel-width: calc(100% - 2 * var(--landing-padding));
+
+    top: calc(
+      100% + 4px * (1 - var(--dock-progress)) + var(--dock-panel-gap) *
+        var(--dock-progress)
+    );
+  }
+
+  /* Centre the collapsed dropdown and
+     limit its width on wider phones. */
+
+  html:not(.is-loading)
+    .landing-page.landing-scroll-nav-ready
+    .landing-nav-is-collapsed
+    .ape-menu-panel {
+    --dock-panel-width: min(340px, calc(100% - 2 * var(--landing-padding)));
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+
+   The GSAP controller also applies
+   the scroll state immediately when
+   reduced motion is enabled.
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-page.landing-scroll-nav-ready .landing-navbar,
+  .landing-page.landing-scroll-nav-ready .landing-navbar::before,
+  .landing-page.landing-scroll-nav-ready .landing-navigation,
+  .landing-page.landing-scroll-nav-ready .landing-brand-logo,
+  .landing-page.landing-scroll-nav-ready .landing-brand-reveal::before {
+    transition: none !important;
+  }
+}
+
+
+/* ===== landing-hero.css ===== */
+
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+
+   ASYMMETRIC EDITORIAL LANDING PAGE
+
+   CONCEPT:
+   BUILT ON EXPERIENCE.
+   DEFINED BY EXCELLENCE.
+
+   HERO FONT: SOIREN
+   WORDMARK FONT: SURGENA
+========================================= */
+
+@font-face {
+  font-family: "Soiren";
+  src: url("/fonts/soiren.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* =========================================
+   01 — MASTER DESIGN CONTROLS
+========================================= */
+
+.landing-page .landing-editorial {
+  /* Global editorial spacing */
+
+  --editorial-inset: 3.5vw;
+  --editorial-cta: #dfff40;
+
+  /* =======================================
+     ASYMMETRIC COMPOSITION CONTROLS
+  ======================================= */
+
+  --editorial-copy-top: 25%;
+  --editorial-copy-left: 48%;
+  --editorial-column-gap: clamp(20px, 2.3vw, 42px);
+  --editorial-row-gap: clamp(22px, 2.6vw, 42px);
+  --editorial-heritage-size: clamp(14px, 1.6vw, 24px);
+  --editorial-headline-size: clamp(22px, 2.65vw, 42px);
+  --editorial-headline-weight: 400;
+  --editorial-headline-leading: 1.2;
+  --editorial-headline-spacing: -0.035em;
+
+  /* =======================================
+     EDITORIAL TYPOGRAPHY
+  ======================================= */
+
+  --editorial-font: "Soiren", Arial, Helvetica, sans-serif;
+
+  /* =======================================
+     ORIGINAL WORDMARK CONFIGURATION
+
+     DO NOT CHANGE
+  ======================================= */
+
+  --wordmark-font: "Surgena", Arial, sans-serif;
+  --wordmark-weight: 400;
+  --wordmark-letter-spacing: -0.045em;
+  --wordmark-size: min(15.2vw, 28svh);
+  --wordmark-bottom: -3%;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+/* =========================================
+   02 — EDITORIAL TYPOGRAPHY
+
+   SOIREN FOR THE EDITORIAL COMPOSITION
+========================================= */
+
+.landing-page .landing-editorial,
+.landing-page .landing-editorial * {
+  font-family: var(--editorial-font) !important;
+}
+
+/* =========================================
+   03 — ORIGINAL INTRO VIEWPORT
+
+   Preserve preloader geometry.
+========================================= */
+
+html.is-loading .landing-page {
+  height: 100svh;
+  min-height: 100svh;
+}
+
+/* =========================================
+   04 — ASYMMETRIC EDITORIAL COMPOSITION
+
+   LEFT COLUMN:
+   Since 2012,
+
+   RIGHT COLUMN:
+   Built on experience.
+   Defined by excellence.
+
+   CTA below the headline.
+========================================= */
+
+.landing-page .landing-editorial-copy {
+  position: absolute;
+  top: var(--editorial-copy-top);
+  left: var(--editorial-copy-left);
+  right: var(--editorial-inset);
+  width: auto;
+  display: grid;
+  grid-template-columns:
+    minmax(max-content, 26%)
+    minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: var(--editorial-column-gap);
+  row-gap: var(--editorial-row-gap);
+  align-items: start;
+  justify-items: start;
+  color: #ffffff;
+  pointer-events: none;
+}
+
+/* =========================================
+   05 — COMPANY HERITAGE
+
+   Since 2012,
+
+   Small, understated editorial typography.
+========================================= */
+
+.landing-page .landing-editorial-eyebrow {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  margin: 0;
+  padding-top: 0.22em;
+  color: #ffffff;
+  font-family: var(--editorial-font) !important;
+  font-size: var(--editorial-heritage-size);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* =========================================
+   06 — MAIN EDITORIAL TAGLINE
+
+   Built on experience.
+   Defined by excellence.
+========================================= */
+
+.landing-page .landing-editorial-headline {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  color: #ffffff;
+  font-family: var(--editorial-font) !important;
+  font-size: var(--editorial-headline-size);
+  font-weight: var(--editorial-headline-weight);
+  line-height: var(--editorial-headline-leading);
+  letter-spacing: var(--editorial-headline-spacing);
+  text-align: left;
+  text-transform: none;
+  text-wrap: normal;
+}
+
+/* =========================================
+   07 — INDIVIDUAL TAGLINE LINES
+
+   Deliberate two-line editorial structure.
+========================================= */
+
+.landing-page .landing-editorial-line {
+  display: block;
+  font-family: inherit !important;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+/* =========================================
+   08 — ORIGINAL CONTACT CTA BASE
+
+   Actual button appearance remains
+   controlled by ctc-button.css.
+========================================= */
+
+.landing-page .landing-editorial-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4em;
+  margin-top: 3.4vw;
+  padding: 1.45vw 2.55vw;
+  border-radius: 999px;
+  background: var(--editorial-cta);
+  color: #101019;
+  font-size: clamp(13px, 1.6vw, 25px);
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+  pointer-events: auto;
+  transition: background-color 0.4s ease;
+}
+
+/* =========================================
+   09 — CTA EDITORIAL PLACEMENT
+
+   Position only.
+
+   Do not modify:
+   - Button colours
+   - Circle indicator
+   - Hover duration
+   - Hover easing
+   - Capsule fill animation
+   - Contact route transition
+========================================= */
+
+.landing-page
+  .landing-editorial
+  .landing-editorial-copy
+  > .landing-editorial-cta {
+  grid-column: 2;
+
+  grid-row: 2;
+
+  justify-self: start;
+
+  align-self: start;
+
+  width: max-content;
+
+  max-width: 100%;
+
+  margin: 0;
+
+  pointer-events: auto;
+}
+
+/* =========================================
+   10 — ORIGINAL CTA FALLBACK STYLING
+
+   Custom CTA styles retain priority.
+========================================= */
+
+.landing-page .landing-editorial-cta span {
+  font-family: Arial, Helvetica, sans-serif !important;
+
+  font-size: 1.25em;
+
+  transition: transform 0.4s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .landing-page .landing-editorial-cta:hover {
+    background: #ffffff;
+  }
+
+  .landing-editorial-cta:hover span {
+    transform: translateX(4px);
+  }
+}
+
+/* =========================================
+   11 — ORIGINAL SCROLL INDICATOR
+
+   Preserve original position.
+========================================= */
+
+.landing-page .landing-editorial-scroll {
+  position: absolute;
+
+  right: var(--editorial-inset);
+
+  bottom: 34%;
+
+  font-size: clamp(12px, 1.4vw, 21px);
+
+  font-weight: 400;
+
+  pointer-events: auto;
+}
+
+/* =========================================
+   12 — ORIGINAL MONUMENTAL WORDMARK
+
+   FONT: SURGENA
+
+   Original size, position and kinetic
+   animation are preserved.
+========================================= */
+
+.landing-page .landing-editorial .landing-kinetic-wordmark {
+  position: absolute;
+
+  left: var(--editorial-inset);
+
+  bottom: var(--wordmark-bottom);
+
+  z-index: 2;
+
+  display: flex;
+
+  align-items: baseline;
+
+  width: max-content;
+
+  max-width: none;
+
+  margin: 0;
+
+  padding: 0;
+
+  color: #ffffff;
+
+  font-family: var(--wordmark-font) !important;
+
+  font-size: var(--wordmark-size);
+
+  font-weight: var(--wordmark-weight);
+
+  font-synthesis: none;
+
+  line-height: 1.15;
+
+  letter-spacing: var(--wordmark-letter-spacing);
+
+  white-space: nowrap;
+
+  transform-origin: center center;
+
+  pointer-events: none;
+}
+
+/* =========================================
+   13 — FORCE SURGENA ON WORDMARK LETTERS
+========================================= */
+
+.landing-page .landing-editorial .landing-kinetic-wordmark * {
+  font-family: var(--wordmark-font) !important;
+
+  font-weight: var(--wordmark-weight);
+
+  font-synthesis: none;
+}
+
+/* =========================================
+   14 — ORIGINAL INDIVIDUAL LETTER MASKS
+========================================= */
+
+.landing-editorial .landing-kinetic-mask {
+  display: inline-flex;
+
+  flex-shrink: 0;
+
+  overflow: hidden;
+
+  padding-block: 0.08em;
+}
+
+/* =========================================
+   15 — ORIGINAL KINETIC LETTERS
+========================================= */
+
+.landing-editorial .landing-kinetic-letter {
+  display: inline-block;
+
+  white-space: pre;
+
+  line-height: inherit;
+
+  letter-spacing: inherit;
+}
+
+/* =========================================
+   16 — PRESERVE GSAP NAVBAR ENTRANCE
+========================================= */
+
+.landing-page:has(.landing-editorial) .landing-navbar {
+  animation: none;
+}
+
+/* =========================================
+   17 — KEYBOARD ACCESSIBILITY
+========================================= */
+
+.landing-page .landing-editorial a:focus-visible {
+  outline: 2px solid #ffffff;
+
+  outline-offset: 5px;
+}
+
+/* =========================================
+   18 — LARGE DESKTOP
+
+   Preserve generous negative space.
+========================================= */
+
+@media (min-width: 1600px) {
+  .landing-page .landing-editorial {
+    --editorial-copy-top: 25%;
+
+    --editorial-copy-left: 49%;
+
+    --editorial-column-gap: 42px;
+
+    --editorial-row-gap: 42px;
+  }
+}
+
+/* =========================================
+   19 — COMPACT DESKTOP
+
+   Give the tagline sufficient width
+   on smaller desktop displays.
+========================================= */
+
+@media (min-width: 901px) and (max-width: 1200px) {
+  .landing-page .landing-editorial {
+    --editorial-copy-left: 43%;
+
+    --editorial-column-gap: 24px;
+
+    --editorial-headline-size: clamp(23px, 2.7vw, 32px);
+
+    --editorial-heritage-size: clamp(14px, 1.6vw, 20px);
+
+    --editorial-row-gap: 28px;
+  }
+}
+
+/* =========================================
+   20 — TABLET
+
+   Maintain asymmetric editorial layout.
+========================================= */
+
+@media (max-width: 900px) {
+  .landing-page .landing-editorial {
+    --editorial-inset: 5vw;
+
+    --editorial-copy-top: 27%;
+
+    --editorial-copy-left: 25%;
+
+    --editorial-column-gap: clamp(16px, 3vw, 28px);
+
+    --editorial-row-gap: 26px;
+
+    --editorial-heritage-size: clamp(14px, 2.3vw, 19px);
+
+    --editorial-headline-size: clamp(24px, 3.8vw, 34px);
+  }
+
+  .landing-page .landing-editorial-copy {
+    grid-template-columns:
+      minmax(max-content, 24%)
+      minmax(0, 1fr);
+  }
+
+  .landing-page .landing-editorial-cta {
+    padding: 16px 24px;
+  }
+
+  .landing-page .landing-editorial-scroll {
+    bottom: 27%;
+  }
+}
+
+/* =========================================
+   21 — MOBILE
+
+   Convert the asymmetric composition
+   into a compact vertical editorial
+   arrangement without reducing
+   wordmark prominence.
+========================================= */
+
+@media (max-width: 600px) {
+  .landing-page .landing-editorial {
+    --editorial-copy-top: 26%;
+
+    --editorial-copy-left: 5vw;
+
+    --editorial-column-gap: 0px;
+
+    --editorial-row-gap: 18px;
+
+    --editorial-heritage-size: 14px;
+
+    --editorial-headline-size: clamp(25px, 7vw, 38px);
+
+    --editorial-headline-leading: 1.18;
+
+    --editorial-headline-spacing: -0.04em;
+
+    /* Original mobile wordmark position */
+
+    --wordmark-bottom: 5%;
+  }
+
+  .landing-page .landing-editorial-copy {
+    grid-template-columns: minmax(0, 1fr);
+
+    grid-template-rows: auto auto auto;
+
+    justify-items: start;
+
+    align-items: start;
+  }
+
+  .landing-page .landing-editorial-eyebrow {
+    grid-column: 1;
+
+    grid-row: 1;
+
+    padding-top: 0;
+  }
+
+  .landing-page .landing-editorial-headline {
+    grid-column: 1;
+
+    grid-row: 2;
+
+    max-width: 100%;
+  }
+
+  .landing-page
+    .landing-editorial
+    .landing-editorial-copy
+    > .landing-editorial-cta {
+    grid-column: 1;
+
+    grid-row: 3;
+
+    margin-top: 6px;
+  }
+
+  .landing-page .landing-editorial-cta {
+    padding: 15px 22px;
+  }
+
+  .landing-page .landing-editorial-scroll {
+    bottom: 17%;
+  }
+}
+
+/* =========================================
+   22 — SHORT DESKTOP / LANDSCAPE
+
+   Prevent overlap with the wordmark
+   on smaller-height displays.
+========================================= */
+
+@media (min-width: 601px) and (max-height: 650px) {
+  .landing-page .landing-editorial {
+    --editorial-copy-top: 23%;
+
+    --editorial-row-gap: 18px;
+
+    --editorial-headline-size: clamp(20px, 4.6svh, 30px);
+
+    --editorial-heritage-size: clamp(12px, 2.8svh, 18px);
+  }
+
+  .landing-page .landing-editorial-scroll {
+    bottom: 34%;
+  }
+}
+
+/* =========================================
+   23 — SHORT MOBILE
+========================================= */
+
+@media (max-width: 600px) and (max-height: 650px) {
+  .landing-page .landing-editorial {
+    --editorial-copy-top: 22%;
+
+    --editorial-row-gap: 12px;
+
+    --editorial-headline-size: clamp(22px, 6.4vw, 30px);
+  }
+
+  .landing-page
+    .landing-editorial
+    .landing-editorial-copy
+    > .landing-editorial-cta {
+    margin-top: 4px;
+  }
+}
+
+/* =========================================
+   24 — REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-editorial-cta,
+  .landing-editorial-cta span {
+    transition: none;
+  }
+}
+
+
+/* ===== ctc-button.css ===== */
+
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+
+   LET'S CONNECT
+   HORIZONTAL CAPSULE REVEAL
+
+   Reference: Creaton
+========================================= */
+
+/* =========================================
+   MASTER BUTTON CONFIGURATION
+========================================= */
+
+.landing-page .landing-editorial button.landing-editorial-cta.ctc-aperture {
+  --connect-background: #dfff40;
+  --connect-hover: #ffffff;
+  --connect-foreground: #080808;
+
+  --connect-enter-duration: 1.1s;
+  --connect-exit-duration: 1s;
+
+  --connect-enter-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --connect-exit-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  position: relative;
+
+  isolation: isolate;
+
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 0.5em;
+
+  width: max-content;
+
+  min-height: 44px;
+
+  padding: 0.67em 0.85em;
+
+  border: 0;
+
+  border-radius: 999px;
+
+  background: var(--connect-background) !important;
+
+  color: var(--connect-foreground);
+
+  font-family: "Soiren", Arial, sans-serif !important;
+
+  font-size: clamp(14px, 1.4vw, 22px);
+
+  font-weight: 500;
+
+  line-height: 1.1;
+
+  letter-spacing: -0.025em;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  appearance: none;
+
+  box-shadow: none;
+
+  cursor: pointer;
+
+  pointer-events: auto;
+
+  transition: none;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* =========================================
+   ANIMATED BLUE CAPSULE
+
+   The original CTA surface is reused.
+
+   Only this layer moves.
+   The button itself remains stationary.
+========================================= */
+
+.landing-page
+  .landing-editorial
+  button.landing-editorial-cta.ctc-aperture
+  .ctc-surface {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 0;
+
+  width: 100%;
+  height: 100%;
+
+  border-radius: inherit;
+
+  background-color: var(--connect-hover);
+
+  transform: translate3d(-101%, 0, 0);
+
+  transition: transform var(--connect-exit-duration) var(--connect-exit-ease);
+
+  pointer-events: none;
+}
+
+/* =========================================
+   BUTTON LABEL
+
+   Remains completely stationary
+   during both animation directions.
+========================================= */
+
+.landing-page
+  .landing-editorial
+  button.landing-editorial-cta.ctc-aperture
+  .ctc-label {
+  position: relative;
+
+  z-index: 2;
+
+  display: inline-block;
+
+  color: var(--connect-foreground);
+
+  font-family: "Soiren", Arial, sans-serif !important;
+
+  font-size: inherit;
+
+  font-weight: inherit;
+
+  line-height: inherit;
+
+  white-space: nowrap;
+
+  transform: none;
+
+  transition: none;
+
+  pointer-events: none;
+}
+
+/* =========================================
+   HOLLOW CIRCLE INDICATOR
+
+   Replaces the existing diagonal arrow.
+
+   The original SVG is hidden.
+   No contact controller changes required.
+========================================= */
+
+.landing-page
+  .landing-editorial
+  button.landing-editorial-cta.ctc-aperture
+  .ctc-icon {
+  position: relative;
+
+  z-index: 2;
+
+  display: grid;
+
+  place-items: center;
+
+  flex: 0 0 0.42em;
+
+  width: 0.42em;
+
+  height: 0.42em;
+
+  aspect-ratio: 1;
+
+  font-size: inherit;
+
+  color: var(--connect-foreground);
+
+  transform: none;
+
+  transition: none;
+
+  pointer-events: none;
+}
+
+/* Disable the previous arrow. */
+
+.landing-page
+  .landing-editorial
+  button.landing-editorial-cta.ctc-aperture
+  .ctc-icon
+  svg {
+  display: none;
+}
+
+/* Draw the new circular outline. */
+
+.landing-page
+  .landing-editorial
+  button.landing-editorial-cta.ctc-aperture
+  .ctc-icon::before {
+  content: "";
+
+  display: block;
+
+  box-sizing: border-box;
+
+  width: 100%;
+  height: 100%;
+
+  border: 1px solid currentColor;
+
+  border-radius: 50%;
+
+  background: transparent;
+
+  pointer-events: none;
+}
+
+/* =========================================
+   DESKTOP HOVER
+
+   Black → Electric Blue
+
+   The rounded blue surface travels
+   horizontally across the button.
+========================================= */
+
+@media (hover: hover) and (pointer: fine) {
+  .landing-page
+    .landing-editorial
+    button.landing-editorial-cta.ctc-aperture:hover {
+    background: var(--connect-background) !important;
+
+    color: var(--connect-foreground);
+  }
+
+  .landing-page
+    .landing-editorial
+    button.landing-editorial-cta.ctc-aperture:hover
+    .ctc-surface {
+    background-color: var(--connect-hover);
+
+    transform: translate3d(0, 0, 0);
+
+    transition-duration: var(--connect-enter-duration);
+
+    transition-timing-function: var(--connect-enter-ease);
+  }
+}
+
+/* =========================================
+   KEYBOARD INTERACTION
+========================================= */
+
+.landing-page
+  .landing-editorial
+  button.landing-editorial-cta.ctc-aperture:focus-visible {
+  outline: 2px solid #ffffff;
+
+  outline-offset: 5px;
+}
+
+.landing-page
+  .landing-editorial
+  button.landing-editorial-cta.ctc-aperture:focus-visible
+  .ctc-surface {
+  background-color: var(--connect-hover);
+
+  transform: translate3d(0, 0, 0);
+
+  transition-duration: var(--connect-enter-duration);
+
+  transition-timing-function: var(--connect-enter-ease);
+}
+
+/* =========================================
+   TOUCH DEVICES
+
+   Prevent sticky hover behaviour.
+========================================= */
+
+@media (hover: none), (pointer: coarse) {
+  .landing-page
+    .landing-editorial
+    button.landing-editorial-cta.ctc-aperture:active
+    .ctc-surface {
+    background-color: var(--connect-hover);
+
+    transform: translate3d(0, 0, 0);
+
+    transition-duration: 0.15s;
+  }
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+  .landing-page .landing-editorial button.landing-editorial-cta.ctc-aperture {
+    font-size: 17px;
+
+    padding: 0.72em 0.9em;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+  .landing-page .landing-editorial button.landing-editorial-cta.ctc-aperture {
+    font-size: 16px;
+
+    min-height: 44px;
+
+    padding: 0.75em 0.95em;
+
+    gap: 0.55em;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-page
+    .landing-editorial
+    button.landing-editorial-cta.ctc-aperture
+    .ctc-surface {
+    transition: none;
   }
 }

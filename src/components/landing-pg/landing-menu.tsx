@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import "./landingMenu.css";
-
 type NavigationItem = {
   label: string;
   href: string;

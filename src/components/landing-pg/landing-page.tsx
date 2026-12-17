@@ -3,14 +3,8 @@ import { useLayoutEffect, useRef } from "react";
 import ContactCTA from "../ctc-form/ctc";
 
 import { LandingMenu } from "./landing-menu";
-import { useLandingHover } from "./landing-hover";
-import { useLandingScroll } from "./landing-scroll";
-
+import { useLandingHover, useLandingScroll } from "./landing-motion";
 import "./landing-pg.css";
-import "./landing-scroll.css";
-import "./landing-hero.css";
-import "../ctc-form/ctc-button.css";
-
 /* =========================================
    AYUSH PHARMA & ENGINEERING
 
