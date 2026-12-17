@@ -4,14 +4,13 @@ import gsap from "gsap";
    AYUSH PHARMA & ENGINEERING
 
    SHARED CTA EXPANSION
-
-   HOME <-> CONTACT
+   INDEPENDENT REVERSE REVEAL
 ========================================= */
 
 export const CONTACT_ROUTE_MOTION = {
   duration: 1.55,
 
-  coverDuration: 0.70,
+  coverDuration: 0.7,
 
   exchangePosition: 0.82,
 
@@ -24,139 +23,99 @@ export const CONTACT_ROUTE_MOTION = {
   ease: "power4.inOut",
 
   letterEase: "power3.out",
+
+  reverse: {
+    coverDuration: 0.32,
+
+    exchangePosition: 0.7,
+
+    exitPosition: 0.85,
+
+    exitDuration: 0.7,
+
+    ease: "power3.inOut",
+  },
 } as const;
 
 export type ContactDestination = "home" | "contact";
 
 interface RouteTransitionOptions {
   destination: ContactDestination;
-
   getOrigin?: () => HTMLElement | null;
-
   onExchange: () => void;
-
   onComplete: () => void;
 }
 
-/* =========================================
-   CANVAS GEOMETRY
-========================================= */
+const FULL_CANVAS = "inset(0px 0px 0px 0px round 0px)";
 
-const FULL_CANVAS =
-  "inset(0px 0px 0px 0px round 0px)";
+/* =========================================
+   CTA GEOMETRY
+========================================= */
 
 function getCapsuleClip(
   curtain: HTMLElement,
-
   origin: HTMLElement | null,
 ): string {
   const viewport = curtain.getBoundingClientRect();
 
-  const width = Math.max(
-    1,
-    viewport.width || window.innerWidth,
-  );
+  const width = Math.max(1, viewport.width || window.innerWidth);
 
-  const height = Math.max(
-    1,
-    viewport.height || window.innerHeight,
-  );
+  const height = Math.max(1, viewport.height || window.innerHeight);
 
   let left = 0;
-
   let top = 0;
-
   let capsuleWidth = 0;
-
   let capsuleHeight = 0;
-
-  /* Measure the actual clicked CTA. */
 
   if (
     origin?.isConnected &&
-    origin.getClientRects().length > 0
+    origin.getClientRects().length > 0 &&
+    getComputedStyle(origin).visibility !== "hidden"
   ) {
     const rect = origin.getBoundingClientRect();
 
-    const x1 = Math.max(
-      0,
-      rect.left - viewport.left,
-    );
+    const x1 = Math.max(0, rect.left - viewport.left);
+    const y1 = Math.max(0, rect.top - viewport.top);
 
-    const y1 = Math.max(
-      0,
-      rect.top - viewport.top,
-    );
+    const x2 = Math.min(width, rect.right - viewport.left);
+    const y2 = Math.min(height, rect.bottom - viewport.top);
 
-    const x2 = Math.min(
-      width,
-      rect.right - viewport.left,
-    );
-
-    const y2 = Math.min(
-      height,
-      rect.bottom - viewport.top,
-    );
-
-    if (
-      x2 - x1 >= 8 &&
-      y2 - y1 >= 8 &&
-      window.getComputedStyle(origin).visibility !== "hidden"
-    ) {
+    if (x2 - x1 >= 8 && y2 - y1 >= 8) {
       left = x1;
-
       top = y1;
 
       capsuleWidth = x2 - x1;
-
       capsuleHeight = y2 - y1;
     }
   }
 
-  /* Fallback for direct contact visits or
-     when the original trigger is offscreen. */
+  /* Fallback for unavailable or offscreen CTA. */
 
   if (!capsuleWidth || !capsuleHeight) {
     capsuleWidth = Math.min(width * 0.52, 240);
-
     capsuleHeight = Math.min(height * 0.12, 54);
 
     left = (width - capsuleWidth) / 2;
-
     top = (height - capsuleHeight) / 2;
   }
 
-  const right = Math.max(
-    0,
-    width - left - capsuleWidth,
-  );
+  const right = Math.max(0, width - left - capsuleWidth);
 
-  const bottom = Math.max(
-    0,
-    height - top - capsuleHeight,
-  );
+  const bottom = Math.max(0, height - top - capsuleHeight);
 
-  const radius =
-    Math.min(capsuleWidth, capsuleHeight) / 2;
+  const radius = Math.min(capsuleWidth, capsuleHeight) / 2;
 
   return (
-    "inset(" +
-    top + "px " +
-    right + "px " +
-    bottom + "px " +
-    left + "px round " +
-    radius + "px)"
+    `inset(${top}px ${right}px ` + `${bottom}px ${left}px round ${radius}px)`
   );
 }
 
 /* =========================================
-   ACCESSIBILITY
+   REDUCED MOTION
 ========================================= */
 
 export function prefersRouteReducedMotion() {
-  return window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /* =========================================
@@ -165,99 +124,71 @@ export function prefersRouteReducedMotion() {
 
 export function playContactRouteTransition(
   curtain: HTMLElement,
-
   options: RouteTransitionOptions,
 ) {
-  const {
-    destination,
-
-    getOrigin,
-
-    onExchange,
-
-    onComplete,
-  } = options;
+  const { destination, getOrigin, onExchange, onComplete } = options;
 
   const config = CONTACT_ROUTE_MOTION;
 
   const returningHome = destination === "home";
 
   curtain.dataset.destination = destination;
+  curtain.dataset.active = "true";
 
   const word = curtain.querySelector<HTMLElement>(
-    '[data-ctc-word="' + destination + '"]',
+    `[data-ctc-word="${destination}"]`,
   );
 
   const letters = word
-    ? Array.from(
-        word.querySelectorAll<HTMLElement>(
-          ".ctc-transition-letter",
-        ),
-      )
+    ? Array.from(word.querySelectorAll<HTMLElement>(".ctc-transition-letter"))
     : [];
 
-  const getOriginClip = () =>
-    getCapsuleClip(
-      curtain,
-      getOrigin?.() ?? null,
-    );
-
   /* =======================================
-     RESET THE PREVIOUS TRANSITION
+     RESET INITIAL GEOMETRY
   ======================================= */
 
   gsap.set(curtain, {
     x: 0,
-
     y: 0,
-
     xPercent: 0,
-
     yPercent: 0,
-
     scale: 1,
-
-    autoAlpha: 1,
-
+    opacity: 0,
+    visibility: "visible",
     clipPath: FULL_CANVAS,
+    force3D: true,
   });
 
   if (word) {
     gsap.set(word, {
       opacity: 0,
-
-      yPercent: 12,
-
-      scale: 0.96,
-
+      yPercent: 18,
+      scale: 0.97,
       transformOrigin: "center center",
     });
   }
 
   gsap.set(letters, {
-    yPercent: 24,
-
+    yPercent: 30,
     opacity: 0,
-
     force3D: true,
   });
 
   /* =======================================
-     SHARED CTA INITIAL STATE
+     FORWARD TRANSITION
+
+     Actual CTA geometry is used only
+     while entering the contact page.
   ======================================= */
 
-  gsap.set(curtain, {
-    clipPath: returningHome
-      ? FULL_CANVAS
-      : getOriginClip(),
-
-    opacity: 0,
-
-    visibility: "visible",
-  });
+  if (!returningHome) {
+    gsap.set(curtain, {
+      clipPath: getCapsuleClip(curtain, getOrigin?.() ?? null),
+    });
+  }
 
   /* =======================================
-     MASTER GSAP TIMELINE
+     MASTER TIMELINE
   ======================================= */
 
   const timeline = gsap.timeline({
@@ -268,187 +199,172 @@ export function playContactRouteTransition(
     },
 
     onComplete: () => {
-      gsap.set(curtain, {
-        autoAlpha: 0,
-
-        clipPath: FULL_CANVAS,
-      });
+      resetContactRouteTransition(curtain);
 
       onComplete();
     },
   });
 
   /* =======================================
-     PHASE 01 — EXPAND THE ACTUAL CTA
-
-     Forward:
-     Button -> full viewport
-
-     Reverse:
-     White canvas covers Contact
+     HOME -> CONTACT
   ======================================= */
 
   if (!returningHome) {
+    timeline.to(
+      curtain,
+      {
+        opacity: 1,
+        duration: 0.14,
+        ease: "power2.out",
+      },
+      0,
+    );
+
     timeline.to(
       curtain,
       {
         clipPath: FULL_CANVAS,
-
         duration: config.coverDuration,
-
-        ease: config.ease,
       },
       0,
     );
 
-    timeline.to(
-      curtain,
-      {
-        opacity: 1,
+    if (word) {
+      timeline.to(
+        word,
+        {
+          opacity: 1,
+          yPercent: 0,
+          scale: 1,
+          duration: 0.45,
+          ease: config.letterEase,
+        },
+        0.29,
+      );
+    }
 
-        duration: 0.14,
+    if (letters.length) {
+      timeline.to(
+        letters,
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.34,
+          stagger: config.letterStagger,
+          ease: config.letterEase,
+        },
+        0.3,
+      );
+    }
 
-        ease: "power2.out",
-      },
-      0,
-    );
-  } else {
-    timeline.to(
-      curtain,
-      {
-        opacity: 1,
+    /* Exchange the page while covered. */
 
-        duration: 0.35,
+    timeline.call(onExchange, [], config.exchangePosition);
 
-        ease: "power2.inOut",
-      },
-      0,
-    );
-  }
+    if (word) {
+      timeline.to(
+        word,
+        {
+          yPercent: -25,
+          opacity: 0,
+          scale: 1.025,
+          duration: 0.42,
+          ease: "power3.inOut",
+        },
+        config.exitPosition,
+      );
+    }
 
-  /* =======================================
-     PHASE 02 — MONUMENTAL TYPOGRAPHY
-  ======================================= */
-
-  if (word) {
-    timeline.to(
-      word,
-      {
-        opacity: 1,
-
-        yPercent: 0,
-
-        scale: 1,
-
-        duration: 0.45,
-
-        ease: "power3.out",
-      },
-      0.29,
-    );
-  }
-
-  if (letters.length) {
-    timeline.to(
-      letters,
-      {
-        yPercent: 0,
-
-        opacity: 1,
-
-        duration: 0.34,
-
-        stagger: config.letterStagger,
-
-        ease: config.letterEase,
-      },
-      0.30,
-    );
-  }
-
-  /* =======================================
-     PHASE 03 — EXCHANGE ROUTE
-
-     Both pages are concealed behind the
-     fully expanded transition surface.
-  ======================================= */
-
-  timeline.call(
-    onExchange,
-
-    [],
-
-    config.exchangePosition,
-  );
-
-  /* =======================================
-     PHASE 04 — TYPOGRAPHY EXIT
-  ======================================= */
-
-  if (word) {
-    timeline.to(
-      word,
-      {
-        yPercent: -24,
-
-        scale: 1.025,
-
-        opacity: 0,
-
-        duration: 0.42,
-
-        ease: "power3.inOut",
-      },
-      config.exitPosition,
-    );
-  }
-
-  /* =======================================
-     PHASE 05 — DESTINATION REVEAL
-  ======================================= */
-
-  if (!returningHome) {
-    /* Seamless white-to-white handoff. */
+    /* White-to-white contact reveal. */
 
     timeline.to(
       curtain,
       {
         opacity: 0,
-
         duration: config.exitDuration,
-
         ease: "power2.inOut",
       },
       config.exitPosition,
     );
   } else {
-    /* Contract into the original CTA.
 
-       Geometry is measured again after
-       the homepage has been restored. */
+  /* =======================================
+     CONTACT -> HOME
+
+     INDEPENDENT FULL-SCREEN REVEAL
+
+     No button geometry.
+     No capsule contraction.
+     No settling into the original CTA.
+  ======================================= */
+    const reverse = config.reverse;
 
     timeline.to(
       curtain,
       {
-        clipPath: getOriginClip,
-
-        duration: config.exitDuration,
-
-        ease: config.ease,
+        opacity: 1,
+        duration: reverse.coverDuration,
+        ease: "power2.inOut",
       },
-      config.exitPosition,
+      0,
     );
 
+    if (word) {
+      timeline.to(
+        word,
+        {
+          opacity: 1,
+          yPercent: 0,
+          scale: 1,
+          duration: 0.42,
+          ease: "power3.out",
+        },
+        0.12,
+      );
+    }
+
+    if (letters.length) {
+      timeline.to(
+        letters,
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.34,
+          stagger: 0.035,
+          ease: "power3.out",
+        },
+        0.14,
+      );
+    }
+
+    /* Restore homepage behind white canvas. */
+
+    timeline.call(onExchange, [], reverse.exchangePosition);
+
+    if (word) {
+      timeline.to(
+        word,
+        {
+          yPercent: -18,
+          opacity: 0,
+          duration: 0.38,
+          ease: "power3.inOut",
+        },
+        reverse.exitPosition,
+      );
+    }
+
+    /* Full-screen upward architectural wipe. */
+
     timeline.to(
       curtain,
       {
-        opacity: 0,
-
-        duration: 0.15,
-
-        ease: "power2.out",
+        yPercent: -101,
+        duration: reverse.exitDuration,
+        ease: reverse.ease,
+        force3D: true,
       },
-      config.duration - 0.15,
+      reverse.exitPosition,
     );
   }
 
@@ -458,42 +374,31 @@ export function playContactRouteTransition(
 }
 
 /* =========================================
-   COMPLETE CLEANUP
+   TRANSITION CLEANUP
 ========================================= */
 
-export function resetContactRouteTransition(
-  curtain: HTMLElement,
-) {
+export function resetContactRouteTransition(curtain: HTMLElement) {
   gsap.killTweensOf(curtain);
 
-  gsap.killTweensOf(
-    curtain.querySelectorAll(
-      ".ctc-transition-word, .ctc-transition-letter",
-    ),
+  const typography = curtain.querySelectorAll(
+    ".ctc-transition-word, .ctc-transition-letter",
   );
+
+  gsap.killTweensOf(typography);
 
   gsap.set(curtain, {
     autoAlpha: 0,
-
     clipPath: FULL_CANVAS,
-
     x: 0,
-
     y: 0,
-
     xPercent: 0,
-
     yPercent: 0,
-
     scale: 1,
   });
 
-  gsap.set(
-    curtain.querySelectorAll(
-      ".ctc-transition-word, .ctc-transition-letter",
-    ),
-    {
-      clearProps: "transform,opacity",
-    },
-  );
+  gsap.set(typography, {
+    clearProps: "transform,opacity",
+  });
+
+  delete curtain.dataset.active;
 }
