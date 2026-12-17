@@ -1,0 +1,787 @@
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+
+   ABOUT US — EDITORIAL EXPERIENCE
+
+   DESIGN SYSTEM:
+   MONUMENTAL TYPOGRAPHY
+   ASYMMETRIC EDITORIAL GRID
+   POLAROID PORTRAIT
+   PURE WHITE CANVAS
+========================================= */
+
+/* =========================================
+   01 — MASTER DESIGN CONTROLS
+========================================= */
+
+.ape-about {
+  /* Brand colours */
+
+  --about-blue: #0b5497;
+  --about-white: #ffffff;
+  --about-black: #101010;
+  --about-pink: #ff2d55;
+  --about-muted: #646464;
+
+  /* Typography */
+
+  --about-display-font: "Arial Black", Arial, Helvetica, sans-serif;
+
+  --about-editorial-font: "Soiren", Arial, Helvetica, sans-serif;
+
+  --about-handwritten-font:
+    "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive;
+
+  /* Canvas spacing */
+
+  --about-title-inset: 6%;
+  --about-page-inset: 3%;
+  --about-editorial-inset: 19%;
+
+  --about-top-space: clamp(90px, 8vw, 130px);
+  --about-bottom-space: clamp(50px, 7vw, 110px);
+
+  /* Editorial headline */
+
+  --about-headline-size: clamp(30px, 3.85vw, 76px);
+  --about-headline-leading: 0.98;
+  --about-headline-tracking: -0.065em;
+
+  /* Company introduction */
+
+  --about-story-gap: 9vw;
+  --about-story-top: clamp(75px, 7vw, 140px);
+
+  --about-copy-size: clamp(15px, 1.17vw, 22px);
+  --about-copy-leading: 1.4;
+  --about-paragraph-gap: 1.2em;
+
+  /* Portrait */
+
+  --about-polaroid-background: #ededf1;
+  --about-polaroid-padding: 5.5%;
+  --about-polaroid-bottom: 21%;
+  --about-polaroid-rotation: -1deg;
+
+  /* General layout */
+
+  position: relative;
+
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  background: var(--about-white);
+  color: var(--about-black);
+
+  font-family: var(--about-editorial-font);
+
+  overflow: clip;
+
+  scroll-margin-top: 0;
+
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* =========================================
+   02 — LOCAL RESET
+========================================= */
+
+.ape-about *,
+.ape-about *::before,
+.ape-about *::after {
+  box-sizing: border-box;
+}
+
+.ape-about h2,
+.ape-about h3,
+.ape-about p,
+.ape-about figure,
+.ape-about dl,
+.ape-about dd {
+  margin: 0;
+}
+
+.ape-about img {
+  display: block;
+
+  width: 100%;
+  max-width: 100%;
+}
+
+.ape-about ::selection {
+  background: var(--about-blue);
+  color: var(--about-white);
+}
+
+/* =========================================
+   03 — WHITE EDITORIAL CANVAS
+========================================= */
+
+.ape-about-canvas {
+  position: relative;
+
+  width: 100%;
+
+  padding-top: var(--about-top-space);
+  padding-bottom: var(--about-bottom-space);
+
+  background: var(--about-white);
+}
+
+/* =========================================
+   04 — MONUMENTAL ABOUT TYPOGRAPHY
+
+   Preserve the reference's wide,
+   heavyweight uppercase composition.
+
+   The outer element is the mask.
+   GSAP controls the SVG inside it.
+========================================= */
+
+.ape-about .ape-about-title {
+  position: relative;
+
+  display: block;
+
+  width: calc(100% - 2 * var(--about-title-inset));
+
+  margin-inline: auto;
+
+  padding: 0;
+
+  line-height: 1;
+
+  overflow: hidden;
+}
+
+.ape-about-wordmark {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  overflow: visible;
+
+  color: var(--about-blue);
+
+  transform-origin: center bottom;
+}
+
+.ape-about-wordmark text {
+  fill: var(--about-blue);
+
+  font-family: var(--about-display-font);
+  font-size: 218px;
+  font-weight: 900;
+
+  letter-spacing: -0.055em;
+}
+
+/* =========================================
+   05 — PRIMARY EDITORIAL INTRODUCTION
+========================================= */
+
+.ape-about-introduction {
+  position: relative;
+
+  display: block;
+
+  width: 100%;
+
+  margin-top: clamp(24px, 3.2vw, 58px);
+
+  padding-left: var(--about-editorial-inset);
+  padding-right: 7%;
+}
+
+/* =========================================
+   SMALL LEFT-HAND SECTION LABEL
+========================================= */
+
+.ape-about-section-label {
+  position: absolute;
+
+  top: 0.65em;
+  left: var(--about-page-inset);
+
+  display: inline-block;
+
+  color: var(--about-pink);
+
+  font-family: var(--about-editorial-font);
+  font-size: clamp(9px, 0.72vw, 13px);
+  font-weight: 500;
+
+  line-height: 1;
+
+  letter-spacing: 0.035em;
+
+  white-space: nowrap;
+}
+
+/* =========================================
+   FOUR-LINE EDITORIAL HEADLINE
+========================================= */
+
+.ape-about .ape-about-headline {
+  display: block;
+
+  width: 100%;
+
+  color: var(--about-black);
+
+  font-family: var(--about-editorial-font);
+  font-size: var(--about-headline-size);
+  font-weight: 700;
+
+  line-height: var(--about-headline-leading);
+
+  letter-spacing: var(--about-headline-tracking);
+}
+
+/* =========================================
+   INDEPENDENT LINE MASKS
+
+   No fading.
+   No individual letter bounce.
+
+   Each line rises from its own mask.
+========================================= */
+
+.ape-about-headline-mask {
+  display: block;
+
+  padding-top: 0.035em;
+  padding-bottom: 0.075em;
+
+  overflow: hidden;
+}
+
+.ape-about-headline-line {
+  display: block;
+
+  transform-origin: left bottom;
+}
+
+.ape-about-accent {
+  color: var(--about-pink);
+}
+
+/* =========================================
+   06 — ASYMMETRIC STORY GRID
+
+   LEFT:
+   Company introduction.
+
+   RIGHT:
+   Polaroid founder portrait.
+
+   Both remain aligned to the reference.
+========================================= */
+
+.ape-about-story {
+  position: relative;
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 32vw)
+    minmax(0, 23vw);
+
+  align-items: start;
+
+  column-gap: var(--about-story-gap);
+
+  margin-top: var(--about-story-top);
+  margin-left: var(--about-editorial-inset);
+  margin-right: 8%;
+}
+
+/* =========================================
+   07 — COMPANY EDITORIAL COPY
+========================================= */
+
+.ape-about-company-copy {
+  position: relative;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: var(--about-paragraph-gap);
+
+  min-width: 0;
+
+  font-family: var(--about-editorial-font);
+
+  font-size: var(--about-copy-size);
+  font-weight: 400;
+
+  line-height: var(--about-copy-leading);
+
+  letter-spacing: -0.025em;
+
+  color: var(--about-black);
+}
+
+/* =========================================
+   PARAGRAPH REVEAL MASKS
+========================================= */
+
+.ape-about-paragraph-mask {
+  display: block;
+
+  overflow: hidden;
+}
+
+.ape-about-paragraph {
+  display: block;
+
+  width: 100%;
+
+  font-size: inherit;
+  line-height: inherit;
+
+  text-wrap: pretty;
+}
+
+.ape-about-paragraph-emphasis {
+  font-weight: 600;
+}
+
+/* =========================================
+   08 — FOUNDER PROFILE
+========================================= */
+
+.ape-about-founder {
+  position: relative;
+
+  display: block;
+
+  min-width: 0;
+  width: 100%;
+
+  scroll-margin-top: 90px;
+}
+
+/* =========================================
+   FOUNDER REVEAL MASK
+
+   Additional internal padding prevents
+   the rotated photograph from clipping.
+========================================= */
+
+.ape-about-founder-mask {
+  position: relative;
+
+  width: 100%;
+
+  padding: 3.5%;
+
+  overflow: hidden;
+}
+
+/* =========================================
+   POLAROID PHOTOGRAPH FRAME
+========================================= */
+
+.ape-about-polaroid {
+  position: relative;
+
+  width: 100%;
+
+  padding: var(--about-polaroid-padding);
+  padding-bottom: var(--about-polaroid-bottom);
+
+  background: var(--about-polaroid-background);
+
+  border: 1px solid rgba(16, 16, 16, 0.045);
+
+  box-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.07),
+    1px 4px 9px rgba(0, 0, 0, 0.035);
+
+  transform: rotate(var(--about-polaroid-rotation));
+
+  transform-origin: center center;
+}
+
+/* =========================================
+   PORTRAIT IMAGE
+========================================= */
+
+.ape-about-founder-image {
+  position: relative;
+
+  width: 100%;
+
+  aspect-ratio: 0.93;
+
+  background: #dfe5eb;
+
+  overflow: hidden;
+
+  isolation: isolate;
+}
+
+.ape-about-founder-image img {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center 25%;
+
+  filter: grayscale(1) contrast(1.04);
+
+  user-select: none;
+
+  -webkit-user-drag: none;
+}
+
+/* =========================================
+   SUBTLE BRAND-COLOUR PORTRAIT TREATMENT
+========================================= */
+
+.ape-about-founder-image::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 1;
+
+  background: var(--about-blue);
+
+  mix-blend-mode: color;
+
+  opacity: 0.25;
+
+  pointer-events: none;
+}
+
+/* =========================================
+   09 — HANDWRITTEN FOUNDER INFORMATION
+========================================= */
+
+.ape-about-founder-details {
+  position: relative;
+
+  width: 94%;
+
+  margin-inline: auto;
+
+  margin-top: clamp(14px, 1.6vw, 30px);
+}
+
+.ape-about-detail-list {
+  display: flex;
+
+  flex-direction: column;
+
+  width: 100%;
+}
+
+.ape-about-detail-row {
+  position: relative;
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(45px, 25%)
+    minmax(0, 1fr);
+
+  align-items: baseline;
+
+  column-gap: 7px;
+
+  padding-block: clamp(7px, 0.7vw, 13px);
+
+  border-bottom: 1px solid rgba(16, 16, 16, 0.22);
+
+  overflow: hidden;
+}
+
+.ape-about-detail-label {
+  color: var(--about-black);
+
+  font-family: var(--about-editorial-font);
+  font-size: clamp(8px, 0.65vw, 12px);
+  font-weight: 500;
+
+  line-height: 1.2;
+
+  letter-spacing: 0.025em;
+
+  text-transform: uppercase;
+}
+
+.ape-about-detail-value-mask {
+  display: block;
+
+  min-width: 0;
+
+  overflow: hidden;
+}
+
+.ape-about-detail-value {
+  display: block;
+
+  color: var(--about-blue);
+
+  font-family: var(--about-handwritten-font);
+  font-size: clamp(16px, 1.8vw, 34px);
+  font-weight: 400;
+
+  font-style: italic;
+
+  line-height: 1.22;
+
+  letter-spacing: -0.035em;
+}
+
+/* =========================================
+   10 — FULL-WIDTH EDITORIAL PHOTOGRAPH
+
+   Natural scrolling.
+   No pinned photographic section.
+========================================= */
+
+.ape-about .ape-about-editorial-image {
+  position: relative;
+
+  display: block;
+
+  width: calc(100% - 2 * var(--about-page-inset));
+
+  margin-top: clamp(70px, 8vw, 150px);
+  margin-inline: auto;
+
+  background: transparent;
+}
+
+.ape-about-editorial-image-mask {
+  position: relative;
+
+  width: 100%;
+
+  aspect-ratio: 2.15;
+
+  overflow: hidden;
+
+  background: #e5eaf0;
+}
+
+.ape-about-editorial-photo {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+
+  transform-origin: center center;
+
+  user-select: none;
+
+  -webkit-user-drag: none;
+}
+
+/* =========================================
+   11 — ACCESSIBILITY
+========================================= */
+
+.ape-about-sr-only {
+  position: absolute !important;
+
+  width: 1px !important;
+  height: 1px !important;
+
+  padding: 0 !important;
+  margin: -1px !important;
+
+  overflow: hidden !important;
+
+  clip: rect(0, 0, 0, 0) !important;
+
+  white-space: nowrap !important;
+
+  border: 0 !important;
+}
+
+/* =========================================
+   12 — TABLET EXPERIENCE
+========================================= */
+
+@media (max-width: 1024px) {
+  .ape-about {
+    --about-title-inset: 5%;
+    --about-editorial-inset: 15%;
+    --about-page-inset: 4%;
+
+    --about-headline-size: clamp(28px, 4.25vw, 48px);
+
+    --about-story-gap: 7vw;
+
+    --about-copy-size: clamp(15px, 1.65vw, 18px);
+
+    --about-story-top: 65px;
+  }
+
+  .ape-about-story {
+    grid-template-columns:
+      minmax(0, 37vw)
+      minmax(0, 28vw);
+
+    margin-right: 7%;
+  }
+
+  .ape-about-detail-row {
+    grid-template-columns:
+      minmax(38px, 25%)
+      minmax(0, 1fr);
+  }
+}
+
+/* =========================================
+   13 — MOBILE EDITORIAL EXPERIENCE
+
+   Preserve the typography hierarchy.
+
+   Stack the story and portrait naturally
+   rather than shrinking the desktop grid
+   into unreadable columns.
+========================================= */
+
+@media (max-width: 600px) {
+  .ape-about {
+    --about-title-inset: 4%;
+    --about-page-inset: 5%;
+    --about-editorial-inset: 7%;
+
+    --about-top-space: 88px;
+    --about-bottom-space: 45px;
+
+    --about-headline-size: clamp(27px, 6.4vw, 38px);
+
+    --about-headline-leading: 1.02;
+    --about-headline-tracking: -0.055em;
+
+    --about-copy-size: 16px;
+    --about-copy-leading: 1.5;
+
+    --about-story-top: 45px;
+    --about-story-gap: 38px;
+  }
+
+  .ape-about-introduction {
+    margin-top: 24px;
+
+    padding-left: var(--about-editorial-inset);
+    padding-right: 6%;
+  }
+
+  .ape-about-section-label {
+    position: relative;
+
+    top: auto;
+    left: auto;
+
+    display: block;
+
+    margin-bottom: 17px;
+
+    font-size: 10px;
+  }
+
+  .ape-about-story {
+    grid-template-columns: minmax(0, 1fr);
+
+    row-gap: var(--about-story-gap);
+
+    margin-left: var(--about-editorial-inset);
+    margin-right: var(--about-editorial-inset);
+  }
+
+  .ape-about-company-copy {
+    max-width: 440px;
+  }
+
+  .ape-about-founder {
+    width: min(74%, 300px);
+
+    justify-self: end;
+
+    margin-right: 3%;
+  }
+
+  .ape-about-detail-value {
+    font-size: clamp(18px, 4.8vw, 26px);
+  }
+
+  .ape-about-detail-label {
+    font-size: 9px;
+  }
+
+  .ape-about .ape-about-editorial-image {
+    margin-top: 55px;
+  }
+
+  .ape-about-editorial-image-mask {
+    aspect-ratio: 1.35;
+  }
+}
+
+/* =========================================
+   14 — SMALL MOBILE DEVICES
+========================================= */
+
+@media (max-width: 360px) {
+  .ape-about {
+    --about-headline-size: 25px;
+    --about-copy-size: 15px;
+  }
+
+  .ape-about-founder {
+    width: 85%;
+  }
+
+  .ape-about-detail-value {
+    font-size: 18px;
+  }
+}
+
+/* =========================================
+   15 — REDUCED MOTION
+
+   All information remains visible.
+   No hidden animation-dependent content.
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .ape-about-wordmark,
+  .ape-about-headline-line,
+  .ape-about-paragraph,
+  .ape-about-founder-mask,
+  .ape-about-detail-row,
+  .ape-about-detail-value,
+  .ape-about-editorial-image-mask,
+  .ape-about-editorial-photo,
+  .ape-about-section-label {
+    transform: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+}
