@@ -1,6 +1,9 @@
 import { useRef } from "react";
+
 import type { MouseEvent } from "react";
+
 import { useFooterMotion } from "./footer-motion";
+
 import "./footerStyle.css";
 
 /* =========================================
