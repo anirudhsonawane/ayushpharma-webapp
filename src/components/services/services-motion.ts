@@ -10,7 +10,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 /* =========================================
    AYUSH PHARMA & ENGINEERING
-   SERVICES — EDITORIAL MOTION CONTROLLER
+
+   SERVICES MOTION SYSTEM
+   07 — SEQUENTIAL INK REVEAL
 ========================================= */
 
 export const SERVICES_MOTION = {
@@ -20,14 +22,14 @@ export const SERVICES_MOTION = {
 
   wordmark: {
     start: "top 98%",
-    end: "top 20%",
-    travel: 120,
-    duration: 1.3,
+    end: "top 25%",
+    travel: 115,
+    duration: 1.4,
   },
 
   introduction: {
     start: "top 98%",
-    end: "top 65%",
+    end: "top 60%",
     travel: 110,
     duration: 0.8,
     stagger: 0.095,
@@ -35,35 +37,47 @@ export const SERVICES_MOTION = {
 
   service: {
     start: "top 98%",
-    end: "top 40%",
-    mobileEnd: "top 32%",
+    end: "top 30%",
+    mobileEnd: "top 20%",
+    duration: 1.8,
     travel: 115,
-    duration: 0.9,
+  },
+
+  divider: {
+    position: 0,
+    duration: 0.55,
+  },
+
+  number: {
+    position: 0.18,
+    duration: 0.55,
+  },
+
+  heading: {
+    position: 0.35,
+    duration: 0.65,
     stagger: 0.095,
   },
 
   image: {
+    position: 0.65,
+    duration: 0.8,
     scale: 1.12,
-    duration: 1.2,
-  },
-
-  divider: {
-    duration: 0.65,
   },
 
   details: {
-    start: "top 98%",
-    end: "top 72%",
-    travel: 110,
-    duration: 0.7,
+    position: 1.05,
+    duration: 0.525,
     stagger: 0.075,
   },
 } as const;
 
+/* =========================================
+   CINEMATIC MASK CONFIGURATION
+========================================= */
+
 const MASKS = {
   visible: "inset(0% 0% 0% 0%)",
-
-  hiddenFromBottom: "inset(0% 0% 100% 0%)",
 
   hiddenFromRight: "inset(0% 100% 0% 0%)",
 } as const;
@@ -128,7 +142,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
 
         /* =================================
            PHASE 01
-           MONUMENTAL SERVICES WORDMARK
+           MONUMENTAL WORDMARK ENTRY
         ================================= */
 
         const title = section.querySelector<HTMLElement>(".ape-services-title");
@@ -173,7 +187,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
 
         /* =================================
            PHASE 02
-           INTRODUCTION REVEAL
+           INTRODUCTION INK REVEAL
         ================================= */
 
         const introduction = section.querySelector<HTMLElement>(
@@ -230,7 +244,15 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
 
         /* =================================
            PHASE 03
-           INDIVIDUAL SERVICE ROWS
+           SEQUENTIAL INK REVEAL
+
+           One master timeline per service.
+
+           01 — Divider
+           02 — Number
+           03 — Typography
+           04 — Photograph
+           05 — Details
         ================================= */
 
         const rows = Array.from(
@@ -241,26 +263,20 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
           const serviceNumber =
             row.querySelector<HTMLElement>(".ape-service-index");
 
-          const header = row.querySelector<HTMLElement>(".ape-service-header");
-
           const headingLines = Array.from(
             row.querySelectorAll<HTMLElement>(".ape-service-heading-line"),
-          );
-
-          const image = row.querySelector<HTMLImageElement>(
-            ".ape-service-image img",
           );
 
           const imageMask = row.querySelector<HTMLElement>(
             ".ape-service-image-mask",
           );
 
-          const divider = row.querySelector<HTMLElement>(
-            ".ape-service-divider",
+          const image = row.querySelector<HTMLImageElement>(
+            ".ape-service-image img",
           );
 
-          const details = row.querySelector<HTMLElement>(
-            ".ape-service-details",
+          const divider = row.querySelector<HTMLElement>(
+            ".ape-service-divider",
           );
 
           const detailItems = Array.from(
@@ -268,14 +284,65 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
           );
 
           /* ===============================
-             ROW MASTER TIMELINE
+             INITIAL HIDDEN STATES
+
+             Prevents premature visibility
+             before the scroll reveal.
+          =============================== */
+
+          if (divider) {
+            gsap.set(divider, {
+              scaleX: 0,
+
+              transformOrigin: "left center",
+            });
+          }
+
+          if (serviceNumber) {
+            gsap.set(serviceNumber, {
+              yPercent: config.service.travel,
+            });
+          }
+
+          if (headingLines.length) {
+            gsap.set(headingLines, {
+              yPercent: config.service.travel,
+            });
+          }
+
+          if (imageMask) {
+            gsap.set(imageMask, {
+              clipPath: MASKS.hiddenFromRight,
+            });
+          }
+
+          if (image) {
+            gsap.set(image, {
+              scale: config.image.scale,
+
+              transformOrigin: "center center",
+            });
+          }
+
+          if (detailItems.length) {
+            gsap.set(detailItems, {
+              yPercent: config.service.travel,
+            });
+          }
+
+          /* ===============================
+             MASTER SCROLL TIMELINE
           =============================== */
 
           const timeline = gsap.timeline({
-            scrollTrigger: {
-              id: `ape-service-row-${index + 1}`,
+            defaults: {
+              ease: "power3.out",
+            },
 
-              trigger: header ?? row,
+            scrollTrigger: {
+              id: `ape-service-ink-${index + 1}`,
+
+              trigger: row,
 
               start: config.service.start,
 
@@ -284,92 +351,112 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
               scrub,
 
               invalidateOnRefresh: true,
+
+              markers: false,
             },
           });
 
           /* ===============================
+             STAGE 01
+             HORIZONTAL INK LINE
+
+             0.00s — 0.55s
+          =============================== */
+
+          if (divider) {
+            timeline.to(
+              divider,
+
+              {
+                scaleX: 1,
+
+                duration: config.divider.duration,
+
+                ease: "power2.inOut",
+              },
+
+              config.divider.position,
+            );
+          }
+
+          /* ===============================
+             STAGE 02
              SERVICE NUMBER
+
+             0.18s — 0.73s
           =============================== */
 
           if (serviceNumber) {
-            timeline.fromTo(
+            timeline.to(
               serviceNumber,
 
               {
-                yPercent: config.service.travel,
-              },
-
-              {
                 yPercent: 0,
 
-                duration: config.service.duration,
+                duration: config.number.duration,
 
                 ease: "power3.out",
 
                 force3D: true,
               },
 
-              0,
+              config.number.position,
             );
           }
 
           /* ===============================
-             MASKED HEADING LINES
+             STAGE 03
+             MASKED TYPOGRAPHY
+
+             0.35s — 1.095s
           =============================== */
 
           if (headingLines.length) {
-            timeline.fromTo(
+            timeline.to(
               headingLines,
-
-              {
-                yPercent: config.service.travel,
-              },
 
               {
                 yPercent: 0,
 
-                duration: config.service.duration,
+                duration: config.heading.duration,
 
-                stagger: config.service.stagger,
+                stagger: config.heading.stagger,
 
                 ease: "power3.out",
 
                 force3D: true,
               },
 
-              0.05,
+              config.heading.position,
             );
           }
 
           /* ===============================
-             CINEMATIC PHOTOGRAPH REVEAL
+             STAGE 04
+             PHOTOGRAPHIC INK WIPE
+
+             0.65s — 1.45s
           =============================== */
 
-          if (imageMask && image) {
-            timeline.fromTo(
+          if (imageMask) {
+            timeline.to(
               imageMask,
-
-              {
-                clipPath: MASKS.hiddenFromBottom,
-              },
 
               {
                 clipPath: MASKS.visible,
 
                 duration: config.image.duration,
 
-                ease: "power3.out",
+                ease: "power3.inOut",
               },
 
-              0.08,
+              config.image.position,
             );
+          }
 
-            timeline.fromTo(
+          if (image) {
+            timeline.to(
               image,
-
-              {
-                scale: config.image.scale,
-              },
 
               {
                 scale: 1,
@@ -381,57 +468,20 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
                 force3D: true,
               },
 
-              0.08,
+              config.image.position,
             );
           }
 
           /* ===============================
-             HORIZONTAL DIVIDER REVEAL
+             STAGE 05
+             SEQUENTIAL SERVICE DETAILS
+
+             1.05s — 1.80s
           =============================== */
 
-          if (divider) {
-            gsap.fromTo(
-              divider,
-
-              {
-                scaleX: 0,
-              },
-
-              {
-                scaleX: 1,
-
-                duration: config.divider.duration,
-
-                ease: "power2.out",
-
-                scrollTrigger: {
-                  id: `ape-service-divider-${index + 1}`,
-
-                  trigger: divider,
-
-                  start: "top 98%",
-
-                  end: "top 78%",
-
-                  scrub,
-
-                  invalidateOnRefresh: true,
-                },
-              },
-            );
-          }
-
-          /* ===============================
-             STAGGERED SERVICE DETAILS
-          =============================== */
-
-          if (details && detailItems.length) {
-            gsap.fromTo(
+          if (detailItems.length) {
+            timeline.to(
               detailItems,
-
-              {
-                yPercent: config.details.travel,
-              },
 
               {
                 yPercent: 0,
@@ -443,21 +493,9 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
                 ease: "power3.out",
 
                 force3D: true,
-
-                scrollTrigger: {
-                  id: `ape-service-details-${index + 1}`,
-
-                  trigger: details,
-
-                  start: config.details.start,
-
-                  end: config.details.end,
-
-                  scrub,
-
-                  invalidateOnRefresh: true,
-                },
               },
+
+              config.details.position,
             );
           }
         });
@@ -496,12 +534,16 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
       image.addEventListener("error", scheduleRefresh);
     });
 
+    /* =====================================
+       PAGE RESTORATION
+    ===================================== */
+
     window.addEventListener("pageshow", scheduleRefresh);
 
     scheduleRefresh();
 
     /* =====================================
-       COMPLETE ANIMATION CLEANUP
+       COMPLETE MOTION CLEANUP
     ===================================== */
 
     return () => {
