@@ -622,7 +622,7 @@ export default function ContactCTA() {
                   </span>
                 </button>
 
-                <span className="ctc-page-index">CONTACT / 01</span>
+                <span className="ctc-page-index">CONTACT US</span>
 
                 <button
                   type="button"
@@ -642,8 +642,6 @@ export default function ContactCTA() {
 
               <main className="ctc-page-main">
                 <div className="ctc-page-editorial">
-                  <p className="ctc-page-eyebrow">THE NEXT STEP IS YOURS.</p>
-
                   <h2
                     ref={headingRef}
                     tabIndex={-1}
@@ -657,8 +655,7 @@ export default function ContactCTA() {
                   </h2>
 
                   <p className="ctc-page-description">
-                    Built on experience. Driven by excellence. Let’s discuss
-                    your pharmaceutical engineering and validation requirements.
+                    Let's discuss your validation requirements.
                   </p>
 
                   <div className="ctc-page-email">
@@ -674,8 +671,6 @@ export default function ContactCTA() {
 
                 <form className="ctc-page-form" onSubmit={handleSubmit}>
                   <div className="ctc-form-heading">
-                    <span>01 / PROJECT ENQUIRY</span>
-
                     <h3>Tell us about your project.</h3>
                   </div>
 
