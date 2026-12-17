@@ -1,13 +1,23 @@
 /* =========================================
    AYUSH PHARMA & ENGINEERING
 
-   AWSMD — EDITORIAL CLIENT SHOWCASE
+   AWSMD EDITORIAL CLIENT SHOWCASE
+
+   01 — White Editorial Canvas
+   02 — Infinite Logo Marquee
+   03 — Chromatic Ink Reveal
 ========================================= */
 
 .ape-clients {
   --clients-ink: #171717;
+
   --clients-blue: #0b5497;
+
   --clients-rule: #ececee;
+
+  --clients-muted: #767676;
+
+  --clients-reveal-blue: #397aff;
 
   position: relative;
 
@@ -29,10 +39,16 @@
 ========================================= */
 
 .ape-clients-header {
+  position: relative;
+
   text-align: center;
 
   padding: clamp(76px, 12vh, 150px) 24px clamp(70px, 13vh, 148px);
 }
+
+/* =========================================
+   EDITORIAL LABELS
+========================================= */
 
 .ape-clients-eyebrow,
 .ape-clients-label {
@@ -48,11 +64,15 @@
 
   letter-spacing: 0.07em;
 
-  color: #767676;
+  color: var(--clients-muted);
+}
+
+.ape-clients-label {
+  text-transform: uppercase;
 }
 
 /* =========================================
-   MIXED EDITORIAL TYPOGRAPHY
+   MAIN EDITORIAL TYPOGRAPHY
 ========================================= */
 
 .ape-clients-title {
@@ -66,12 +86,42 @@
 
   font-weight: 400;
 
-  line-height: 0.99;
+  line-height: 1.02;
 
   letter-spacing: -0.045em;
 
   text-wrap: balance;
 }
+
+/* =========================================
+   MASKED TYPOGRAPHY REVEAL
+
+   The extra vertical space prevents
+   italic ascenders and descenders
+   from being accidentally clipped.
+========================================= */
+
+.ape-clients-title-mask {
+  display: block;
+
+  overflow: hidden;
+
+  padding: 0.08em 0.1em;
+
+  margin: -0.08em 0;
+}
+
+.ape-clients-title-line {
+  display: block;
+
+  transform-origin: center bottom;
+
+  backface-visibility: hidden;
+}
+
+/* =========================================
+   ITALIC TYPOGRAPHIC CONTRAST
+========================================= */
 
 .ape-clients-title em {
   font-family: Georgia, "Times New Roman", serif;
@@ -85,24 +135,32 @@
   letter-spacing: -0.065em;
 }
 
-.ape-clients-label {
-  text-transform: uppercase;
+/* =========================================
+   MARQUEE CONTAINER
+========================================= */
+
+.ape-clients-marquee {
+  position: relative;
+
+  width: 100%;
 }
 
 /* =========================================
-   FULL WIDTH LOGO VIEWPORT
+   FULL-WIDTH LOGO VIEWPORT
 ========================================= */
 
 .ape-clients-viewport {
+  position: relative;
+
   width: 100%;
 
-  overflow-x: auto;
-
-  scrollbar-width: thin;
+  overflow: hidden;
 
   border-top: 1px solid var(--clients-rule);
 
   border-bottom: 1px solid var(--clients-rule);
+
+  touch-action: pan-y;
 }
 
 .ape-clients-viewport:focus-visible {
@@ -112,40 +170,75 @@
 }
 
 /* =========================================
-   HORIZONTAL LOGO TRACK
+   INFINITE LOGO TRACK
+
+   The parent track contains two
+   identical logo groups.
+
+   GSAP translates only this element.
 ========================================= */
 
 .ape-clients-track {
   display: flex;
 
+  align-items: stretch;
+
+  flex-wrap: nowrap;
+
   width: max-content;
 
   min-width: 100%;
 
+  margin: 0;
+
   padding: 0;
 
+  will-change: transform;
+
+  backface-visibility: hidden;
+
+  transform: translate3d(0, 0, 0);
+}
+
+/* =========================================
+   INDIVIDUAL MARQUEE GROUP
+========================================= */
+
+.ape-clients-group {
+  display: flex;
+
+  align-items: stretch;
+
+  flex-wrap: nowrap;
+
+  flex: 0 0 auto;
+
+  width: max-content;
+
   margin: 0;
+
+  padding: 0;
 
   list-style: none;
 }
 
 /* =========================================
-   INDIVIDUAL LOGO CELLS
+   LOGO CELL
 
-   No cards.
-   No rounded corners.
-   No shadows.
-   No magnification effects.
+   Fixed-width cells ensure the two
+   marquee groups remain identical.
 ========================================= */
 
 .ape-clients-cell {
+  position: relative;
+
   display: grid;
 
   place-items: center;
 
-  flex: 1 0 max(11.6vw, 140px);
+  flex: 0 0 max(12.6vw, 140px);
 
-  width: max(11.6vw, 140px);
+  width: max(12.6vw, 140px);
 
   min-height: clamp(110px, 15vh, 220px);
 
@@ -154,10 +247,14 @@
   border-inline-end: 1px solid var(--clients-rule);
 
   box-sizing: border-box;
+
+  user-select: none;
+
+  -webkit-user-select: none;
 }
 
 /* =========================================
-   MONOCHROMATIC CLIENT ARTWORK
+   CLIENT LOGO ARTWORK
 ========================================= */
 
 .ape-clients-cell img {
@@ -171,21 +268,29 @@
 
   object-fit: contain;
 
+  object-position: center;
+
   filter: grayscale(1) brightness(0.65);
+
+  pointer-events: none;
 
   user-select: none;
 
   -webkit-user-drag: none;
 }
 
-/* DEVELOPMENT PLACEHOLDERS */
+/* =========================================
+   TEMPORARY LOGO PLACEHOLDERS
+========================================= */
 
 .ape-clients-placeholder {
-  color: #747474;
+  display: block;
+
+  color: #858585;
 
   font-family: Arial, sans-serif;
 
-  font-size: 11px;
+  font-size: clamp(11px, 0.85vw, 18px);
 
   font-weight: 500;
 
@@ -194,13 +299,81 @@
   letter-spacing: 0.12em;
 
   text-transform: uppercase;
+
+  white-space: nowrap;
 }
 
 /* =========================================
-   BOTTOM EDITORIAL COPY
+   MINIMAL PLAYBACK CONTROL
+
+   Positioned outside the logo cells.
+
+   Does not affect marquee dimensions.
+========================================= */
+
+.ape-clients-playback {
+  position: absolute;
+
+  top: 100%;
+
+  right: 16px;
+
+  display: grid;
+
+  place-items: center;
+
+  width: 30px;
+
+  height: 30px;
+
+  margin-top: 8px;
+
+  padding: 0;
+
+  border: 0;
+
+  border-radius: 50%;
+
+  background: transparent;
+
+  color: #929292;
+
+  cursor: pointer;
+
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.ape-clients-playback svg {
+  display: block;
+
+  width: 13px;
+
+  height: 13px;
+}
+
+@media (hover: hover) {
+  .ape-clients-playback:hover {
+    background: #f5f5f5;
+
+    color: var(--clients-blue);
+  }
+}
+
+.ape-clients-playback:focus-visible {
+  outline: 2px solid var(--clients-blue);
+
+  outline-offset: 3px;
+}
+
+/* =========================================
+   SUPPORTING EDITORIAL COPY
 ========================================= */
 
 .ape-clients-bottom {
+  position: relative;
+
   padding: clamp(50px, 10vh, 125px) 24px clamp(70px, 12vh, 150px);
 
   text-align: center;
@@ -213,43 +386,137 @@
 
   line-height: 1.6;
 
-  color: #676767;
+  color: var(--clients-muted);
 }
 
-.ape-clients-bottom p {
+.ape-clients-description {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  max-width: 720px;
+
   margin: 0 auto 18px;
 
-  max-width: 620px;
+  padding: 0;
 }
 
+/* =========================================
+   CHROMATIC INK REVEAL
+
+   Three visual states:
+
+   01 — Invisible upcoming text
+   02 — Blue active reveal edge
+   03 — Grey settled typography
+
+   GSAP animates --ink-progress
+   from 0% to 114%.
+========================================= */
+
+.ape-clients-ink-line {
+  --ink-progress: 114%;
+
+  --ink-final: var(--clients-muted);
+
+  --ink-accent: var(--clients-blue);
+
+  --ink-edge: var(--clients-reveal-blue);
+
+  display: inline-block;
+
+  width: fit-content;
+
+  max-width: 100%;
+
+  color: var(--ink-final);
+}
+
+/* Progressive enhancement */
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .ape-clients-ink-line {
+    background-image: linear-gradient(
+      90deg,
+      var(--ink-final) 0%,
+
+      var(--ink-final) calc(var(--ink-progress) - 12%),
+      var(--ink-accent) calc(var(--ink-progress) - 8%),
+      var(--ink-edge) calc(var(--ink-progress) - 3%),
+      transparent var(--ink-progress),
+      transparent 100%
+    );
+
+    background-repeat: no-repeat;
+
+    background-clip: text;
+
+    -webkit-background-clip: text;
+
+    -webkit-text-fill-color: transparent;
+
+    color: transparent;
+  }
+}
+
+/* =========================================
+   CTA MASK
+========================================= */
+
+.ape-clients-cta-mask {
+  display: inline-block;
+
+  overflow: hidden;
+
+  padding: 3px 5px 7px;
+}
+
+/* =========================================
+   EDITORIAL CONTACT LINK
+========================================= */
+
 .ape-clients-cta {
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 8px;
+
+  padding-bottom: 3px;
+
+  border-bottom: 1px solid currentColor;
+
   color: var(--clients-blue);
 
   text-decoration: none;
 
-  border-bottom: 1px solid currentColor;
+  backface-visibility: hidden;
+}
 
-  padding-bottom: 3px;
+.ape-clients-cta span {
+  display: inline-block;
+
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .ape-clients-cta:hover span {
+    transform: translate(2px, -2px);
+  }
 }
 
 .ape-clients-cta:focus-visible {
   outline: 2px solid var(--clients-blue);
 
-  outline-offset: 5px;
+  outline-offset: 3px;
 }
 
 /* =========================================
-   DESKTOP
-========================================= */
-
-@media (min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .ape-clients-viewport {
-    overflow: hidden;
-  }
-}
-
-/* =========================================
-   MOBILE & TABLET
+   TABLET RESPONSIVENESS
 ========================================= */
 
 @media (max-width: 899px) {
@@ -267,29 +534,143 @@
     flex: 0 0 clamp(130px, 31vw, 200px);
 
     width: clamp(130px, 31vw, 200px);
+
+    min-height: 115px;
+  }
+
+  .ape-clients-cell img {
+    width: 68%;
+
+    height: 40px;
   }
 
   .ape-clients-bottom {
-    padding: 54px 24px 78px;
-  }
-}
-
-@media (max-width: 480px) {
-  .ape-clients-break {
-    display: none;
+    padding: 65px 24px 78px;
   }
 
-  .ape-clients-title {
-    max-width: 370px;
+  .ape-clients-description {
+    max-width: 520px;
   }
 }
 
 /* =========================================
-   ACCESSIBILITY
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 480px) {
+  .ape-clients-header {
+    padding: 70px 16px 60px;
+  }
+
+  .ape-clients-title {
+    max-width: 370px;
+
+    font-size: clamp(26px, 7.5vw, 36px);
+
+    letter-spacing: -0.045em;
+  }
+
+  .ape-clients-cell {
+    flex: 0 0 36vw;
+
+    width: 36vw;
+
+    min-height: 105px;
+
+    padding: 16px;
+  }
+
+  .ape-clients-placeholder {
+    font-size: 10px;
+  }
+
+  .ape-clients-cell img {
+    height: 34px;
+
+    max-width: 100px;
+  }
+
+  .ape-clients-description {
+    max-width: 340px;
+
+    font-size: 12px;
+  }
+
+  .ape-clients-ink-line {
+    line-height: 1.65;
+  }
+
+  .ape-clients-bottom {
+    padding: 62px 20px 70px;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+
+   Disable infinite animation.
+   Display all text immediately.
+   Provide native horizontal scrolling.
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
+  .ape-clients-track {
+    transform: none !important;
+
+    will-change: auto;
+  }
+
   .ape-clients-viewport {
     overflow-x: auto;
+
+    touch-action: auto;
+  }
+
+  .ape-clients-group[data-loop-copy="1"],
+  .ape-clients-cell[data-repeat="true"] {
+    display: none;
+  }
+
+  .ape-clients-playback {
+    display: none;
+  }
+
+  .ape-clients-title-line,
+  .ape-clients-eyebrow,
+  .ape-clients-label,
+  .ape-clients-cta {
+    transform: none !important;
+
+    opacity: 1 !important;
+
+    filter: none !important;
+  }
+
+  .ape-clients-ink-line {
+    --ink-progress: 114% !important;
+
+    background-image: none;
+
+    -webkit-text-fill-color: var(--clients-muted);
+
+    color: var(--clients-muted);
+  }
+
+  .ape-clients-cta span {
+    transition: none;
+  }
+}
+
+/* =========================================
+   HIGH CONTRAST ACCESSIBILITY
+========================================= */
+
+@media (forced-colors: active) {
+  .ape-clients-ink-line {
+    background-image: none;
+
+    color: CanvasText;
+
+    -webkit-text-fill-color: CanvasText;
   }
 }
