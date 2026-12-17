@@ -2,11 +2,12 @@ import { useRef } from "react";
 
 import { useServicesMotion } from "./services-motion";
 
+import "../about-us/about-us.css";
 import "./services.css";
 
 /* =========================================
    AYUSH PHARMA & ENGINEERING
-   SERVICES — PHOTOGRAPHIC EDITORIAL
+   SERVICES — WHITE EDITORIAL EXPERIENCE
 ========================================= */
 
 type Service = {
@@ -82,24 +83,26 @@ const SERVICES: Service[] = [
 
 /* =========================================
    MONUMENTAL SERVICES WORDMARK
+
+   Shared typography with About Us.
 ========================================= */
 
 function ServicesWordmark() {
   return (
     <h2
       id="services-title"
-      className="ape-services-title"
+      className="ape-about-title ape-services-title"
       aria-label="Services"
     >
       <svg
-        className="ape-services-wordmark"
-        viewBox="0 0 1000 225"
+        className="ape-about-wordmark ape-services-wordmark"
+        viewBox="0 0 1000 212"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         focusable="false"
       >
-        <text x="3" y="198" textLength="994" lengthAdjust="spacingAndGlyphs">
-          Services
+        <text x="8" y="185" textLength="984" lengthAdjust="spacingAndGlyphs">
+          SERVICES
         </text>
       </svg>
     </h2>
@@ -107,7 +110,7 @@ function ServicesWordmark() {
 }
 
 /* =========================================
-   INTRODUCTION
+   SERVICES INTRODUCTION
 ========================================= */
 
 function ServicesIntroduction() {
@@ -149,6 +152,8 @@ function ServicesIntroduction() {
 
 /* =========================================
    INDIVIDUAL SERVICE ROW
+
+   Compatible with Sequential Ink Reveal.
 ========================================= */
 
 function ServiceRow({ service }: { service: Service }) {
