@@ -6,7 +6,6 @@ import "./about-us.css";
 
 /* =========================================
    AYUSH PHARMA & ENGINEERING
-
    ABOUT US — EDITORIAL EXPERIENCE
 ========================================= */
 
@@ -39,12 +38,6 @@ const FOUNDER_DETAILS = [
 
 /* =========================================
    MONUMENTAL DISPLAY TYPOGRAPHY
-
-   SVG provides consistent horizontal
-   typography proportions across devices.
-
-   No rasterized text.
-   No external typography dependency.
 ========================================= */
 
 function AboutWordmark() {
@@ -130,9 +123,6 @@ function AboutCompanyCopy() {
 
 /* =========================================
    FOUNDER — EDITORIAL PROFILE
-
-   Recreates the Polaroid composition
-   from the supplied design reference.
 ========================================= */
 
 function FounderProfile() {
@@ -178,27 +168,6 @@ function FounderProfile() {
 }
 
 /* =========================================
-   FULL-WIDTH EDITORIAL IMAGE
-========================================= */
-
-function AboutEditorialImage() {
-  return (
-    <figure className="ape-about-editorial-image">
-      <div className="ape-about-editorial-image-mask">
-        <img
-          className="ape-about-editorial-photo"
-          src="/assets/images/aboutUS-page-BG.png"
-          alt="Ayush Pharma & Engineering company visual"
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-        />
-      </div>
-    </figure>
-  );
-}
-
-/* =========================================
    MASTER ABOUT US COMPONENT
 ========================================= */
 
@@ -215,25 +184,15 @@ export default function AboutUs() {
       aria-labelledby="about-title"
     >
       <div className="ape-about-canvas">
-        {/* MONUMENTAL ABOUT TYPOGRAPHY */}
-
         <AboutWordmark />
 
-        {/* PRIMARY EDITORIAL STATEMENT */}
-
         <AboutHeadline />
-
-        {/* ASYMMETRIC COMPANY & FOUNDER GRID */}
 
         <div className="ape-about-story">
           <AboutCompanyCopy />
 
           <FounderProfile />
         </div>
-
-        {/* CLOSING EDITORIAL PHOTOGRAPH */}
-
-        <AboutEditorialImage />
       </div>
     </section>
   );

@@ -1,0 +1,234 @@
+import { useRef } from "react";
+
+import { useServicesMotion } from "./services-motion";
+
+import "./services.css";
+
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+   SERVICES — PHOTOGRAPHIC EDITORIAL
+========================================= */
+
+type Service = {
+  id: string;
+  title: string[];
+  image: string;
+  alt: string;
+  details: string[];
+};
+
+const SERVICES: Service[] = [
+  {
+    id: "01",
+    title: ["Airflow", "Visualisation"],
+    image: "/assets/images/services/airflow-visualisation.jpg",
+    alt: "Airflow visualisation in a pharmaceutical cleanroom",
+    details: [
+      "Dynamic smoke studies",
+      "Static smoke studies",
+      "Airflow pattern assessment",
+      "Critical zone visualisation",
+    ],
+  },
+  {
+    id: "02",
+    title: ["Aseptic Process", "Simulation"],
+    image: "/assets/images/services/aseptic-process.jpg",
+    alt: "Pharmaceutical aseptic manufacturing equipment",
+    details: [
+      "Media fill support",
+      "Aseptic intervention assessment",
+      "Process simulation support",
+      "Technical documentation",
+    ],
+  },
+  {
+    id: "03",
+    title: ["Airflow", "Testing"],
+    image: "/assets/images/services/airflow-testing.jpg",
+    alt: "Airflow measurement and testing equipment",
+    details: [
+      "Air velocity measurement",
+      "Air volume assessment",
+      "Airflow uniformity",
+      "Performance testing",
+    ],
+  },
+  {
+    id: "04",
+    title: ["Cleanroom", "Validation"],
+    image: "/assets/images/services/cleanroom-validation.jpg",
+    alt: "Pharmaceutical cleanroom manufacturing environment",
+    details: [
+      "Cleanroom performance testing",
+      "HEPA filter integrity testing",
+      "Differential pressure assessment",
+      "Particle count assessment",
+    ],
+  },
+  {
+    id: "05",
+    title: ["Technical", "Consultancy"],
+    image: "/assets/images/services/technical-consultancy.jpg",
+    alt: "Technical specialists reviewing pharmaceutical documentation",
+    details: [
+      "Qualification and validation support",
+      "GxP documentation",
+      "Audit readiness support",
+      "Technical training",
+    ],
+  },
+];
+
+/* =========================================
+   MONUMENTAL SERVICES WORDMARK
+========================================= */
+
+function ServicesWordmark() {
+  return (
+    <h2
+      id="services-title"
+      className="ape-services-title"
+      aria-label="Services"
+    >
+      <svg
+        className="ape-services-wordmark"
+        viewBox="0 0 1000 225"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <text x="3" y="198" textLength="994" lengthAdjust="spacingAndGlyphs">
+          Services
+        </text>
+      </svg>
+    </h2>
+  );
+}
+
+/* =========================================
+   INTRODUCTION
+========================================= */
+
+function ServicesIntroduction() {
+  return (
+    <div className="ape-services-introduction">
+      <div className="ape-services-label-mask">
+        <span className="ape-services-label">[ENGINEERING WITH PRECISION]</span>
+      </div>
+
+      <div className="ape-services-intro-content">
+        <div className="ape-services-copy-mask">
+          <p className="ape-services-intro-copy">
+            Our pharmaceutical engineering solutions are driven by technical
+            expertise, precision and an uncompromising commitment to quality.
+          </p>
+        </div>
+
+        <div className="ape-services-cta-mask">
+          <a href="/contact" className="ape-services-cta">
+            <span>Discuss a project</span>
+
+            <span className="ape-services-cta-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M5 12H19M12 5L19 12L12 19"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================
+   INDIVIDUAL SERVICE ROW
+========================================= */
+
+function ServiceRow({ service }: { service: Service }) {
+  return (
+    <article
+      className="ape-service-row"
+      aria-labelledby={`ape-service-${service.id}`}
+    >
+      <div className="ape-service-index-mask">
+        <span className="ape-service-index" aria-hidden="true">
+          [{service.id}]
+        </span>
+      </div>
+
+      <div className="ape-service-content">
+        <div className="ape-service-header">
+          <h3 id={`ape-service-${service.id}`} className="ape-service-heading">
+            {service.title.map((line) => (
+              <span className="ape-service-heading-mask" key={line}>
+                <span className="ape-service-heading-line">{line}</span>
+              </span>
+            ))}
+          </h3>
+
+          <figure className="ape-service-image">
+            <div className="ape-service-image-mask">
+              <img
+                src={service.image}
+                alt={service.alt}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                width={690}
+                height={300}
+              />
+            </div>
+          </figure>
+        </div>
+
+        <div className="ape-service-divider" aria-hidden="true" />
+
+        <ul className="ape-service-details">
+          {service.details.map((detail) => (
+            <li className="ape-service-detail-mask" key={detail}>
+              <span className="ape-service-detail">{detail}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </article>
+  );
+}
+
+/* =========================================
+   MASTER SERVICES COMPONENT
+========================================= */
+
+export default function Services() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useServicesMotion(sectionRef);
+
+  return (
+    <section
+      ref={sectionRef}
+      id="services"
+      className="ape-services"
+      aria-labelledby="services-title"
+    >
+      <div className="ape-services-canvas">
+        <ServicesWordmark />
+
+        <ServicesIntroduction />
+
+        <div className="ape-services-list">
+          {SERVICES.map((service) => (
+            <ServiceRow key={service.id} service={service} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
