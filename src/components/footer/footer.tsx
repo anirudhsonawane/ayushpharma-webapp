@@ -291,9 +291,6 @@ export default function Footer() {
                   © {new Date().getFullYear()} Ayush Pharma &amp; Engineering.
                   All rights reserved.
                 </p>
-
-                <span>Established in 2012</span>
-
                 <a href="#home" className="monumental-footer-back-top">
                   Back to top
                   <span aria-hidden="true">↑</span>

@@ -11,37 +11,86 @@ gsap.registerPlugin(ScrollTrigger);
 /* =========================================
    AYUSH PHARMA & ENGINEERING
 
-   CHROMATIC HORIZON REVEAL
+   AWSMD 3D — CHROMATIC SCROLL REVEAL
 
-   White → Warm Rose → Violet → Venice Blue
+   One continuous gradient canvas.
+
+   Red
+   Burgundy
+   Violet
+   Electric Blue
+   Midnight Navy
 
    Native scroll.
-   Bidirectional scrub.
    No pinning.
-   No wheel interception.
+   No content translation.
+   Fully reversible.
 ========================================= */
 
 export const FOOTER_MOTION = {
-  reveal: {
-    start: "top bottom",
-    end: "top 5%",
-    scrub: 0.35,
-  },
+  scrub: 0.25,
 
-  chromatic: {
-    initialWarmth: 0.85,
-    intermediateWarmth: 0.42,
-    finalWarmth: 0,
-  },
+  start: "top bottom",
 
-  content: {
-    travel: 34,
-    mobileTravel: 18,
+  end: "bottom bottom",
+
+  ease: "none",
+
+  colors: {
+    red: {
+      "--horizon-light": "#f5e3e1",
+      "--horizon-soft": "#dfb5b2",
+      "--horizon-middle": "#b7656d",
+      "--horizon-primary": "#923b50",
+      "--horizon-deep": "#581f38",
+      "--horizon-dark": "#260d20",
+      "--horizon-night": "#090510",
+    },
+
+    burgundy: {
+      "--horizon-light": "#f1e4e9",
+      "--horizon-soft": "#d6afc4",
+      "--horizon-middle": "#ab6490",
+      "--horizon-primary": "#78366d",
+      "--horizon-deep": "#451c50",
+      "--horizon-dark": "#200c2e",
+      "--horizon-night": "#090510",
+    },
+
+    violet: {
+      "--horizon-light": "#eeebf8",
+      "--horizon-soft": "#c6b9e3",
+      "--horizon-middle": "#8c70c2",
+      "--horizon-primary": "#55359d",
+      "--horizon-deep": "#2b1a65",
+      "--horizon-dark": "#100b30",
+      "--horizon-night": "#060514",
+    },
+
+    blue: {
+      "--horizon-light": "#e9f5fc",
+      "--horizon-soft": "#b3d6ef",
+      "--horizon-middle": "#568fcf",
+      "--horizon-primary": "#194bb5",
+      "--horizon-deep": "#102b7c",
+      "--horizon-dark": "#08143d",
+      "--horizon-night": "#040718",
+    },
+
+    settled: {
+      "--horizon-light": "#edf8ff",
+      "--horizon-soft": "#bbddf3",
+      "--horizon-middle": "#568ed1",
+      "--horizon-primary": "#1748b1",
+      "--horizon-deep": "#102878",
+      "--horizon-dark": "#080f32",
+      "--horizon-night": "#030510",
+    },
   },
 } as const;
 
 /* =========================================
-   FOOTER MOTION HOOK
+   MAIN FOOTER MOTION HOOK
 ========================================= */
 
 export function useFooterMotion(footerRef: RefObject<HTMLElement | null>) {
@@ -52,13 +101,7 @@ export function useFooterMotion(footerRef: RefObject<HTMLElement | null>) {
 
     const gradient = footer.querySelector<HTMLElement>(".aurora-gradient");
 
-    const top = footer.querySelector<HTMLElement>(".monumental-footer-top");
-
-    const brand = footer.querySelector<HTMLElement>(".monumental-footer-brand");
-
-    if (!gradient || !top || !brand) {
-      return;
-    }
+    if (!gradient) return;
 
     const config = FOOTER_MOTION;
 
@@ -69,7 +112,7 @@ export function useFooterMotion(footerRef: RefObject<HTMLElement | null>) {
     let refreshFrame = 0;
 
     /* =====================================
-       SAFE REFRESH
+       SAFE SCROLLTRIGGER REFRESH
     ===================================== */
 
     const refresh = () => {
@@ -85,79 +128,59 @@ export function useFooterMotion(footerRef: RefObject<HTMLElement | null>) {
     };
 
     /* =====================================
-       RESPONSIVE MOTION
+       REDUCED MOTION SUPPORT
     ===================================== */
 
     media.add(
-      {
-        desktop: "(min-width: 761px)",
+      "(prefers-reduced-motion: reduce)",
 
-        mobile: "(max-width: 760px)",
-
-        reduceMotion: "(prefers-reduced-motion: reduce)",
+      () => {
+        gsap.set(gradient, config.colors.settled);
       },
+    );
 
-      (context) => {
-        const conditions = context.conditions;
+    /* =====================================
+       CHROMATIC SCROLL EXPERIENCE
+    ===================================== */
 
-        const reduceMotion = conditions?.reduceMotion ?? false;
+    media.add(
+      "(prefers-reduced-motion: no-preference)",
 
-        const mobile = conditions?.mobile ?? false;
-
+      () => {
         /* =================================
-           REDUCED MOTION
+           INITIAL RED HORIZON
+
+           Every colour stop belongs to
+           the same full-height gradient.
         ================================= */
 
-        if (reduceMotion) {
-          gsap.set(gradient, {
-            "--footer-warmth": 0,
-            "--footer-violet": 0,
-          });
-
-          gsap.set([top, brand], {
-            y: 0,
-          });
-
-          return;
-        }
-
-        const travel = mobile
-          ? config.content.mobileTravel
-          : config.content.travel;
+        gsap.set(gradient, config.colors.red);
 
         /* =================================
-           CHROMATIC INITIAL STATE
+           MASTER SCROLL TIMELINE
 
-           The gradient begins with a warm
-           horizon rather than a solid
-           blue panel.
-        ================================= */
+           Starts when the footer enters
+           the bottom of the viewport.
 
-        gsap.set(gradient, {
-          "--footer-warmth": config.chromatic.initialWarmth,
-
-          "--footer-violet": 0,
-        });
-
-        /* =================================
-           SINGLE SCROLL-DRIVEN TIMELINE
+           Finishes when its bottom
+           reaches the viewport bottom.
         ================================= */
 
         const timeline = gsap.timeline({
           defaults: {
-            ease: "none",
+            ease: config.ease,
           },
 
           scrollTrigger: {
-            id: "ape-footer-chromatic-horizon",
+            id: "ape-footer-chromatic-reveal",
 
             trigger: footer,
 
-            start: config.reveal.start,
+            start: config.start,
 
-            end: config.reveal.end,
+            end: config.end,
 
-            scrub: config.reveal.scrub,
+            scrub: config.scrub,
 
             invalidateOnRefresh: true,
 
@@ -166,76 +189,91 @@ export function useFooterMotion(footerRef: RefObject<HTMLElement | null>) {
         });
 
         /* =================================
-           PHASE 01
+           PHASE 01 — RED TO BURGUNDY
 
-           WARM HORIZON → MUTED VIOLET
+           0% → 22%
         ================================= */
 
         timeline.to(
           gradient,
 
           {
-            "--footer-warmth": config.chromatic.intermediateWarmth,
+            ...config.colors.burgundy,
 
-            "--footer-violet": 0.65,
-
-            duration: 0.42,
+            duration: 0.22,
           },
 
           0,
         );
 
         /* =================================
-           PHASE 02
+           PHASE 02 — BURGUNDY TO VIOLET
 
-           VIOLET → SIGNATURE VENICE BLUE
+           22% → 46%
         ================================= */
 
         timeline.to(
           gradient,
 
           {
-            "--footer-warmth": config.chromatic.finalWarmth,
+            ...config.colors.violet,
 
-            "--footer-violet": 0,
-
-            duration: 0.58,
+            duration: 0.24,
           },
 
-          0.42,
+          0.22,
         );
 
         /* =================================
-           PHASE 03
+           PHASE 03 — VIOLET TO BLUE
 
-           SUBTLE CONTENT SETTLEMENT
-
-           The entire footer continues
-           moving naturally with the page.
-
-           No independent text stagger.
-           No sudden opacity changes.
+           46% → 78%
         ================================= */
 
-        timeline.fromTo(
-          [top, brand],
+        timeline.to(
+          gradient,
 
           {
-            y: travel,
+            ...config.colors.blue,
+
+            duration: 0.32,
           },
 
-          {
-            y: 0,
-
-            duration: 1,
-
-            force3D: true,
-
-            ease: "power2.out",
-          },
-
-          0,
+          0.46,
         );
+
+        /* =================================
+           PHASE 04 — FINAL SETTLEMENT
+
+           78% → 100%
+
+           Electric blue centre.
+           Midnight navy lower region.
+        ================================= */
+
+        timeline.to(
+          gradient,
+
+          {
+            ...config.colors.settled,
+
+            duration: 0.22,
+          },
+
+          0.78,
+        );
+
+        /* =================================
+           NO CONTENT ANIMATION
+
+           The footer's typography,
+           contact links and navigation
+           follow native document scroll.
+
+           No y transforms.
+           No opacity animation.
+           No independent entrance.
+        ================================= */
       },
     );
 
@@ -250,7 +288,7 @@ export function useFooterMotion(footerRef: RefObject<HTMLElement | null>) {
     );
 
     /* =====================================
-       FONT SYNCHRONIZATION
+       FONT AND LAYOUT SYNCHRONIZATION
     ===================================== */
 
     document.fonts.ready.then(refresh).catch(() => {});
