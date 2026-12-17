@@ -354,6 +354,8 @@ export default function ContactCTA() {
     timelineRef.current = playContactRouteTransition(curtain, {
       destination,
 
+      getOrigin: () => originRef.current ?? triggerRef.current,
+
       onExchange: () => {
         exchangePage(contact);
       },

@@ -891,10 +891,19 @@
    GLOBAL PAGE TRANSITION SURFACE
 ========================================= */
 
+
+/* =========================================
+   SHARED CTA EXPANSION
+
+   MONUMENTAL TYPOGRAPHIC TRANSITION
+========================================= */
+
 .ctc-transition {
   --transition-blue: #0b5497;
 
-  --transition-inset: clamp(24px, 4.5vw, 88px);
+  --transition-inset: clamp(20px, 4vw, 80px);
+
+  --transition-accent: #ff2d55;
 
   position: fixed;
 
@@ -902,20 +911,23 @@
 
   z-index: 100001;
 
-  display: flex;
+  display: grid;
 
-  align-items: flex-end;
+  place-items: center;
+
+  box-sizing: border-box;
 
   width: 100%;
 
   height: 100%;
 
-  padding: var(--transition-inset) var(--transition-inset)
-    clamp(30px, 6vh, 90px);
+  padding: var(--transition-inset);
 
-  background: var(--transition-blue);
+  margin: 0;
 
-  color: #ffffff;
+  background: #ffffff;
+
+  color: var(--transition-blue);
 
   visibility: hidden;
 
@@ -923,13 +935,17 @@
 
   overflow: hidden;
 
-  overscroll-behavior: none;
-
   outline: none;
 
   isolation: isolate;
 
-  will-change: transform;
+  overscroll-behavior: none;
+
+  touch-action: none;
+
+  clip-path: inset(0px 0px 0px 0px round 0px);
+
+  will-change: clip-path, opacity;
 }
 
 .ctc-transition *,
@@ -938,64 +954,59 @@
   box-sizing: border-box;
 }
 
+/* =========================================
+   CENTRED EDITORIAL CONTENT
+========================================= */
+
 .ctc-transition-content {
+  display: grid;
+
+  place-items: center;
+
   width: 100%;
+
+  min-width: 0;
 }
 
 /* =========================================
-   TRANSITION METADATA
-
-   NEXT / RETURN
+   REMOVE OLD TRANSITION DECORATIONS
 ========================================= */
 
-.ctc-transition-meta {
+.ctc-transition-meta,
+.ctc-transition-rule {
+  display: none;
+}
+
+/* =========================================
+   TYPOGRAPHIC MASK
+========================================= */
+
+.ctc-transition-mask {
   display: flex;
 
   align-items: center;
 
-  justify-content: space-between;
+  justify-content: center;
 
-  gap: 16px;
-
-  margin-bottom: clamp(18px, 3vw, 40px);
-
-  font-family: Arial, Helvetica, sans-serif;
-
-  font-size: clamp(9px, 0.85vw, 13px);
-
-  font-weight: 500;
-
-  letter-spacing: 0.1em;
-}
-
-.ctc-transition-return {
-  display: none;
-}
-
-.ctc-transition[data-destination="home"] .ctc-transition-next {
-  display: none;
-}
-
-.ctc-transition[data-destination="home"] .ctc-transition-return {
-  display: inline;
-}
-
-/* =========================================
-   TRANSITION WORDMARK MASK
-========================================= */
-
-.ctc-transition-mask {
   width: 100%;
 
   overflow: hidden;
 
-  padding-bottom: 0.08em;
+  padding-block: 0.08em;
 }
 
-.ctc-transition-word {
+/* =========================================
+   MONUMENTAL DESTINATION WORD
+========================================= */
+
+.ctc-transition .ctc-transition-word {
   display: none;
 
   align-items: baseline;
+
+  justify-content: center;
+
+  flex-shrink: 0;
 
   width: max-content;
 
@@ -1003,32 +1014,58 @@
 
   font-family: "Soiren", Arial, sans-serif;
 
-  font-size: clamp(50px, 13vw, 230px);
+  font-size: clamp(35px, 15.5vw, 260px);
 
   font-weight: 400;
 
   font-synthesis: none;
 
-  line-height: 1.12;
+  line-height: 1;
 
-  letter-spacing: -0.055em;
+  letter-spacing: -0.065em;
 
   white-space: nowrap;
+
+  text-align: center;
+
+  color: var(--transition-blue);
+
+  transform-origin: center center;
+
+  will-change: transform, opacity;
 }
 
-/* Select CONTACT. */
+/* =========================================
+   SIGNATURE PINK PERIOD
+========================================= */
 
-.ctc-transition[data-destination="contact"] [data-ctc-word="contact"] {
+.ctc-transition-word::after {
+  content: ".";
+
+  display: inline-block;
+
+  color: var(--transition-accent);
+
+  letter-spacing: 0;
+}
+
+/* =========================================
+   DESTINATION SELECTION
+========================================= */
+
+.ctc-transition[data-destination="contact"]
+  [data-ctc-word="contact"] {
   display: flex;
 }
 
-/* Select HOME. */
-
-.ctc-transition[data-destination="home"] [data-ctc-word="home"] {
+.ctc-transition[data-destination="home"]
+  [data-ctc-word="home"] {
   display: flex;
 }
 
-/* Individual GPU-friendly letter transforms. */
+/* =========================================
+   KINETIC LETTERS
+========================================= */
 
 .ctc-transition-letter {
   display: inline-block;
@@ -1036,22 +1073,46 @@
   flex-shrink: 0;
 
   will-change: transform, opacity;
+
+  backface-visibility: hidden;
 }
 
 /* =========================================
-   TRANSITION ARCHITECTURAL RULE
+   MOBILE TYPOGRAPHY
 ========================================= */
 
-.ctc-transition-rule {
-  width: 100%;
+@media (max-width: 760px) {
+  .ctc-transition {
+    padding: 18px;
+  }
 
-  height: 1px;
+  .ctc-transition .ctc-transition-word {
+    font-size: clamp(34px, 15vw, 112px);
 
-  margin-top: clamp(18px, 3vw, 42px);
+    letter-spacing: -0.055em;
+  }
+}
 
-  background: rgba(255, 255, 255, 0.9);
+@media (max-width: 420px) {
+  .ctc-transition {
+    padding: 12px;
+  }
 
-  transform-origin: left center;
+  .ctc-transition .ctc-transition-word {
+    font-size: clamp(30px, 14.5vw, 64px);
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .ctc-transition,
+  .ctc-transition-word,
+  .ctc-transition-letter {
+    will-change: auto;
+  }
 }
 
 /* =========================================
