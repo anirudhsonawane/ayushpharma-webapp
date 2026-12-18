@@ -1,0 +1,329 @@
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+
+   GLOBAL CUSTOM CURSOR
+
+   MAGNETIC DOT
+
+   Minimal circular follower.
+   Native mouse pointer preserved.
+   Adaptive visual contrast.
+========================================= */
+
+/* =========================================
+   MASTER CURSOR DESIGN CONTROLS
+========================================= */
+
+.ape-global-cursor {
+  /* Dot geometry */
+
+  --global-cursor-size: 10px;
+
+  /* Colour */
+
+  --global-cursor-color: #000000;
+
+  /* Visibility motion */
+
+  --global-cursor-enter-duration: 0.3s;
+
+  --global-cursor-exit-duration: 0.2s;
+
+  --global-cursor-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* =======================================
+     VIEWPORT POSITION
+  ======================================= */
+
+  position: fixed;
+
+  top: 0;
+
+  left: 0;
+
+  z-index: 100010;
+
+  display: block;
+
+  width: 0;
+
+  height: 0;
+
+  margin: 0;
+
+  padding: 0;
+
+  border: 0;
+
+  overflow: visible;
+
+  background: transparent;
+
+  /* =======================================
+     INTERACTION SAFETY
+
+     The cursor never receives clicks,
+     pointer events or text selection.
+  ======================================= */
+
+  pointer-events: none !important;
+
+  user-select: none;
+
+  -webkit-user-select: none;
+
+  /* =======================================
+     ADAPTIVE CONTRAST
+
+     White source colour with difference
+     blending produces a dark dot on
+     light surfaces and an inverted
+     contrasting dot on dark surfaces.
+  ======================================= */
+
+  mix-blend-mode: exclusion;
+  opacity: 1;
+
+  /* =======================================
+     INITIAL HIDDEN STATE
+  ======================================= */
+
+  opacity: 0;
+
+  visibility: hidden;
+
+  transform: translate3d(-100px, -100px, 0);
+
+  transition:
+    opacity var(--global-cursor-exit-duration) var(--global-cursor-ease),
+    visibility 0s linear var(--global-cursor-exit-duration);
+
+  /* =======================================
+     RENDERING PERFORMANCE
+  ======================================= */
+
+  will-change: transform, opacity;
+
+  backface-visibility: hidden;
+
+  -webkit-backface-visibility: hidden;
+}
+
+/* =========================================
+   CURSOR VISIBLE STATE
+========================================= */
+
+.ape-global-cursor[data-visible="true"] {
+  opacity: 1;
+
+  visibility: visible;
+
+  transition:
+    opacity var(--global-cursor-enter-duration) var(--global-cursor-ease),
+    visibility 0s linear;
+}
+
+/* =========================================
+   MAGNETIC CIRCULAR DOT
+
+   The dot remains perfectly circular.
+
+   Its centre follows the interpolated
+   pointer position.
+========================================= */
+
+.ape-global-cursor-dot {
+  position: absolute;
+
+  top: 0;
+
+  left: 0;
+
+  display: block;
+
+  width: var(--global-cursor-size);
+
+  height: var(--global-cursor-size);
+
+  min-width: var(--global-cursor-size);
+
+  min-height: var(--global-cursor-size);
+
+  margin: 0;
+
+  padding: 0;
+
+  border: 0;
+
+  border-radius: 50%;
+
+  background-color: var(--global-cursor-color);
+
+  transform: translate3d(-50%, -50%, 0);
+
+  transform-origin: center center;
+
+  box-sizing: border-box;
+
+  pointer-events: none !important;
+
+  user-select: none;
+
+  -webkit-user-select: none;
+
+  backface-visibility: hidden;
+
+  -webkit-backface-visibility: hidden;
+}
+
+/* =========================================
+   PRELOADER SAFETY
+
+   Hide the global cursor during the
+   existing kinetic typography intro.
+========================================= */
+
+html.is-loading .ape-global-cursor {
+  opacity: 0 !important;
+
+  visibility: hidden !important;
+
+  transition: none !important;
+}
+
+/* =========================================
+   CONTACT ROUTE TRANSITION SAFETY
+
+   Prevent the cursor appearing above
+   the Editorial Curtain Transition.
+========================================= */
+
+html:has(.ctc-transition[data-active="true"]) .ape-global-cursor {
+  opacity: 0 !important;
+
+  visibility: hidden !important;
+
+  transition: none !important;
+}
+
+/* =========================================
+   LARGE DESKTOP
+========================================= */
+
+@media (min-width: 1600px) {
+  .ape-global-cursor {
+    --global-cursor-size: 12px;
+  }
+}
+
+/* =========================================
+   SMALL DESKTOP
+========================================= */
+
+@media (max-width: 1100px) {
+  .ape-global-cursor {
+    --global-cursor-size: 9px;
+  }
+}
+
+/* =========================================
+   TOUCH DEVICES
+
+   A custom mouse follower is unnecessary
+   on touch-only devices.
+========================================= */
+
+@media (hover: none), (pointer: coarse) {
+  .ape-global-cursor {
+    display: none !important;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+
+   Remove visibility transitions.
+
+   JavaScript also disables the trailing
+   interpolation in reduced-motion mode.
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .ape-global-cursor,
+  .ape-global-cursor-dot {
+    transition: none !important;
+
+    animation: none !important;
+
+    will-change: auto !important;
+  }
+}
+
+/* =========================================
+   FORCED COLOURS ACCESSIBILITY
+========================================= */
+
+@media (forced-colors: active) {
+  .ape-global-cursor {
+    display: none !important;
+  }
+}
+
+/* =========================================
+   DESKTOP CONTACT INFORMATION POSITION
+
+   Lower address, phone and email.
+   Preserve mobile and tablet layout.
+========================================= */
+
+@media (min-width: 1024px) {
+  .ctc-sidebar-information {
+    padding-top: clamp(80px, 17vh, 180px);
+  }
+}
+
+/* =========================================
+   SECTION-AWARE CURSOR COLOURS
+
+   Landing page  → White
+   Footer        → White
+   White sections → Black
+   Contact page   → Black
+========================================= */
+
+/* Default cursor colour */
+
+.ape-global-cursor {
+  --global-cursor-color: #ffffff;
+  mix-blend-mode: exclusion;
+  opacity: 1;
+}
+
+/* Landing page and footer */
+
+html:has(.landing-page:hover) .ape-global-cursor,
+html:has(.monumental-footer:hover) .ape-global-cursor {
+  --global-cursor-color: #ffffff;
+}
+
+/* Contact page priority */
+
+html:has(.ctc-page:not([hidden])) .ape-global-cursor {
+  --global-cursor-color: #000000;
+}
+
+/* Smooth colour exchange */
+
+.ape-global-cursor-dot {
+  background-color: var(--global-cursor-color);
+
+  transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .ape-global-cursor-dot {
+    transition: none !important;
+  }
+}

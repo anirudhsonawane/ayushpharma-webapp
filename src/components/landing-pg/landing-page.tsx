@@ -1,18 +1,31 @@
-import { useLayoutEffect, useRef } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  type FocusEvent,
+  type PointerEvent,
+} from "react";
+
+import gsap from "gsap";
 
 import ContactCTA from "../ctc-form/ctc";
 
 import { LandingMenu } from "./landing-menu";
+
 import { useLandingHover, useLandingScroll } from "./landing-motion";
+
 import "./landing-pg.css";
+import "./navbar/navbar-hover.css";
+
 /* =========================================
    AYUSH PHARMA & ENGINEERING
 
    ASYMMETRIC EDITORIAL LANDING PAGE
+
+   FULL-WORD NAVIGATION ROLL
 ========================================= */
 
 /* =========================================
-   ORIGINAL NAVIGATION
+   NAVIGATION CONFIGURATION
 ========================================= */
 
 const navigation = [
@@ -35,9 +48,315 @@ const navigation = [
 ];
 
 /* =========================================
+   NAVBAR HOVER MOTION CONFIGURATION
+========================================= */
+
+export const NAVBAR_HOVER_MOTION = {
+  duration: 0.65,
+  ease: "power3.inOut",
+} as const;
+
+/* =========================================
+   KINETIC NAVIGATION LINK
+
+   Entire word rolls upwards.
+
+   Hover entry:
+   Original word exits upwards.
+   Duplicate word enters from below.
+
+   Hover exit:
+   Same upward direction.
+
+   No timeline reversal.
+   No letter staggering.
+   No opacity animation.
+========================================= */
+
+interface KineticNavLinkProps {
+  label: string;
+  href: string;
+}
+
+function KineticNavLink({ label, href }: KineticNavLinkProps) {
+  const trackRef = useRef<HTMLSpanElement>(null);
+
+  const tweenRef = useRef<gsap.core.Tween | null>(null);
+
+  const runningRef = useRef(false);
+
+  const pendingRef = useRef(false);
+
+  const pointerInsideRef = useRef(false);
+
+  const keyboardFocusRef = useRef(false);
+
+  const activeRef = useRef(false);
+
+  /* =======================================
+     MOTION PREFERENCE
+  ======================================= */
+
+  function canAnimate() {
+    return window.matchMedia(
+      "(hover: hover) and " +
+        "(pointer: fine) and " +
+        "(prefers-reduced-motion: no-preference)",
+    ).matches;
+  }
+
+  /* =======================================
+     RESET ANIMATION STATE
+  ======================================= */
+
+  function resetAnimation() {
+    tweenRef.current?.kill();
+
+    tweenRef.current = null;
+
+    runningRef.current = false;
+
+    pendingRef.current = false;
+
+    if (trackRef.current) {
+      gsap.set(trackRef.current, {
+        yPercent: 0,
+      });
+    }
+  }
+
+  /* =======================================
+     PLAY FULL-WORD UPWARD ROLL
+
+     The track contains two identical
+     text rows.
+
+     Moving it by -50% reveals the
+     second row.
+
+     Resetting afterwards is invisible
+     because both rows are identical.
+  ======================================= */
+
+  function playRoll() {
+    const track = trackRef.current;
+
+    if (!track || !canAnimate()) {
+      return;
+    }
+
+    /* =====================================
+       RAPID POINTER INTERACTION
+
+       Complete the current rotation
+       before starting another.
+
+       Queue at most one additional roll.
+       Never restart from an incomplete
+       animation frame.
+    ===================================== */
+
+    if (runningRef.current) {
+      pendingRef.current = true;
+
+      return;
+    }
+
+    runningRef.current = true;
+
+    pendingRef.current = false;
+
+    gsap.set(track, {
+      yPercent: 0,
+
+      force3D: true,
+    });
+
+    /* =====================================
+       SINGLE UPWARD ROLL
+    ===================================== */
+
+    tweenRef.current = gsap.to(track, {
+      yPercent: -50,
+
+      duration: NAVBAR_HOVER_MOTION.duration,
+
+      ease: NAVBAR_HOVER_MOTION.ease,
+
+      force3D: true,
+
+      onComplete: () => {
+        /*
+         * Both rows contain identical text.
+         *
+         * Resetting to the original row
+         * produces no visible jump.
+         */
+
+        gsap.set(track, {
+          yPercent: 0,
+        });
+
+        tweenRef.current = null;
+
+        runningRef.current = false;
+
+        /* Execute queued interaction. */
+
+        if (pendingRef.current) {
+          pendingRef.current = false;
+
+          playRoll();
+        }
+      },
+    });
+  }
+
+  /* =======================================
+     SYNCHRONIZE INTERACTION STATE
+
+     Pointer hover and keyboard focus
+     share the same animation state.
+  ======================================= */
+
+  function updateInteraction() {
+    const active = pointerInsideRef.current || keyboardFocusRef.current;
+
+    if (active === activeRef.current) {
+      return;
+    }
+
+    activeRef.current = active;
+
+    playRoll();
+  }
+
+  /* =======================================
+     POINTER ENTER
+
+     Roll upwards when the cursor
+     enters the navigation link.
+  ======================================= */
+
+  function handlePointerEnter(event: PointerEvent<HTMLAnchorElement>) {
+    if (event.pointerType === "touch") {
+      return;
+    }
+
+    pointerInsideRef.current = true;
+
+    updateInteraction();
+  }
+
+  /* =======================================
+     POINTER LEAVE
+
+     Roll upwards again.
+
+     Unlike the previous animation,
+     this does not reverse downwards.
+  ======================================= */
+
+  function handlePointerLeave() {
+    pointerInsideRef.current = false;
+
+    updateInteraction();
+  }
+
+  /* =======================================
+     KEYBOARD FOCUS
+  ======================================= */
+
+  function handleFocus(event: FocusEvent<HTMLAnchorElement>) {
+    keyboardFocusRef.current = event.currentTarget.matches(":focus-visible");
+
+    updateInteraction();
+  }
+
+  /* =======================================
+     KEYBOARD BLUR
+  ======================================= */
+
+  function handleBlur() {
+    keyboardFocusRef.current = false;
+
+    updateInteraction();
+  }
+
+  /* =======================================
+     INITIALIZATION AND CLEANUP
+  ======================================= */
+
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+
+    if (!track) {
+      return;
+    }
+
+    gsap.set(track, {
+      yPercent: 0,
+    });
+
+    const media = window.matchMedia(
+      "(hover: hover) and " +
+        "(pointer: fine) and " +
+        "(prefers-reduced-motion: no-preference)",
+    );
+
+    function handleMediaChange() {
+      resetAnimation();
+    }
+
+    media.addEventListener("change", handleMediaChange);
+
+    return () => {
+      media.removeEventListener("change", handleMediaChange);
+
+      resetAnimation();
+    };
+  }, []);
+
+  /* =======================================
+     NAVIGATION LINK MARKUP
+
+     Keep landing-nav-link for the
+     existing navbar scroll controller.
+
+     New classes isolate the hover
+     animation from the previous
+     staggered-letter GSAP controller.
+  ======================================= */
+
+  return (
+    <a
+      href={href}
+      className="landing-nav-link landing-nav-kinetic"
+      aria-label={label}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+    >
+      <span className="navbar-roll-viewport" aria-hidden="true">
+        <span ref={trackRef} className="navbar-roll-track">
+          {/* Original text */}
+
+          <span className="navbar-roll-row">{label}</span>
+
+          {/* Identical duplicate text */}
+
+          <span className="navbar-roll-row">{label}</span>
+        </span>
+      </span>
+    </a>
+  );
+}
+
+/* =========================================
    KINETIC WORDMARK CONFIGURATION
 
-   PRESERVE ORIGINAL WORDMARK
+   Existing homepage wordmark preserved.
 ========================================= */
 
 const WORDMARK = "ayush pharma";
@@ -57,6 +376,13 @@ export function LandingPage() {
 
   /* =======================================
      EXISTING GSAP ANIMATIONS
+
+     Preserve:
+     Brand logo hover.
+     Hamburger interaction.
+     Expanded menu.
+     Centre-collapse navigation.
+     Landing scroll animations.
   ======================================= */
 
   useLandingHover(pageRef);
@@ -65,8 +391,6 @@ export function LandingPage() {
 
   /* =======================================
      RESPONSIVE SURGENA WORDMARK FITTING
-
-     Original implementation preserved.
   ======================================= */
 
   useLayoutEffect(() => {
@@ -80,7 +404,9 @@ export function LandingPage() {
 
     let disposed = false;
 
-    /* FIT WORDMARK TO AVAILABLE WIDTH */
+    /* =====================================
+       FIT WORDMARK TO AVAILABLE WIDTH
+    ===================================== */
 
     const fitWordmark = () => {
       if (disposed) {
@@ -97,7 +423,9 @@ export function LandingPage() {
 
       const availableWidth = page.clientWidth - inset * 2;
 
-      /* SAFETY CHECKS */
+      /* ===================================
+         SAFETY CHECKS
+      =================================== */
 
       if (
         wordmarkWidth <= 0 ||
@@ -108,7 +436,9 @@ export function LandingPage() {
         return;
       }
 
-      /* RESPONSIVE FONT SIZE */
+      /* ===================================
+         RESPONSIVE FONT SIZE
+      =================================== */
 
       const fittedSize = (fontSize * availableWidth) / wordmarkWidth;
 
@@ -121,11 +451,11 @@ export function LandingPage() {
       }
     };
 
-    /* INITIAL TYPOGRAPHY FIT */
+    /* Initial typography fitting. */
 
     fitWordmark();
 
-    /* WAIT FOR SURGENA */
+    /* Wait for Surgena. */
 
     if ("fonts" in document) {
       document.fonts
@@ -138,7 +468,7 @@ export function LandingPage() {
         });
     }
 
-    /* RESPONSIVE VIEWPORT OBSERVER */
+    /* Responsive viewport observer. */
 
     const observer = new ResizeObserver(() => {
       fitWordmark();
@@ -148,7 +478,7 @@ export function LandingPage() {
 
     observer.observe(wordmark);
 
-    /* CLEANUP */
+    /* Cleanup. */
 
     return () => {
       disposed = true;
@@ -189,7 +519,9 @@ export function LandingPage() {
             draggable={false}
           />
 
-          {/* COMPANY NAME HOVER REVEAL */}
+          {/* ===============================
+              COMPANY NAME HOVER REVEAL
+          =============================== */}
 
           <span className="landing-brand-reveal" aria-hidden="true">
             <span className="landing-brand-divider" />
@@ -208,36 +540,29 @@ export function LandingPage() {
           </span>
         </a>
 
-        {/* DESKTOP NAVIGATION */}
+        {/* =================================
+            DESKTOP NAVIGATION
+
+            New full-word upward roll.
+
+            Original labels, alignment
+            and navigation destinations
+            remain unchanged.
+        ================================= */}
 
         <nav className="landing-navigation" aria-label="Main navigation">
           {navigation.map((item) => (
-            <a
+            <KineticNavLink
               key={item.label}
+              label={item.label}
               href={item.href}
-              className="landing-nav-link"
-              aria-label={item.label}
-            >
-              <span className="nav-roll-text" aria-hidden="true">
-                {Array.from(item.label).map((letter, index) => (
-                  <span key={index} className="nav-roll-mask">
-                    <span
-                      className="nav-roll-letter"
-                      data-letter={letter === " " ? "\u00A0" : letter}
-                      style={{
-                        transitionDelay: `calc(${index} * var(--nav-roll-stagger))`,
-                      }}
-                    >
-                      {letter === " " ? "\u00A0" : letter}
-                    </span>
-                  </span>
-                ))}
-              </span>
-            </a>
+            />
           ))}
         </nav>
 
-        {/* ORIGINAL HAMBURGER MENU */}
+        {/* =================================
+            ORIGINAL HAMBURGER MENU
+        ================================= */}
 
         <LandingMenu navigation={navigation} />
       </header>
@@ -247,19 +572,12 @@ export function LandingPage() {
       =================================== */}
 
       <div className="landing-content landing-editorial">
-        {/* =================================
-            UPPER-RIGHT EDITORIAL COMPOSITION
-
-            Preserve original animation
-            selectors for the GSAP controller.
-        ================================= */}
-
         <div className="landing-editorial-copy">
           {/* COMPANY HERITAGE */}
 
           <p className="landing-editorial-eyebrow">Since 2012,</p>
 
-          {/* OPTION 10 — BUILT ON TRUST */}
+          {/* EDITORIAL HEADLINE */}
 
           <h1 className="landing-editorial-headline">
             <span className="landing-editorial-line">Built on experience.</span>
@@ -269,13 +587,7 @@ export function LandingPage() {
             </span>
           </h1>
 
-          {/* =================================
-              ORIGINAL CONTACT CTA
-
-              Preserve existing colours,
-              capsule fill animation,
-              circular icon and route logic.
-          ================================= */}
+          {/* ORIGINAL CONTACT CTA */}
 
           <ContactCTA />
         </div>
@@ -291,9 +603,9 @@ export function LandingPage() {
         {/* =================================
             ORIGINAL MONUMENTAL WORDMARK
 
-            SURGENA FONT
-            KINETIC TYPOGRAPHY
-            RESPONSIVE WIDTH FITTING
+            Surgena.
+            Responsive width fitting.
+            Existing kinetic typography.
         ================================= */}
 
         <div

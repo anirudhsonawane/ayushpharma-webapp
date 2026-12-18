@@ -3,10 +3,9 @@
 
    ABOUT US — EDITORIAL EXPERIENCE
 
-   DESIGN SYSTEM:
    MONUMENTAL TYPOGRAPHY
    ASYMMETRIC EDITORIAL GRID
-   POLAROID PORTRAIT
+   LAYERED PAPER PORTRAIT
    PURE WHITE CANVAS
 ========================================= */
 
@@ -56,12 +55,31 @@
   --about-copy-leading: 1.4;
   --about-paragraph-gap: 1.2em;
 
-  /* Portrait */
+  /* =======================================
+     LAYERED PORTRAIT CONTROLS
+  ======================================= */
 
   --about-polaroid-background: #ededf1;
+
   --about-polaroid-padding: 5.5%;
   --about-polaroid-bottom: 21%;
-  --about-polaroid-rotation: -1deg;
+
+  --about-polaroid-rotation: -3deg;
+
+  /* Background paper */
+
+  --about-paper-background: #0b5497;
+
+  --about-paper-rotation: 5deg;
+
+  --about-paper-offset-x: 5%;
+  --about-paper-offset-y: 3%;
+
+  /* Hover controls */
+
+  --about-portrait-hover-duration: 0.65s;
+
+  --about-portrait-hover-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* General layout */
 
@@ -116,6 +134,7 @@
 
 .ape-about ::selection {
   background: var(--about-blue);
+
   color: var(--about-white);
 }
 
@@ -137,11 +156,7 @@
 /* =========================================
    04 — MONUMENTAL ABOUT TYPOGRAPHY
 
-   Preserve the reference's wide,
-   heavyweight uppercase composition.
-
-   The outer element is the mask.
-   GSAP controls the SVG inside it.
+   ORIGINAL BLACK TYPOGRAPHY PRESERVED
 ========================================= */
 
 .ape-about .ape-about-title {
@@ -247,11 +262,6 @@
 
 /* =========================================
    INDEPENDENT LINE MASKS
-
-   No fading.
-   No individual letter bounce.
-
-   Each line rises from its own mask.
 ========================================= */
 
 .ape-about-headline-mask {
@@ -274,15 +284,9 @@
 }
 
 /* =========================================
-   06 — ASYMMETRIC STORY GRID
+   06 — ORIGINAL ASYMMETRIC STORY GRID
 
-   LEFT:
-   Company introduction.
-
-   RIGHT:
-   Polaroid founder portrait.
-
-   Both remain aligned to the reference.
+   DO NOT CHANGE EXISTING POSITIONS
 ========================================= */
 
 .ape-about-story {
@@ -299,6 +303,7 @@
   column-gap: var(--about-story-gap);
 
   margin-top: var(--about-story-top);
+
   margin-left: var(--about-editorial-inset);
   margin-right: 8%;
 }
@@ -319,7 +324,6 @@
   min-width: 0;
 
   font-family: var(--about-editorial-font);
-
   font-size: var(--about-copy-size);
   font-weight: 400;
 
@@ -357,6 +361,8 @@
 
 /* =========================================
    08 — FOUNDER PROFILE
+
+   Original dimensions preserved.
 ========================================= */
 
 .ape-about-founder {
@@ -371,10 +377,12 @@
 }
 
 /* =========================================
-   FOUNDER REVEAL MASK
+   FOUNDER OUTER CONTAINER
 
-   Additional internal padding prevents
-   the rotated photograph from clipping.
+   Overflow must remain visible.
+
+   Otherwise, the rotated blue paper
+   will get clipped at the edges.
 ========================================= */
 
 .ape-about-founder-mask {
@@ -384,15 +392,102 @@
 
   padding: 3.5%;
 
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* =========================================
-   POLAROID PHOTOGRAPH FRAME
+   09 — MASTER PORTRAIT STACK
+
+   Foreground image remains in the
+   document flow.
+
+   Background paper is absolute.
+
+   This prevents layout shifts.
+========================================= */
+
+.ape-about-portrait-stack {
+  position: relative;
+
+  display: block;
+
+  width: 100%;
+
+  isolation: isolate;
+
+  overflow: visible;
+
+  transform-origin: center center;
+
+  transition: transform var(--about-portrait-hover-duration)
+    var(--about-portrait-hover-ease);
+}
+
+/* =========================================
+   LAYER 01 — VENICE BLUE PAPER
+
+   Positioned behind the Polaroid.
+
+   GSAP controls entrance translation
+   and rotation independently.
+========================================= */
+
+.ape-about-portrait-paper {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 0;
+
+  pointer-events: none;
+
+  transform: translate(var(--about-paper-offset-x), var(--about-paper-offset-y))
+    rotate(var(--about-paper-rotation));
+
+  transform-origin: center center;
+
+  overflow: visible;
+}
+
+/* =========================================
+   PAPER SURFACE
+
+   Independent internal layer.
+
+   Hover transformations do not
+   conflict with the GSAP timeline
+   controlling the outer paper.
+========================================= */
+
+.ape-about-paper-surface {
+  position: absolute;
+
+  inset: 0;
+
+  background: var(--about-paper-background);
+
+  border: 1px solid rgba(0, 0, 0, 0.035);
+
+  box-shadow:
+    1px 3px 6px rgba(11, 84, 151, 0.1),
+    2px 7px 15px rgba(11, 84, 151, 0.07);
+
+  transform-origin: center center;
+
+  transition: transform var(--about-portrait-hover-duration)
+    var(--about-portrait-hover-ease);
+}
+
+/* =========================================
+   LAYER 02 — FOREGROUND POLAROID
+
+   Original photograph size preserved.
 ========================================= */
 
 .ape-about-polaroid {
   position: relative;
+
+  z-index: 2;
 
   width: 100%;
 
@@ -404,8 +499,9 @@
   border: 1px solid rgba(16, 16, 16, 0.045);
 
   box-shadow:
-    0 2px 3px rgba(0, 0, 0, 0.07),
-    1px 4px 9px rgba(0, 0, 0, 0.035);
+    0 2px 4px rgba(0, 0, 0, 0.08),
+    2px 5px 10px rgba(0, 0, 0, 0.055),
+    4px 10px 22px rgba(0, 0, 0, 0.035);
 
   transform: rotate(var(--about-polaroid-rotation));
 
@@ -446,10 +542,15 @@
   user-select: none;
 
   -webkit-user-drag: none;
+
+  transform-origin: center center;
+
+  transition: transform var(--about-portrait-hover-duration)
+    var(--about-portrait-hover-ease);
 }
 
 /* =========================================
-   SUBTLE BRAND-COLOUR PORTRAIT TREATMENT
+   EXISTING SUBTLE BLUE IMAGE TREATMENT
 ========================================= */
 
 .ape-about-founder-image::after {
@@ -471,7 +572,35 @@
 }
 
 /* =========================================
-   09 — HANDWRITTEN FOUNDER INFORMATION
+   10 — DESKTOP HOVER INTERACTION
+
+   The blue paper separates slightly.
+
+   The portrait stack gently lifts.
+
+   No bouncing.
+   No excessive rotation.
+   No layout movement.
+========================================= */
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ape-about-portrait-stack:hover {
+    transform: translateY(-3px) rotate(0.75deg);
+  }
+
+  .ape-about-portrait-stack:hover .ape-about-paper-surface {
+    transform: translate(2%, 1%) rotate(2deg);
+  }
+
+  .ape-about-portrait-stack:hover .ape-about-founder-image img {
+    transform: scale(1.025);
+  }
+}
+
+/* =========================================
+   11 — HANDWRITTEN FOUNDER INFORMATION
+
+   ORIGINAL DESIGN PRESERVED
 ========================================= */
 
 .ape-about-founder-details {
@@ -540,7 +669,9 @@
   color: var(--about-blue);
 
   font-family: var(--about-handwritten-font);
+
   font-size: clamp(16px, 1.8vw, 34px);
+
   font-weight: 400;
 
   font-style: italic;
@@ -551,10 +682,12 @@
 }
 
 /* =========================================
-   10 — FULL-WIDTH EDITORIAL PHOTOGRAPH
+   12 — OPTIONAL EDITORIAL PHOTOGRAPH
 
-   Natural scrolling.
-   No pinned photographic section.
+   Existing selectors retained for
+   compatibility.
+
+   No image added back to the layout.
 ========================================= */
 
 .ape-about .ape-about-editorial-image {
@@ -565,6 +698,7 @@
   width: calc(100% - 2 * var(--about-page-inset));
 
   margin-top: clamp(70px, 8vw, 150px);
+
   margin-inline: auto;
 
   background: transparent;
@@ -599,7 +733,7 @@
 }
 
 /* =========================================
-   11 — ACCESSIBILITY
+   13 — ACCESSIBILITY
 ========================================= */
 
 .ape-about-sr-only {
@@ -621,13 +755,15 @@
 }
 
 /* =========================================
-   12 — TABLET EXPERIENCE
+   14 — TABLET EXPERIENCE
 ========================================= */
 
 @media (max-width: 1024px) {
   .ape-about {
     --about-title-inset: 5%;
+
     --about-editorial-inset: 15%;
+
     --about-page-inset: 4%;
 
     --about-headline-size: clamp(28px, 4.25vw, 48px);
@@ -655,13 +791,7 @@
 }
 
 /* =========================================
-   13 — MOBILE EDITORIAL EXPERIENCE
-
-   Preserve the typography hierarchy.
-
-   Stack the story and portrait naturally
-   rather than shrinking the desktop grid
-   into unreadable columns.
+   15 — MOBILE EDITORIAL EXPERIENCE
 ========================================= */
 
 @media (max-width: 600px) {
@@ -683,6 +813,14 @@
 
     --about-story-top: 45px;
     --about-story-gap: 38px;
+
+    /* More restrained paper separation */
+
+    --about-paper-offset-x: 3%;
+    --about-paper-offset-y: 2%;
+
+    --about-paper-rotation: 4deg;
+    --about-polaroid-rotation: -2deg;
   }
 
   .ape-about-introduction {
@@ -744,12 +882,13 @@
 }
 
 /* =========================================
-   14 — SMALL MOBILE DEVICES
+   16 — SMALL MOBILE DEVICES
 ========================================= */
 
 @media (max-width: 360px) {
   .ape-about {
     --about-headline-size: 25px;
+
     --about-copy-size: 15px;
   }
 
@@ -763,10 +902,10 @@
 }
 
 /* =========================================
-   15 — REDUCED MOTION
+   17 — REDUCED MOTION
 
-   All information remains visible.
-   No hidden animation-dependent content.
+   Preserve the layered visual treatment
+   without animated movement.
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
@@ -780,8 +919,45 @@
   .ape-about-editorial-photo,
   .ape-about-section-label {
     transform: none !important;
+
     clip-path: none !important;
+
     opacity: 1 !important;
+
     visibility: visible !important;
+  }
+
+  .ape-about-portrait-stack,
+  .ape-about-paper-surface,
+  .ape-about-founder-image img {
+    transform: none !important;
+
+    transition: none !important;
+  }
+
+  .ape-about-portrait-paper {
+    transform: translate(
+        var(--about-paper-offset-x),
+        var(--about-paper-offset-y)
+      )
+      rotate(var(--about-paper-rotation)) !important;
+
+    clip-path: none !important;
+
+    visibility: visible !important;
+    opacity: 1 !important;
+
+    transition: none !important;
+  }
+
+  .ape-about-polaroid {
+    transform: rotate(var(--about-polaroid-rotation)) !important;
+
+    clip-path: none !important;
+
+    visibility: visible !important;
+    opacity: 1 !important;
+
+    transition: none !important;
   }
 }

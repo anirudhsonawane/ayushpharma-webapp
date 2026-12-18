@@ -1,0 +1,316 @@
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+
+   NAVBAR HOVER ANIMATION
+
+   FULL-WORD VERTICAL ROLL
+
+   Entry:
+   Text moves upwards.
+
+   Exit:
+   Text moves upwards again.
+
+   No stagger.
+   No underline.
+   No opacity animation.
+========================================= */
+
+/* =========================================
+   MASTER DESIGN CONTROLS
+========================================= */
+
+.landing-page .landing-nav-kinetic {
+  /* Typography */
+
+  --navbar-roll-line-height: 1.3em;
+
+  /* Preserve existing link layout */
+
+  position: relative;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  color: inherit;
+
+  font-family: var(--landing-font);
+
+  font-size: var(--navigation-size);
+
+  font-weight: 400;
+
+  line-height: 1.3;
+
+  letter-spacing: 0;
+
+  white-space: nowrap;
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* =========================================
+   DISABLE ORIGINAL UNDERLINE
+
+   The previous stylesheet and GSAP
+   hover controller contain an
+   animated underline.
+
+   Remove it exclusively from the
+   new kinetic navigation links.
+========================================= */
+
+.landing-page .landing-nav-kinetic::after,
+.landing-page .landing-nav-kinetic:hover::after,
+.landing-page .landing-nav-kinetic:focus-visible::after {
+  content: none !important;
+
+  display: none !important;
+}
+
+/* =========================================
+   TYPOGRAPHIC VIEWPORT
+
+   Only one text row is visible.
+
+   The original and duplicate rows
+   move inside this stationary mask.
+========================================= */
+
+.landing-nav-kinetic .navbar-roll-viewport {
+  position: relative;
+
+  display: block;
+
+  flex-shrink: 0;
+
+  width: max-content;
+
+  height: var(--navbar-roll-line-height);
+
+  margin: 0;
+
+  padding: 0;
+
+  border: 0;
+
+  overflow: hidden;
+
+  color: inherit;
+
+  font: inherit;
+
+  line-height: var(--navbar-roll-line-height);
+
+  white-space: nowrap;
+
+  pointer-events: none;
+}
+
+/* =========================================
+   VERTICAL TEXT TRACK
+
+   Contains two identical rows.
+
+   Total track height = 2 text rows.
+
+   GSAP translates this track by -50%
+   to reveal the duplicate row.
+========================================= */
+
+.landing-nav-kinetic .navbar-roll-track {
+  position: relative;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  justify-content: flex-start;
+
+  width: max-content;
+
+  height: auto;
+
+  margin: 0;
+
+  padding: 0;
+
+  border: 0;
+
+  color: inherit;
+
+  font: inherit;
+
+  line-height: var(--navbar-roll-line-height);
+
+  white-space: nowrap;
+
+  transform: translate3d(0, 0, 0);
+
+  transform-origin: center center;
+
+  transition: none !important;
+
+  animation: none;
+
+  will-change: transform;
+
+  backface-visibility: hidden;
+
+  -webkit-backface-visibility: hidden;
+
+  pointer-events: none;
+}
+
+/* =========================================
+   INDIVIDUAL TEXT ROWS
+
+   The entire label is a single unit.
+
+   Preserve natural font kerning.
+   Avoid splitting the text into letters.
+========================================= */
+
+.landing-nav-kinetic .navbar-roll-row {
+  position: relative;
+
+  display: block;
+
+  flex: 0 0 var(--navbar-roll-line-height);
+
+  width: max-content;
+
+  height: var(--navbar-roll-line-height);
+
+  min-height: var(--navbar-roll-line-height);
+
+  margin: 0;
+
+  padding: 0;
+
+  border: 0;
+
+  color: inherit;
+
+  font-family: inherit;
+
+  font-size: inherit;
+
+  font-weight: inherit;
+
+  font-style: inherit;
+
+  line-height: var(--navbar-roll-line-height);
+
+  letter-spacing: inherit;
+
+  text-align: left;
+
+  text-transform: inherit;
+
+  white-space: nowrap;
+
+  transform: none;
+
+  transition: none !important;
+
+  backface-visibility: hidden;
+
+  -webkit-backface-visibility: hidden;
+
+  pointer-events: none;
+}
+
+/* =========================================
+   PREVENT DUPLICATE PSEUDO CONTENT
+
+   No additional generated letters
+   or previous hover decorations.
+========================================= */
+
+.landing-nav-kinetic .navbar-roll-row::before,
+.landing-nav-kinetic .navbar-roll-row::after {
+  content: none;
+}
+
+/* =========================================
+   PRESERVE NAVIGATION COLOUR
+
+   No colour changes during hover.
+========================================= */
+
+.landing-page .landing-nav-kinetic:hover,
+.landing-page .landing-nav-kinetic:active {
+  color: inherit;
+
+  text-decoration: none;
+}
+
+/* =========================================
+   KEYBOARD ACCESSIBILITY
+========================================= */
+
+.landing-page .landing-nav-kinetic:focus:not(:focus-visible) {
+  outline: none;
+
+  box-shadow: none;
+}
+
+.landing-page .landing-nav-kinetic:focus-visible {
+  outline: 1px solid currentColor;
+
+  outline-offset: 6px;
+
+  border-radius: 2px;
+}
+
+/* =========================================
+   TOUCH DEVICES
+
+   Disable motion where hover
+   interaction is unavailable.
+
+   Preserve the original mobile
+   navbar and hamburger behaviour.
+========================================= */
+
+@media (hover: none), (pointer: coarse) {
+  .landing-nav-kinetic .navbar-roll-track {
+    transform: none !important;
+
+    will-change: auto;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+
+   Display the original text row.
+
+   Disable all typographic movement
+   without affecting navigation.
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-nav-kinetic .navbar-roll-track,
+  .landing-nav-kinetic .navbar-roll-row {
+    transform: none !important;
+
+    transition: none !important;
+
+    animation: none !important;
+
+    will-change: auto !important;
+  }
+}

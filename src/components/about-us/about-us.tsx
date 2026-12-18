@@ -6,7 +6,9 @@ import "./about-us.css";
 
 /* =========================================
    AYUSH PHARMA & ENGINEERING
+
    ABOUT US — EDITORIAL EXPERIENCE
+   LAYERED FOUNDER PORTRAIT
 ========================================= */
 
 const COMPANY_PARAGRAPHS = [
@@ -122,17 +124,28 @@ function AboutCompanyCopy() {
 }
 
 /* =========================================
-   FOUNDER — EDITORIAL PROFILE
+   LAYERED PORTRAIT
+
+   LAYER 01 — VENICE BLUE PAPER
+   LAYER 02 — EXISTING POLAROID
+
+   Independent scroll animation.
+   Single photograph.
+   No change to layout dimensions.
 ========================================= */
 
-function FounderProfile() {
+function LayeredPortrait() {
   return (
-    <figure
-      id="experts"
-      className="ape-about-founder"
-      aria-labelledby="founder-profile-title"
-    >
-      <div className="ape-about-founder-mask">
+    <div className="ape-about-founder-mask">
+      <div className="ape-about-portrait-stack">
+        {/* BACKGROUND PAPER LAYER */}
+
+        <div className="ape-about-portrait-paper" aria-hidden="true">
+          <div className="ape-about-paper-surface" />
+        </div>
+
+        {/* FOREGROUND PHOTOGRAPH */}
+
         <div className="ape-about-polaroid">
           <div className="ape-about-founder-image">
             <img
@@ -145,6 +158,24 @@ function FounderProfile() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* =========================================
+   FOUNDER — EDITORIAL PROFILE
+========================================= */
+
+function FounderProfile() {
+  return (
+    <figure
+      id="experts"
+      className="ape-about-founder"
+      aria-labelledby="founder-profile-title"
+    >
+      <LayeredPortrait />
+
+      {/* EXISTING HANDWRITTEN INFORMATION */}
 
       <figcaption className="ape-about-founder-details">
         <h3 id="founder-profile-title" className="ape-about-sr-only">

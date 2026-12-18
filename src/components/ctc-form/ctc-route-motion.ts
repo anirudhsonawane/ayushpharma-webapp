@@ -3,43 +3,31 @@ import gsap from "gsap";
 /* =========================================
    AYUSH PHARMA & ENGINEERING
 
-   SHARED CTA EXPANSION
-   BIDIRECTIONAL ARCHITECTURAL REVEAL
+   EDITORIAL CURTAIN TRANSITION
 
-   HOME -> CONTACT: DOWNWARD REVEAL
-   CONTACT -> HOME: UPWARD REVEAL
+   HOME → CONTACT
+   CONTACT → HOME
+
+   Continuous bottom-to-top reveal.
 ========================================= */
 
 export const CONTACT_ROUTE_MOTION = {
-  duration: 1.55,
+  duration: 1.65,
 
-  coverDuration: 0.7,
+  coverDuration: 0.58,
 
-  exchangePosition: 0.78,
+  typographyStart: 0.08,
+  typographyDuration: 0.46,
 
-  exitPosition: 0.85,
+  exchangePosition: 0.75,
 
-  exitDuration: 0.7,
+  exitPosition: 1,
+  exitDuration: 0.65,
 
-  letterStagger: 0.025,
+  typographyOffset: 55,
 
   ease: "power4.inOut",
-
-  letterEase: "power3.out",
-
-  revealEase: "power3.inOut",
-
-  reverse: {
-    coverDuration: 0.32,
-
-    exchangePosition: 0.7,
-
-    exitPosition: 0.85,
-
-    exitDuration: 0.7,
-
-    ease: "power3.inOut",
-  },
+  typographyEase: "power3.out",
 } as const;
 
 export type ContactDestination = "home" | "contact";
@@ -47,91 +35,22 @@ export type ContactDestination = "home" | "contact";
 interface RouteTransitionOptions {
   destination: ContactDestination;
 
-  getOrigin?: () => HTMLElement | null;
-
   onExchange: () => void;
 
   onComplete: () => void;
 }
 
 /* =========================================
-   FULL VIEWPORT GEOMETRY
+   CURTAIN GEOMETRY
 ========================================= */
 
-const FULL_CANVAS = "inset(0px 0px 0px 0px round 0px)";
+const CURTAIN_CLIP = {
+  initial: "inset(100% 0% 0% 0%)",
 
-/* =========================================
-   ACTUAL CTA GEOMETRY
+  covered: "inset(0% 0% 0% 0%)",
 
-   Used only during the opening transition.
-========================================= */
-
-function getCapsuleClip(
-  curtain: HTMLElement,
-  origin: HTMLElement | null,
-): string {
-  const viewport = curtain.getBoundingClientRect();
-
-  const width = Math.max(1, viewport.width || window.innerWidth);
-
-  const height = Math.max(1, viewport.height || window.innerHeight);
-
-  let left = 0;
-
-  let top = 0;
-
-  let capsuleWidth = 0;
-
-  let capsuleHeight = 0;
-
-  if (
-    origin?.isConnected &&
-    origin.getClientRects().length > 0 &&
-    getComputedStyle(origin).visibility !== "hidden"
-  ) {
-    const rect = origin.getBoundingClientRect();
-
-    const x1 = Math.max(0, rect.left - viewport.left);
-
-    const y1 = Math.max(0, rect.top - viewport.top);
-
-    const x2 = Math.min(width, rect.right - viewport.left);
-
-    const y2 = Math.min(height, rect.bottom - viewport.top);
-
-    if (x2 - x1 >= 8 && y2 - y1 >= 8) {
-      left = x1;
-
-      top = y1;
-
-      capsuleWidth = x2 - x1;
-
-      capsuleHeight = y2 - y1;
-    }
-  }
-
-  /* Fallback for unavailable or offscreen CTA. */
-
-  if (!capsuleWidth || !capsuleHeight) {
-    capsuleWidth = Math.min(width * 0.52, 240);
-
-    capsuleHeight = Math.min(height * 0.12, 54);
-
-    left = (width - capsuleWidth) / 2;
-
-    top = (height - capsuleHeight) / 2;
-  }
-
-  const right = Math.max(0, width - left - capsuleWidth);
-
-  const bottom = Math.max(0, height - top - capsuleHeight);
-
-  const radius = Math.min(capsuleWidth, capsuleHeight) / 2;
-
-  return (
-    `inset(${top}px ${right}px ` + `${bottom}px ${left}px round ${radius}px)`
-  );
-}
+  exited: "inset(0% 0% 100% 0%)",
+} as const;
 
 /* =========================================
    REDUCED MOTION
@@ -149,94 +68,65 @@ export function playContactRouteTransition(
   curtain: HTMLElement,
   options: RouteTransitionOptions,
 ) {
-  const { destination, getOrigin, onExchange, onComplete } = options;
+  const { destination, onExchange, onComplete } = options;
 
   const config = CONTACT_ROUTE_MOTION;
 
-  const returningHome = destination === "home";
+  resetContactRouteTransition(curtain);
 
   curtain.dataset.destination = destination;
 
   curtain.dataset.active = "true";
 
-  /* =======================================
-     DESTINATION TYPOGRAPHY
-  ======================================= */
-
-  const word = curtain.querySelector<HTMLElement>(
+  const activeWord = curtain.querySelector<HTMLElement>(
     `[data-ctc-word="${destination}"]`,
   );
 
-  const letters = word
-    ? Array.from(word.querySelectorAll<HTMLElement>(".ctc-transition-letter"))
-    : [];
-
   /* =======================================
-     RESET TRANSITION CANVAS
-
-     Forward starts as a visible capsule.
-     Reverse retains the existing cover.
+     INITIAL CANVAS STATE
   ======================================= */
 
   gsap.set(curtain, {
-    x: 0,
+    autoAlpha: 1,
 
+    x: 0,
     y: 0,
 
     xPercent: 0,
-
     yPercent: 0,
 
     scale: 1,
 
-    opacity: returningHome ? 0 : 1,
-
-    visibility: "visible",
-
-    clipPath: FULL_CANVAS,
-
-    force3D: true,
+    clipPath: CURTAIN_CLIP.initial,
   });
 
-  /* =======================================
-     RESET TYPOGRAPHY
-  ======================================= */
+  if (activeWord) {
+    gsap.set(activeWord, {
+      x: 0,
+      y: 0,
 
-  if (word) {
-    gsap.set(word, {
-      opacity: 0,
+      yPercent: config.typographyOffset,
 
-      yPercent: 18,
+      opacity: 1,
 
-      scale: 0.97,
+      scale: 1,
 
-      transformOrigin: "center center",
-
-      force3D: true,
-    });
-  }
-
-  if (letters.length) {
-    gsap.set(letters, {
-      yPercent: 30,
-
-      opacity: 0,
+      transformOrigin: "right bottom",
 
       force3D: true,
     });
   }
 
-  /* =======================================
-     SHARED CTA INITIAL GEOMETRY
+  let exchanged = false;
 
-     Only the forward transition uses
-     the original CTA position.
-  ======================================= */
+  function exchangeOnce() {
+    if (exchanged) {
+      return;
+    }
 
-  if (!returningHome) {
-    gsap.set(curtain, {
-      clipPath: getCapsuleClip(curtain, getOrigin?.() ?? null),
-    });
+    exchanged = true;
+
+    onExchange();
   }
 
   /* =======================================
@@ -251,6 +141,8 @@ export function playContactRouteTransition(
     },
 
     onComplete: () => {
+      exchangeOnce();
+
       resetContactRouteTransition(curtain);
 
       onComplete();
@@ -258,258 +150,82 @@ export function playContactRouteTransition(
   });
 
   /* =======================================
-     FORWARD TRANSITION
-
-     HOME -> CONTACT
-
-     PHASE 01: CTA EXPANSION
-     PHASE 02: CONTACT TYPOGRAPHY
-     PHASE 03: ROUTE EXCHANGE
-     PHASE 04: DOWNWARD SLIDING REVEAL
+     PHASE 01 — CURTAIN ENTRY
   ======================================= */
 
-  if (!returningHome) {
-    /* =====================================
-       PHASE 01 — EXPAND CTA
+  timeline.to(
+    curtain,
+    {
+      clipPath: CURTAIN_CLIP.covered,
 
-       No canvas opacity animation.
-       The capsule remains fully opaque.
-    ===================================== */
+      duration: config.coverDuration,
+    },
+    0,
+  );
 
+  /* =======================================
+     PHASE 02 — TYPOGRAPHIC ENTRY
+  ======================================= */
+
+  if (activeWord) {
     timeline.to(
-      curtain,
+      activeWord,
       {
-        clipPath: FULL_CANVAS,
+        yPercent: 0,
 
-        duration: config.coverDuration,
+        duration: config.typographyDuration,
 
-        ease: config.ease,
+        ease: config.typographyEase,
+
+        force3D: true,
       },
-      0,
+      config.typographyStart,
     );
+  }
 
-    /* =====================================
-       PHASE 02 — CONTACT WORDMARK
-    ===================================== */
+  /* =======================================
+     PHASE 03 — HIDDEN ROUTE EXCHANGE
+  ======================================= */
 
-    if (word) {
-      timeline.to(
-        word,
-        {
-          opacity: 1,
+  timeline.call(exchangeOnce, [], config.exchangePosition);
 
-          yPercent: 0,
+  /* =======================================
+     PHASE 04 — TYPOGRAPHIC EXIT
+  ======================================= */
 
-          scale: 1,
-
-          duration: 0.42,
-
-          ease: config.letterEase,
-        },
-        0.25,
-      );
-    }
-
-    if (letters.length) {
-      timeline.to(
-        letters,
-        {
-          yPercent: 0,
-
-          opacity: 1,
-
-          duration: 0.34,
-
-          stagger: config.letterStagger,
-
-          ease: config.letterEase,
-        },
-        0.27,
-      );
-    }
-
-    /* =====================================
-       PHASE 03 — EXCHANGE PAGE
-
-       The contact page becomes visible
-       behind the fully expanded canvas.
-    ===================================== */
-
-    timeline.call(onExchange, [], config.exchangePosition);
-
-    /* =====================================
-       PHASE 04 — TYPOGRAPHIC EXIT
-
-       Typography follows the downward
-       direction of the transition canvas.
-
-       No opacity fade-out.
-    ===================================== */
-
-    if (word) {
-      timeline.to(
-        word,
-        {
-          yPercent: 18,
-
-          duration: 0.45,
-
-          ease: config.revealEase,
-
-          force3D: true,
-        },
-        config.exitPosition,
-      );
-    }
-
-    /* =====================================
-       PHASE 05 — DOWNWARD REVEAL
-
-       The complete white canvas slides
-       beyond the bottom of the viewport.
-
-       This replaces the old fade-out.
-    ===================================== */
-
+  if (activeWord) {
     timeline.to(
-      curtain,
+      activeWord,
       {
-        yPercent: 101,
+        y: () => -curtain.clientHeight,
+
+        yPercent: 0,
 
         duration: config.exitDuration,
 
-        ease: config.revealEase,
+        ease: config.ease,
 
         force3D: true,
       },
       config.exitPosition,
     );
-  } else {
-
-  /* =======================================
-     REVERSE TRANSITION
-
-     CONTACT -> HOME
-
-     Independent upward reveal.
-
-     No capsule contraction.
-     No settling into CTA.
-  ======================================= */
-    const reverse = config.reverse;
-
-    /* =====================================
-       PHASE 01 — EXISTING WHITE COVER
-    ===================================== */
-
-    timeline.to(
-      curtain,
-      {
-        opacity: 1,
-
-        duration: reverse.coverDuration,
-
-        ease: "power2.inOut",
-      },
-      0,
-    );
-
-    /* =====================================
-       PHASE 02 — HOME WORDMARK
-    ===================================== */
-
-    if (word) {
-      timeline.to(
-        word,
-        {
-          opacity: 1,
-
-          yPercent: 0,
-
-          scale: 1,
-
-          duration: 0.42,
-
-          ease: "power3.out",
-        },
-        0.12,
-      );
-    }
-
-    if (letters.length) {
-      timeline.to(
-        letters,
-        {
-          yPercent: 0,
-
-          opacity: 1,
-
-          duration: 0.34,
-
-          stagger: 0.035,
-
-          ease: "power3.out",
-        },
-        0.14,
-      );
-    }
-
-    /* =====================================
-       PHASE 03 — RESTORE HOMEPAGE
-    ===================================== */
-
-    timeline.call(onExchange, [], reverse.exchangePosition);
-
-    /* =====================================
-       PHASE 04 — TYPOGRAPHIC EXIT
-
-       Typography follows the upward
-       direction of the canvas.
-
-       No opacity fade-out.
-    ===================================== */
-
-    if (word) {
-      timeline.to(
-        word,
-        {
-          yPercent: -18,
-
-          duration: 0.45,
-
-          ease: reverse.ease,
-
-          force3D: true,
-        },
-        reverse.exitPosition,
-      );
-    }
-
-    /* =====================================
-       PHASE 05 — UPWARD REVEAL
-
-       Complete canvas leaves through
-       the top of the viewport.
-    ===================================== */
-
-    timeline.to(
-      curtain,
-      {
-        yPercent: -101,
-
-        duration: reverse.exitDuration,
-
-        ease: reverse.ease,
-
-        force3D: true,
-      },
-      reverse.exitPosition,
-    );
   }
 
   /* =======================================
-     START TRANSITION
+     PHASE 05 — UPWARD CURTAIN EXIT
   ======================================= */
+
+  timeline.to(
+    curtain,
+    {
+      clipPath: CURTAIN_CLIP.exited,
+
+      duration: config.exitDuration,
+
+      ease: config.ease,
+    },
+    config.exitPosition,
+  );
 
   timeline.play(0);
 
@@ -518,37 +234,32 @@ export function playContactRouteTransition(
 
 /* =========================================
    TRANSITION CLEANUP
-
-   Restore the initial geometry before
-   the next forward or reverse transition.
 ========================================= */
 
 export function resetContactRouteTransition(curtain: HTMLElement) {
-  gsap.killTweensOf(curtain);
-
-  const typography = curtain.querySelectorAll(
+  const words = curtain.querySelectorAll<HTMLElement>(
     ".ctc-transition-word, .ctc-transition-letter",
   );
 
-  gsap.killTweensOf(typography);
+  gsap.killTweensOf(curtain);
+
+  gsap.killTweensOf(words);
 
   gsap.set(curtain, {
     autoAlpha: 0,
 
-    clipPath: FULL_CANVAS,
+    clipPath: CURTAIN_CLIP.initial,
 
     x: 0,
-
     y: 0,
 
     xPercent: 0,
-
     yPercent: 0,
 
     scale: 1,
   });
 
-  gsap.set(typography, {
+  gsap.set(words, {
     clearProps: "transform,opacity",
   });
 

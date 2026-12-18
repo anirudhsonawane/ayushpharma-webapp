@@ -17,20 +17,9 @@ gsap.registerPlugin(ScrollTrigger);
 
    ABOUT US — MASTER MOTION CONTROLLER
 
-   MOTION SYSTEM:
    MONUMENTAL EDITORIAL REVEAL
-
-   - Native document scrolling
-   - Vertical masked typography
-   - Staggered headline reveal
-   - Founder photograph entrance
-   - Scroll-driven writing reveal
-   - Editorial image reveal
-   - Continuous reverse scrolling
-
-   No scroll hijacking.
-   No wheel interception.
-   No forced page snapping.
+   LAYERED PAPER PORTRAIT
+   REVERSIBLE SCROLL ANIMATIONS
 ========================================= */
 
 /* =========================================
@@ -38,21 +27,13 @@ gsap.registerPlugin(ScrollTrigger);
 ========================================= */
 
 export const ABOUT_MOTION = {
-  /* =======================================
-     GLOBAL SCROLL SMOOTHNESS
-
-     Numeric scrub controls the time taken
-     for animation progress to catch up
-     with the actual scroll position.
-  ======================================= */
+  /* Global scroll smoothness */
 
   scrub: 0.55,
 
   mobileScrub: 0.35,
 
-  /* =======================================
-     MONUMENTAL ABOUT WORDMARK
-  ======================================= */
+  /* Monumental ABOUT typography */
 
   wordmark: {
     start: "top 98%",
@@ -66,9 +47,7 @@ export const ABOUT_MOTION = {
     ease: "power3.out",
   },
 
-  /* =======================================
-     EDITORIAL HEADLINE
-  ======================================= */
+  /* Editorial headline */
 
   headline: {
     start: "top 98%",
@@ -84,9 +63,7 @@ export const ABOUT_MOTION = {
     ease: "power3.out",
   },
 
-  /* =======================================
-     SMALL SECTION LABEL
-  ======================================= */
+  /* Section label */
 
   label: {
     travel: 12,
@@ -96,9 +73,7 @@ export const ABOUT_MOTION = {
     ease: "power2.out",
   },
 
-  /* =======================================
-     COMPANY PARAGRAPHS
-  ======================================= */
+  /* Company paragraphs */
 
   paragraph: {
     start: "top 99%",
@@ -113,29 +88,54 @@ export const ABOUT_MOTION = {
   },
 
   /* =======================================
-     POLAROID FOUNDER PHOTOGRAPH
+     LAYERED FOUNDER PORTRAIT
   ======================================= */
 
   founder: {
     start: "top 99%",
 
-    end: "top 57%",
+    end: "top 50%",
 
     travel: 65,
 
     mobileTravel: 40,
 
-    duration: 1.3,
+    duration: 1.6,
 
     ease: "power3.out",
+
+    /* Background blue paper */
+
+    paper: {
+      initialRotation: 12,
+
+      initialScale: 0.97,
+
+      initialTravel: 75,
+
+      mobileTravel: 45,
+
+      duration: 0.95,
+
+      ease: "power3.out",
+    },
+
+    /* Foreground Polaroid */
+
+    portrait: {
+      initialRotation: -12,
+
+      initialScale: 0.98,
+
+      duration: 1.35,
+
+      delay: 0.25,
+
+      ease: "power3.out",
+    },
   },
 
-  /* =======================================
-     FOUNDER INFORMATION
-
-     Horizontal mask progressively
-     uncovers the handwritten typography.
-  ======================================= */
+  /* Handwritten founder information */
 
   details: {
     start: "top 97%",
@@ -147,9 +147,7 @@ export const ABOUT_MOTION = {
     ease: "power2.out",
   },
 
-  /* =======================================
-     CLOSING EDITORIAL PHOTOGRAPH
-  ======================================= */
+  /* Optional editorial photograph */
 
   image: {
     start: "top 99%",
@@ -178,10 +176,275 @@ const MASKS = {
   hiddenFromTop: "inset(100% 0% 0% 0%)",
 
   hiddenFromRight: "inset(0% 100% 0% 0%)",
+
+  /* =======================================
+     PORTRAIT MASKS
+
+     Extra outer clearance ensures that
+     shadows and rotating paper edges
+     are not clipped after the reveal.
+  ======================================= */
+
+  portraitHidden: "inset(100% 0% 0% 0%)",
+
+  portraitVisible: "inset(-20% -20% -20% -20%)",
 } as const;
 
 /* =========================================
-   03 — ABOUT US MOTION HOOK
+   03 — CSS VARIABLE READER
+
+   Keep responsive animation geometry
+   synchronized with the CSS design.
+
+   Rotation and offset values are read
+   directly from the About Us section.
+========================================= */
+
+function readNumericVariable(
+  element: HTMLElement,
+
+  property: string,
+
+  fallback: number,
+): number {
+  const value = window.getComputedStyle(element).getPropertyValue(property);
+
+  const numericValue = Number.parseFloat(value);
+
+  return Number.isFinite(numericValue) ? numericValue : fallback;
+}
+
+/* =========================================
+   04 — LAYERED PORTRAIT ANIMATION
+
+   Single coordinated ScrollTrigger.
+
+   PHASE 01:
+   Blue paper rises into view.
+
+   PHASE 02:
+   Polaroid enters above the paper.
+
+   PHASE 03:
+   Both layers settle independently.
+
+   Reverse scrolling plays the exact
+   same timeline backwards.
+========================================= */
+
+function createLayeredPortraitMotion(
+  section: HTMLElement,
+
+  founder: HTMLElement,
+
+  isMobile: boolean,
+
+  scrub: number,
+) {
+  const config = ABOUT_MOTION.founder;
+
+  /* =======================================
+     REQUIRED PORTRAIT ELEMENTS
+  ======================================= */
+
+  const paper = founder.querySelector<HTMLElement>(".ape-about-portrait-paper");
+
+  const portrait = founder.querySelector<HTMLElement>(".ape-about-polaroid");
+
+  if (!paper || !portrait) {
+    return;
+  }
+
+  /* =======================================
+     RESPONSIVE FINAL GEOMETRY
+
+     CSS remains the source of truth
+     for the final paper composition.
+  ======================================= */
+
+  const paperRotation = () =>
+    readNumericVariable(
+      section,
+
+      "--about-paper-rotation",
+
+      isMobile ? 4 : 5,
+    );
+
+  const portraitRotation = () =>
+    readNumericVariable(
+      section,
+
+      "--about-polaroid-rotation",
+
+      isMobile ? -2 : -3,
+    );
+
+  const paperOffsetX = () =>
+    readNumericVariable(
+      section,
+
+      "--about-paper-offset-x",
+
+      isMobile ? 3 : 5,
+    );
+
+  const paperOffsetY = () =>
+    readNumericVariable(
+      section,
+
+      "--about-paper-offset-y",
+
+      isMobile ? 2 : 3,
+    );
+
+  /* =======================================
+     MASTER PORTRAIT TIMELINE
+
+     The stationary founder element
+     controls ScrollTrigger geometry.
+
+     Neither the moving photograph nor
+     the moving paper is used as trigger.
+  ======================================= */
+
+  const timeline = gsap.timeline({
+    scrollTrigger: {
+      id: "ape-about-founder",
+
+      trigger: founder,
+
+      start: config.start,
+
+      end: config.end,
+
+      scrub,
+
+      invalidateOnRefresh: true,
+    },
+  });
+
+  /* =======================================
+     PHASE 01 — BACKGROUND BLUE PAPER
+
+     Initially aligned beneath the
+     photograph with a stronger rotation.
+
+     Rises and settles into the final
+     offset position.
+  ======================================= */
+
+  timeline.fromTo(
+    paper,
+
+    {
+      x: 0,
+
+      y: isMobile ? config.paper.mobileTravel : config.paper.initialTravel,
+
+      xPercent: 0,
+
+      yPercent: 0,
+
+      rotation: config.paper.initialRotation,
+
+      scale: config.paper.initialScale,
+
+      clipPath: MASKS.portraitHidden,
+
+      transformOrigin: "center center",
+    },
+
+    {
+      x: 0,
+
+      y: 0,
+
+      xPercent: paperOffsetX,
+
+      yPercent: paperOffsetY,
+
+      rotation: paperRotation,
+
+      scale: 1,
+
+      clipPath: MASKS.portraitVisible,
+
+      duration: config.paper.duration,
+
+      ease: config.paper.ease,
+
+      force3D: true,
+
+      immediateRender: true,
+    },
+
+    0,
+  );
+
+  /* =======================================
+     PHASE 02 — FOREGROUND POLAROID
+
+     Starts slightly later than the blue
+     paper, creating a layered reveal.
+
+     No alteration to the actual image
+     dimensions or surrounding layout.
+  ======================================= */
+
+  timeline.fromTo(
+    portrait,
+
+    {
+      x: 0,
+
+      y: isMobile ? config.mobileTravel : config.travel,
+
+      xPercent: 0,
+
+      yPercent: 0,
+
+      rotation: config.portrait.initialRotation,
+
+      scale: config.portrait.initialScale,
+
+      clipPath: MASKS.portraitHidden,
+
+      transformOrigin: "center center",
+    },
+
+    {
+      x: 0,
+
+      y: 0,
+
+      xPercent: 0,
+
+      yPercent: 0,
+
+      rotation: portraitRotation,
+
+      scale: 1,
+
+      clipPath: MASKS.portraitVisible,
+
+      duration: config.portrait.duration,
+
+      ease: config.portrait.ease,
+
+      force3D: true,
+
+      immediateRender: true,
+    },
+
+    config.portrait.delay,
+  );
+
+  return timeline;
+}
+
+/* =========================================
+   05 — MASTER ABOUT US MOTION HOOK
 ========================================= */
 
 export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
@@ -202,16 +465,6 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
 
     /* =====================================
        SCHEDULE SCROLLTRIGGER REFRESH
-
-       Recalculate geometry after:
-
-       - Existing kinetic intro
-       - Font loading
-       - Image loading
-       - Browser history restoration
-
-       Prevent duplicated refresh calls
-       within the same animation frame.
     ===================================== */
 
     const scheduleRefresh = () => {
@@ -230,10 +483,6 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
 
     /* =====================================
        RESPONSIVE MOTION ENVIRONMENT
-
-       GSAP automatically restores
-       animation-owned styles when a
-       media condition changes.
     ===================================== */
 
     media.add(
@@ -251,8 +500,8 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
         /* =================================
            REDUCED MOTION
 
-           Leave all content visible.
-           Do not create scroll animations.
+           CSS preserves the final layered
+           portrait without animation.
         ================================= */
 
         if (conditions?.reducedMotion) {
@@ -264,7 +513,7 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
         const scrub = isMobile ? config.mobileScrub : config.scrub;
 
         /* =================================
-           REQUIRED ANIMATION ELEMENTS
+           REQUIRED DOM ELEMENTS
         ================================= */
 
         const title = section.querySelector<HTMLElement>(".ape-about-title");
@@ -289,10 +538,6 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
           section.querySelectorAll<HTMLElement>(".ape-about-paragraph-mask"),
         );
 
-        const founderMask = section.querySelector<HTMLElement>(
-          ".ape-about-founder-mask",
-        );
-
         const founder =
           section.querySelector<HTMLElement>(".ape-about-founder");
 
@@ -315,17 +560,7 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
         /* =================================
            PHASE 01 — ABOUT ENTRY
 
-           The landing section continues
-           upwards through native scrolling.
-
-           Simultaneously, the new white
-           section enters from underneath.
-
-           ABOUT rises through its mask.
-
-           No transform is applied to the
-           existing landing-page element,
-           protecting its fixed navbar.
+           Original animation preserved.
         ================================= */
 
         if (title && wordmark) {
@@ -364,16 +599,6 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
 
         /* =================================
            PHASE 02 — EDITORIAL HEADLINE
-
-           One coordinated timeline:
-
-           1. Reveal small pink label.
-           2. Reveal first headline line.
-           3. Reveal remaining lines.
-           4. Settle into final position.
-
-           Every line has an independent
-           overflow-hidden mask.
         ================================= */
 
         if (introduction && headlineLines.length) {
@@ -392,6 +617,8 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
               invalidateOnRefresh: true,
             },
           });
+
+          /* Section label reveal */
 
           if (sectionLabel) {
             headlineTimeline.fromTo(
@@ -416,6 +643,8 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
               0,
             );
           }
+
+          /* Staggered headline reveal */
 
           headlineTimeline.fromTo(
             headlineLines,
@@ -442,15 +671,6 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
 
         /* =================================
            PHASE 03 — COMPANY INTRODUCTION
-
-           Every paragraph reveals based on
-           its own viewport position.
-
-           Trigger the stationary outer mask
-           rather than the moving paragraph.
-
-           Reverse scrolling naturally
-           restores the masked state.
         ================================= */
 
         paragraphs.forEach((mask, index) => {
@@ -496,67 +716,32 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
         });
 
         /* =================================
-           PHASE 04 — FOUNDER PHOTOGRAPH
+           PHASE 04 — LAYERED PORTRAIT
 
-           The Polaroid portrait emerges
-           vertically from the lower area.
+           Replaces the original single
+           Polaroid reveal.
 
-           Animate the outer portrait mask
-           rather than the photograph itself.
-
-           This preserves its original
-           editorial rotation.
+           The existing founder container
+           remains completely stationary.
         ================================= */
 
-        if (founder && founderMask) {
-          gsap.fromTo(
-            founderMask,
+        if (founder) {
+          createLayeredPortraitMotion(
+            section,
 
-            {
-              y: isMobile ? config.founder.mobileTravel : config.founder.travel,
+            founder,
 
-              clipPath: MASKS.hiddenFromTop,
-            },
+            isMobile,
 
-            {
-              y: 0,
-
-              clipPath: MASKS.visible,
-
-              duration: config.founder.duration,
-
-              ease: config.founder.ease,
-
-              force3D: true,
-
-              scrollTrigger: {
-                id: "ape-about-founder",
-
-                trigger: founder,
-
-                start: config.founder.start,
-
-                end: config.founder.end,
-
-                scrub,
-
-                invalidateOnRefresh: true,
-              },
-            },
+            scrub,
           );
         }
 
         /* =================================
            PHASE 05 — FOUNDER INFORMATION
 
-           Reveal each information row
-           independently.
-
-           The horizontal clip creates
-           a handwritten-style reveal.
-
-           Reverse scrolling erases the
-           reveal in the opposite direction.
+           Original handwritten reveal
+           animation remains unchanged.
         ================================= */
 
         founderDetails.forEach((row, index) => {
@@ -584,7 +769,7 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
             },
           });
 
-          /* Reveal the row and its divider. */
+          /* Reveal information row */
 
           detailTimeline.fromTo(
             row,
@@ -604,7 +789,7 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
             0,
           );
 
-          /* Reveal handwritten-style text. */
+          /* Reveal handwritten value */
 
           detailTimeline.fromTo(
             value,
@@ -626,18 +811,12 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
         });
 
         /* =================================
-           PHASE 06 — FULL-WIDTH PHOTOGRAPH
+           PHASE 06 — OPTIONAL PHOTOGRAPH
 
-           The lower photograph enters the
-           viewport through natural scrolling.
+           Compatibility retained.
 
-           A synchronized vertical mask
-           uncovers the photograph.
-
-           Subtle internal image movement
-           gives the reveal cinematic depth
-           without becoming an exaggerated
-           parallax effect.
+           Nothing is rendered unless the
+           corresponding DOM elements exist.
         ================================= */
 
         if (editorialFigure && editorialMask && editorialPhoto) {
@@ -657,8 +836,6 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
             },
           });
 
-          /* Vertical reveal. */
-
           imageTimeline.fromTo(
             editorialMask,
 
@@ -676,8 +853,6 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
 
             0,
           );
-
-          /* Subtle photograph settling. */
 
           imageTimeline.fromTo(
             editorialPhoto,
@@ -709,11 +884,7 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
     );
 
     /* =====================================
-       04 — PRELOADER SYNCHRONIZATION
-
-       Existing application dispatches
-       intro:complete when the homepage
-       becomes fully interactive.
+       06 — PRELOADER SYNCHRONIZATION
     ===================================== */
 
     window.addEventListener(
@@ -723,10 +894,7 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
     );
 
     /* =====================================
-       05 — FONT LOADING SYNCHRONIZATION
-
-       Recalculate layout when the local
-       typography has finished loading.
+       07 — FONT LOADING SYNCHRONIZATION
     ===================================== */
 
     if ("fonts" in document) {
@@ -736,7 +904,7 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
     }
 
     /* =====================================
-       06 — IMAGE LOADING SYNCHRONIZATION
+       08 — IMAGE LOADING SYNCHRONIZATION
     ===================================== */
 
     const images = Array.from(
@@ -758,7 +926,7 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
     });
 
     /* =====================================
-       07 — BROWSER HISTORY RESTORATION
+       09 — BROWSER HISTORY RESTORATION
     ===================================== */
 
     window.addEventListener(
@@ -767,23 +935,19 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
       scheduleRefresh,
     );
 
-    /* Initial measurement. */
+    /* Initial measurement */
 
     scheduleRefresh();
 
     /* =====================================
-       08 — COMPLETE CLEANUP
+       10 — COMPLETE CLEANUP
 
-       Prevent:
+       Scoped GSAP cleanup prevents
+       duplicate triggers and stale
+       transforms during React HMR.
 
-       - Duplicate ScrollTrigger instances
-       - React HMR animation conflicts
-       - Stale inline transforms
-       - Accumulated event listeners
-
-       Only About Us animations are reverted.
-       Existing landing and contact page
-       GSAP controllers remain untouched.
+       Landing, footer and contact motion
+       controllers are not affected.
     ===================================== */
 
     return () => {

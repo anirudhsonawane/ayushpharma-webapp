@@ -16,19 +16,36 @@ import {
 } from "./ctc-route-motion";
 
 import "./ctcStyle.css";
+import "./ctc-close-motion.css";
 
 /* =========================================
    AYUSH PHARMA & ENGINEERING
 
-   CONTACT ROUTE CONTROLLER
+   LET'S TALK
+   EDITORIAL CONTACT EXPERIENCE
+
+   CONTACT → CLOSE
+   KINETIC NAVIGATION
 ========================================= */
 
 const CONTACT_EMAIL = "info@ayushpharmaeng.com";
+
+const CONTACT_PHONES = [
+  {
+    label: "+91 93701 11116",
+    href: "tel:+919370111116",
+  },
+  {
+    label: "+91 93702 22223",
+    href: "tel:+919370222223",
+  },
+];
 
 const HOME_ROUTE = "/";
 const CONTACT_ROUTE = "/contact";
 
 const HOME_TITLE = "Ayush Pharma & Engineering";
+
 const CONTACT_TITLE = "Contact Us | Ayush Pharma & Engineering";
 
 const CONTACT_NAVIGATION_EVENT = "ayush:open-contact";
@@ -43,15 +60,6 @@ interface ContactNavigationDetail {
   trigger?: HTMLElement;
   inputMode?: InputMode;
 }
-
-const SERVICES = [
-  "Airflow Visualisation / Smoke Study",
-  "Aseptic Process Simulation",
-  "Airflow Testing",
-  "Cleanroom Validation",
-  "Technical Consultancy",
-  "Other Requirements",
-];
 
 /* =========================================
    ROUTE UTILITIES
@@ -97,13 +105,218 @@ function CloseIcon() {
         stroke="currentColor"
         strokeWidth="1.6"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );
 }
 
 /* =========================================
-   TRANSITION TYPOGRAPHY
+   KINETIC CONTACT CLOSE BUTTON
+
+   DEFAULT:
+   ● CONTACT
+
+   HOVER:
+   × CLOSE
+
+   CSS handles the complete reversible
+   icon and typography animation.
+========================================= */
+
+function KineticCloseButton({ onClose }: { onClose: () => void }) {
+  return (
+    <button
+      type="button"
+      className="ctc-kinetic-close"
+      onClick={onClose}
+      aria-label="Close contact page"
+    >
+      {/* DOT → CROSS */}
+
+      <span className="ctc-kinetic-symbol" aria-hidden="true">
+        <span className="ctc-kinetic-dot" />
+
+        <span className="ctc-kinetic-cross">
+          <CloseIcon />
+        </span>
+      </span>
+
+      {/* CONTACT → CLOSE */}
+
+      <span className="ctc-kinetic-mask" aria-hidden="true">
+        <span className="ctc-kinetic-contact">CONTACT</span>
+
+        <span className="ctc-kinetic-label-close">CLOSE</span>
+      </span>
+    </button>
+  );
+}
+
+/* =========================================
+   RESPONSIVE MONUMENTAL TYPOGRAPHY
+
+   Uses the actual Soiren glyph widths.
+
+   LET'S fills the left column.
+   TALK fills the right column.
+========================================= */
+
+function useMonumentalTypography(page: HTMLElement | null, active: boolean) {
+  useLayoutEffect(() => {
+    if (!page || !active) {
+      return;
+    }
+
+    let disposed = false;
+
+    let frame = 0;
+
+    const wrappers = Array.from(
+      page.querySelectorAll<HTMLElement>("[data-monumental-wrapper]"),
+    );
+
+    function fitTypography() {
+      if (disposed) {
+        return;
+      }
+
+      const mobile = window.matchMedia("(max-width: 760px)").matches;
+
+      wrappers.forEach((wrapper) => {
+        const word = wrapper.querySelector<HTMLElement>(
+          "[data-monumental-word]",
+        );
+
+        if (!word) {
+          return;
+        }
+
+        const availableWidth = wrapper.clientWidth;
+
+        if (availableWidth <= 0) {
+          return;
+        }
+
+        const variant = wrapper.dataset.monumentalWrapper;
+
+        /* Measure at a known reference size. */
+
+        const referenceSize = 100;
+
+        word.style.fontSize = `${referenceSize}px`;
+
+        const measuredWidth = word.getBoundingClientRect().width;
+
+        if (!Number.isFinite(measuredWidth) || measuredWidth <= 0) {
+          word.style.removeProperty("font-size");
+
+          return;
+        }
+
+        const fittedSize =
+          (availableWidth / measuredWidth) * referenceSize * 0.985;
+
+        const heightLimit =
+          window.innerHeight * (variant === "lets" ? 0.27 : 0.34);
+
+        const finalSize = mobile
+          ? fittedSize
+          : Math.min(fittedSize, heightLimit);
+
+        word.style.fontSize = `${Math.max(24, finalSize)}px`;
+      });
+    }
+
+    function scheduleFit() {
+      cancelAnimationFrame(frame);
+
+      frame = requestAnimationFrame(fitTypography);
+    }
+
+    /* Initial typography fitting. */
+
+    fitTypography();
+
+    /* Recalculate after Soiren loads. */
+
+    if ("fonts" in document) {
+      document.fonts
+        .load('400 100px "Soiren"')
+        .then(() => {
+          if (!disposed) {
+            scheduleFit();
+          }
+        })
+        .catch(() => {
+          if (!disposed) {
+            scheduleFit();
+          }
+        });
+    }
+
+    /* Responsive typography observer. */
+
+    const observer = new ResizeObserver(scheduleFit);
+
+    wrappers.forEach((wrapper) => {
+      observer.observe(wrapper);
+    });
+
+    window.addEventListener("resize", scheduleFit, { passive: true });
+
+    return () => {
+      disposed = true;
+
+      cancelAnimationFrame(frame);
+
+      observer.disconnect();
+
+      window.removeEventListener("resize", scheduleFit);
+    };
+  }, [page, active]);
+}
+
+/* =========================================
+   TRANSITION BRAND HEADER
+
+   The AP logo remains exclusive to
+   the route transition curtain.
+========================================= */
+
+function TransitionBrand() {
+  return (
+    <div className="ctc-curtain-header" aria-hidden="true">
+      <div className="ctc-curtain-brand">
+        <img
+          src="/assets/brand/ap-white.png"
+          alt=""
+          className="ctc-curtain-logo"
+          draggable={false}
+        />
+
+        <span className="ctc-curtain-brand-divider" />
+
+        <div className="ctc-curtain-wordmark">
+          <span className="ctc-curtain-brand-name">Ayush</span>
+
+          <span className="ctc-curtain-brand-subtitle">
+            Pharma &amp; Engineering
+          </span>
+        </div>
+      </div>
+
+      <div className="ctc-curtain-status">
+        <span className="ctc-curtain-status-dot" />
+
+        <span>TRANSITION</span>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================
+   TRANSITION DESTINATION WORD
 ========================================= */
 
 function TransitionWord({
@@ -119,17 +332,13 @@ function TransitionWord({
       data-ctc-word={destination}
       aria-hidden="true"
     >
-      {Array.from(text).map((letter, index) => (
-        <span className="ctc-transition-letter" key={`${letter}-${index}`}>
-          {letter}
-        </span>
-      ))}
+      <span className="ctc-transition-letter">{text}</span>
     </div>
   );
 }
 
 /* =========================================
-   CONTACT COMPONENT
+   MASTER CONTACT COMPONENT
 ========================================= */
 
 export default function ContactCTA() {
@@ -140,6 +349,8 @@ export default function ContactCTA() {
   const panelRef = useRef<HTMLDivElement>(null);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
+
+  const messageRef = useRef<HTMLTextAreaElement>(null);
 
   const curtainRef = useRef<HTMLDivElement>(null);
 
@@ -159,7 +370,21 @@ export default function ContactCTA() {
 
   const [isOpen, setIsOpen] = useState(isContactRoute);
 
+  const [pageElement, setPageElement] = useState<HTMLElement | null>(null);
+
+  const [message, setMessage] = useState("");
+
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
+
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+
   const [status, setStatus] = useState("");
+
+  /* =======================================
+     SOIREN TYPOGRAPHY FITTING
+  ======================================= */
+
+  useMonumentalTypography(pageElement, isOpen);
 
   /* =======================================
      INPUT MODE
@@ -232,6 +457,9 @@ export default function ContactCTA() {
 
   /* =======================================
      ROUTE EXCHANGE
+
+     Executes while the entire viewport
+     is covered by the transition.
   ======================================= */
 
   function exchangePage(contact: boolean) {
@@ -239,6 +467,8 @@ export default function ContactCTA() {
 
     flushSync(() => {
       setIsOpen(contact);
+
+      setPrivacyOpen(false);
 
       if (contact) {
         setStatus("");
@@ -270,6 +500,7 @@ export default function ContactCTA() {
     }
 
     lockHomepage(contact);
+
     lockContactPage(!contact);
 
     restoreRouteFocus(contact);
@@ -295,10 +526,14 @@ export default function ContactCTA() {
     busyRef.current = true;
 
     lockHomepage(true);
+
     lockContactPage(true);
+
+    /* Reduced-motion accessibility. */
 
     if (!curtain || prefersRouteReducedMotion()) {
       exchangePage(contact);
+
       finishTransition();
 
       return;
@@ -308,8 +543,6 @@ export default function ContactCTA() {
 
     timelineRef.current = playContactRouteTransition(curtain, {
       destination,
-
-      getOrigin: () => originRef.current ?? triggerRef.current,
 
       onExchange: () => {
         exchangePage(contact);
@@ -342,9 +575,7 @@ export default function ContactCTA() {
 
         [HISTORY_KEY]: SESSION_ID,
       },
-
       "",
-
       CONTACT_ROUTE,
     );
 
@@ -362,7 +593,12 @@ export default function ContactCTA() {
   /* =======================================
      CLOSE CONTACT
 
-     Independent reverse animation.
+     Triggered by the HOME link,
+     CONTACT → CLOSE kinetic button,
+     or Escape key.
+
+     Existing upward editorial curtain
+     animation remains unchanged.
   ======================================= */
 
   function closeContact() {
@@ -402,7 +638,11 @@ export default function ContactCTA() {
 
     const originalInert = root?.inert ?? false;
 
+    setPageElement(pageRef.current);
+
     setInputMode("keyboard");
+
+    /* External contact navigation. */
 
     function handleExternalContact(event: Event) {
       const request = event as CustomEvent<ContactNavigationDetail>;
@@ -421,9 +661,13 @@ export default function ContactCTA() {
       );
     }
 
+    /* Pointer input tracking. */
+
     function handlePointerDown() {
       setInputMode("pointer");
     }
+
+    /* Keyboard navigation and Escape. */
 
     function handleKeyDown(event: KeyboardEvent) {
       if (
@@ -450,6 +694,8 @@ export default function ContactCTA() {
       }
     }
 
+    /* Browser Back and Forward. */
+
     function handlePopState() {
       historyPendingRef.current = false;
 
@@ -464,13 +710,14 @@ export default function ContactCTA() {
 
     window.addEventListener("popstate", handlePopState);
 
-    /* Direct contact URL support. */
+    /* Direct /contact URL support. */
 
     const initialContact = isContactRoute();
 
     visibleRouteRef.current = initialContact;
 
     lockHomepage(initialContact);
+
     lockContactPage(!initialContact);
 
     document.title = initialContact ? CONTACT_TITLE : HOME_TITLE;
@@ -479,7 +726,9 @@ export default function ContactCTA() {
       restoreRouteFocus(true);
     }
 
-    /* Cleanup */
+    /* =====================================
+       CLEANUP
+    ===================================== */
 
     return () => {
       window.removeEventListener(
@@ -514,56 +763,50 @@ export default function ContactCTA() {
   }, []);
 
   /* =======================================
-     CONTACT FORM
+     LETTER SUBMISSION
+
+     Existing mailto workflow.
+     No backend service required.
   ======================================= */
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const data = new FormData(event.currentTarget);
+    const enquiry = message.trim();
 
-    const name = String(data.get("name") ?? "");
-    const email = String(data.get("email") ?? "");
-    const company = String(data.get("company") ?? "");
-    const phone = String(data.get("phone") ?? "");
-    const service = String(data.get("service") ?? "");
-    const message = String(data.get("message") ?? "");
+    if (!enquiry) {
+      setStatus("Please write your enquiry.");
 
-    const subject = `Project enquiry — ${service}`;
+      messageRef.current?.focus();
 
-    const body = [
-      "Dear Ayush Pharma & Engineering,",
-      "",
-      "I would like to enquire about your services.",
-      "",
-      `Name: ${name}`,
-      `Email: ${email}`,
-      `Company: ${company || "Not provided"}`,
-      `Phone: ${phone || "Not provided"}`,
-      `Required service: ${service}`,
-      "",
-      "Project requirements:",
-      message,
-      "",
-      "Regards,",
-      name,
-    ].join("\n");
+      return;
+    }
+
+    if (!acceptedPrivacy) {
+      setStatus("Please accept the privacy notice before continuing.");
+
+      return;
+    }
+
+    const subject = "Project enquiry — Ayush Pharma & Engineering";
+
+    const body = ["Dear Ayush Pharma & Engineering,", "", enquiry].join("\n");
 
     const mailto =
       `mailto:${CONTACT_EMAIL}` +
       `?subject=${encodeURIComponent(subject)}` +
       `&body=${encodeURIComponent(body)}`;
 
-    setStatus(
-      "Your enquiry is ready. Review and send it using your email application.",
-    );
+    setStatus("Your enquiry is ready to send in your email application.");
 
     window.location.href = mailto;
   }
 
   return (
     <>
-      {/* Existing homepage CTA */}
+      {/* ===================================
+          EXISTING HOMEPAGE CTA
+      =================================== */}
 
       <button
         ref={triggerRef}
@@ -585,214 +828,256 @@ export default function ContactCTA() {
 
       {createPortal(
         <>
-          {/* CONTACT PAGE */}
+          {/* ===============================
+              EDITORIAL CONTACT PAGE
+          =============================== */}
 
           <section
             ref={pageRef}
             id="ayush-contact-page"
             className="ctc-page"
-            aria-labelledby="ctc-page-heading"
+            aria-label="Let's Talk — Contact Ayush Pharma"
             hidden={!isOpen}
           >
             <div ref={panelRef} className="ctc-page-panel" data-native-scroll>
-              {/* FULL BRAND HEADER */}
+              <div className="ctc-contact-layout">
+                {/* =========================
+                    LEFT EDITORIAL COLUMN
+                ========================= */}
 
-              <header className="ctc-page-header">
-                <button
-                  type="button"
-                  className="ctc-page-brand"
-                  onClick={closeContact}
-                  aria-label="Ayush Pharma and Engineering — Return home"
-                >
-                  <img
-                    src="/assets/brand/ap-white.png"
-                    className="ctc-brand-logo"
-                    alt=""
-                    draggable={false}
-                  />
+                <aside className="ctc-contact-sidebar">
+                  {/* Monumental LET'S */}
 
-                  <span className="ctc-brand-divider" aria-hidden="true" />
-
-                  <span className="ctc-brand-wordmark" aria-hidden="true">
-                    <span className="ctc-brand-name">Ayush</span>
-
-                    <span className="ctc-brand-subtitle">
-                      Pharma &amp; Engineering
-                    </span>
-                  </span>
-                </button>
-
-                <span className="ctc-page-index">CONTACT US</span>
-
-                <button
-                  type="button"
-                  className="ctc-page-close"
-                  aria-label="Close contact page"
-                  onClick={closeContact}
-                >
-                  <span>Close</span>
-
-                  <span className="ctc-close-icon" aria-hidden="true">
-                    <CloseIcon />
-                  </span>
-                </button>
-              </header>
-
-              {/* MAIN CONTACT CONTENT */}
-
-              <main className="ctc-page-main">
-                <div className="ctc-page-editorial">
-                  <h2
-                    ref={headingRef}
-                    tabIndex={-1}
-                    id="ctc-page-heading"
-                    className="ctc-page-heading"
+                  <div
+                    className="ctc-lets-wrapper"
+                    data-monumental-wrapper="lets"
                   >
-                    Let’s start a
-                    <span>
-                      conversation<i>.</i>
+                    <span
+                      className="ctc-monumental-lets"
+                      data-monumental-word
+                      aria-hidden="true"
+                    >
+                      Let’s
                     </span>
-                  </h2>
-
-                  <p className="ctc-page-description">
-                    Let's discuss your validation requirements.
-                  </p>
-
-                  <div className="ctc-page-email">
-                    <span>DIRECT ENQUIRIES</span>
-
-                    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-
-                    <p>Maharashtra, India</p>
-                  </div>
-                </div>
-
-                {/* PROJECT ENQUIRY FORM */}
-
-                <form className="ctc-page-form" onSubmit={handleSubmit}>
-                  <div className="ctc-form-heading">
-                    <h3>Tell us about your project.</h3>
                   </div>
 
-                  <div className="ctc-form-row">
-                    <label className="ctc-field">
-                      <span>Full name *</span>
+                  {/* Horizontal divider */}
 
-                      <input
-                        type="text"
-                        name="name"
-                        placeholder="Your name"
-                        autoComplete="name"
-                        required
-                      />
-                    </label>
+                  <div className="ctc-sidebar-rule" aria-hidden="true" />
 
-                    <label className="ctc-field">
-                      <span>Email address *</span>
+                  {/* Address and contact information */}
 
-                      <input
-                        type="email"
-                        name="email"
-                        placeholder="Your email"
-                        autoComplete="email"
-                        required
-                      />
-                    </label>
+                  <div className="ctc-sidebar-information">
+                    <address className="ctc-sidebar-address">
+                      <br />
+                      Chhatrapati Sambhaji Nagar — 431001,
+                      <br />
+                      Maharashtra, India.
+                    </address>
+
+                    <div className="ctc-sidebar-links">
+                      <div className="ctc-sidebar-phone">
+                        <span>phone. </span>
+
+                        <div className="ctc-phone-numbers">
+                          {CONTACT_PHONES.map((phone) => (
+                            <a key={phone.href} href={phone.href}>
+                              {phone.label}
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="ctc-sidebar-email">
+                        <span>mail. </span>
+
+                        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="ctc-form-row">
-                    <label className="ctc-field">
-                      <span>Company</span>
+                  {/* Minimal copyright */}
 
-                      <input
-                        type="text"
-                        name="company"
-                        placeholder="Company name"
-                        autoComplete="organization"
-                      />
-                    </label>
+                  <div className="ctc-sidebar-copyright">© 2026</div>
+                </aside>
 
-                    <label className="ctc-field">
-                      <span>Phone number</span>
+                {/* =========================
+                    RIGHT EDITORIAL COLUMN
+                ========================= */}
 
-                      <input
-                        type="tel"
-                        name="phone"
-                        placeholder="Your phone number"
-                        autoComplete="tel"
-                      />
-                    </label>
-                  </div>
+                <div className="ctc-contact-main">
+                  {/* =======================
+                      EDITORIAL NAVIGATION
 
-                  <label className="ctc-field">
-                    <span>Required service *</span>
+                      New kinetic close button.
 
-                    <select name="service" defaultValue="" required>
-                      <option value="" disabled>
-                        Select a service
-                      </option>
+                      ● CONTACT → × CLOSE
+                  ======================= */}
 
-                      {SERVICES.map((service) => (
-                        <option key={service} value={service}>
-                          {service}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="ctc-field">
-                    <span>Project requirements *</span>
-
-                    <textarea
-                      name="message"
-                      placeholder="Tell us about your requirements..."
-                      rows={3}
-                      required
-                    />
-                  </label>
-
-                  <div className="ctc-form-actions">
-                    <button type="submit" className="ctc-submit">
-                      <span>Send enquiry</span>
-
-                      <ArrowIcon />
+                  <header className="ctc-editorial-nav">
+                    <button
+                      type="button"
+                      className="ctc-home-link"
+                      onClick={closeContact}
+                    >
+                      HOME
                     </button>
 
-                    <p>
-                      Opens your email application with the enquiry details.
-                    </p>
+                    <span className="ctc-nav-company">
+                      AYUSH PHARMA &amp; ENGINEERING
+                    </span>
+
+                    <div className="ctc-nav-end">
+                      <KineticCloseButton onClose={closeContact} />
+                    </div>
+                  </header>
+
+                  {/* =======================
+                      LETTER-STYLE ENQUIRY
+                  ======================= */}
+
+                  <form className="ctc-letter-form" onSubmit={handleSubmit}>
+                    <div className="ctc-letter-content">
+                      <h2
+                        ref={headingRef}
+                        tabIndex={-1}
+                        className="ctc-letter-greeting"
+                        id="ctc-page-heading"
+                      >
+                        Dear Ayush Pharma &amp; Engineering,
+                      </h2>
+
+                      <textarea
+                        ref={messageRef}
+                        className="ctc-letter-textarea"
+                        name="enquiry"
+                        aria-label="Your name, email, company and project requirements"
+                        placeholder={
+                          "Drop us a line with your name, email, company and requirements.\nWe look forward to hearing from you and exploring how we can work together."
+                        }
+                        value={message}
+                        onChange={(event) => {
+                          setMessage(event.target.value);
+
+                          setStatus("");
+                        }}
+                        spellCheck
+                        required
+                        data-native-scroll
+                      />
+                    </div>
+
+                    {/* =====================
+                        PRIVACY AND SEND
+                    ===================== */}
+
+                    <div className="ctc-letter-actions">
+                      <div className="ctc-privacy-area">
+                        {/* Circular privacy checkbox */}
+
+                        <div className="ctc-privacy-control">
+                          <label className="ctc-privacy-checkbox">
+                            <input
+                              type="checkbox"
+                              name="privacy"
+                              checked={acceptedPrivacy}
+                              onChange={(event) => {
+                                setAcceptedPrivacy(event.target.checked);
+
+                                setStatus("");
+                              }}
+                              aria-label="Accept the privacy notice"
+                              required
+                            />
+
+                            <span>ACCEPT</span>
+                          </label>
+
+                          <button
+                            type="button"
+                            className="ctc-privacy-link"
+                            aria-expanded={privacyOpen}
+                            aria-controls="ctc-privacy-notice"
+                            onClick={() => {
+                              setPrivacyOpen((current) => !current);
+                            }}
+                          >
+                            PRIVACY
+                          </button>
+                        </div>
+
+                        {/* Inline privacy notice */}
+
+                        <div
+                          className="ctc-privacy-notice"
+                          id="ctc-privacy-notice"
+                          hidden={!privacyOpen}
+                        >
+                          Your enquiry opens in your email application. Review
+                          the information before sending it to Ayush Pharma
+                          &amp; Engineering. Please avoid including confidential
+                          or sensitive information.
+                        </div>
+                      </div>
+
+                      {/* SEND EMAIL */}
+
+                      <button type="submit" className="ctc-letter-submit">
+                        <span>SEND EMAIL</span>
+                      </button>
+                    </div>
+
+                    {/* Submission feedback */}
 
                     <p
-                      className="ctc-form-status"
+                      className="ctc-letter-status"
                       role="status"
                       aria-live="polite"
                     >
                       {status}
                     </p>
+                  </form>
+
+                  {/* =======================
+                      MONUMENTAL TALK
+
+                      Original Soiren font.
+                  ======================= */}
+
+                  <div
+                    className="ctc-talk-wrapper"
+                    data-monumental-wrapper="talk"
+                  >
+                    <span
+                      className="ctc-monumental-talk"
+                      data-monumental-word
+                      aria-hidden="true"
+                    >
+                      TALK
+                    </span>
                   </div>
-                </form>
-              </main>
-
-              {/* COMPACT BOTTOM SIGNATURE */}
-
-              <div className="ctc-page-signature">
-                <span>AYUSH PHARMA &amp; ENGINEERING</span>
-
-                <span>PRECISION. QUALITY. DEDICATION.</span>
+                </div>
               </div>
             </div>
           </section>
 
-          {/* GLOBAL TRANSITION CANVAS */}
+          {/* ===============================
+              GLOBAL ROUTE TRANSITION
+
+              Existing Editorial Curtain.
+              Bottom-to-top entry and exit.
+          =============================== */}
 
           <div
             ref={curtainRef}
-            className="ctc-transition"
+            className="ctc-transition ctc-editorial-curtain"
             data-destination="contact"
             data-native-scroll
             tabIndex={-1}
             aria-label="Page transition"
           >
+            <TransitionBrand />
+
             <div className="ctc-transition-content">
               <div className="ctc-transition-mask">
                 <TransitionWord destination="contact" text="CONTACT" />

@@ -1,28 +1,43 @@
 /* =========================================
    AYUSH PHARMA & ENGINEERING
 
-   CONTACT PAGE
-   SINGLE-VIEWPORT EDITORIAL DESIGN
+   LET'S TALK
+
+   Editorial contact experience.
+   Monumental Soiren typography.
+   Pure white architectural canvas.
+========================================= */
+
+/* =========================================
+   LOCAL FONTS
 ========================================= */
 
 @font-face {
   font-family: "Soiren";
+
   src: url("/fonts/soiren.otf") format("opentype");
+
   font-style: normal;
+
   font-weight: 400;
+
   font-display: swap;
 }
 
 @font-face {
   font-family: "Surgena";
+
   src: url("/fonts/Surgena.ttf") format("truetype");
+
   font-style: normal;
+
   font-weight: 400;
+
   font-display: swap;
 }
 
 /* =========================================
-   PRESERVE EXISTING LANDING TYPOGRAPHY
+   PRESERVE LANDING TYPOGRAPHY
 ========================================= */
 
 .landing-page
@@ -38,21 +53,26 @@
 }
 
 /* =========================================
-   EXISTING HOMEPAGE CTA COMPATIBILITY
+   EXISTING HOMEPAGE CTA
 ========================================= */
 
 .landing-page .landing-editorial button.ctc-aperture {
   position: relative;
+
   isolation: isolate;
+
   appearance: none;
 
   border: 0;
+
   background: transparent !important;
+
   box-shadow: none;
 
   color: #101019;
 
   cursor: pointer;
+
   transition: none;
 
   -webkit-tap-highlight-color: transparent;
@@ -60,7 +80,9 @@
 
 .landing-page .landing-editorial .ctc-aperture span {
   font-size: inherit;
+
   transition: none;
+
   transform: none;
 }
 
@@ -68,6 +90,7 @@
   position: absolute;
 
   inset: 0;
+
   z-index: -1;
 
   border-radius: 999px;
@@ -89,11 +112,13 @@
   position: relative;
 
   display: grid;
+
   place-items: center;
 
   flex: 0 0 1.25em;
 
   width: 1.25em;
+
   height: 1.25em;
 
   pointer-events: none;
@@ -105,6 +130,7 @@
   display: block;
 
   width: 100%;
+
   height: 100%;
 
   overflow: visible;
@@ -132,31 +158,87 @@
 
 /* =========================================
    BACKGROUND SCROLL LOCK
-
-   Only active while Contact is visible
-   or the route transition is playing.
 ========================================= */
 
 html:has(.ctc-page:not([hidden])),
 html:has(.ctc-transition[data-active="true"]) {
   overflow: hidden;
+
   overscroll-behavior: none;
 }
 
 /* =========================================
-   CONTACT PAGE
+   MASTER CONTACT DESIGN CONTROLS
 ========================================= */
 
 .ctc-page {
-  --ctc-blue: #0b5497;
-  --ctc-dark-blue: #12376b;
-  --ctc-accent: #ff2d55;
-  --ctc-lime: #dfff40;
-  --ctc-ink: #101019;
-  --ctc-muted: #657180;
-  --ctc-border: #d8e0e8;
+  /* Colours */
 
-  --ctc-inset: clamp(24px, 4.5vw, 88px);
+  --ctc-paper: #ffffff;
+
+  --ctc-blue: #0b5497;
+
+  --ctc-ink: #0b5497;
+
+  --ctc-placeholder: #cbd6e0;
+
+  --ctc-divider: #9eafbe;
+
+  --ctc-muted: #657180;
+
+  /* Typography */
+
+  --ctc-monumental-font: "Soiren", Arial, sans-serif;
+
+  --ctc-body-font: Arial, Helvetica, sans-serif;
+
+  --ctc-navigation-font: "Surgena", Arial, sans-serif;
+
+  /* Page geometry */
+
+  --ctc-inset-x: clamp(24px, 3.8vw, 82px);
+
+  --ctc-inset-top: clamp(24px, 4.8vh, 70px);
+
+  --ctc-inset-bottom: clamp(20px, 4.5vh, 65px);
+
+  --ctc-column-gap: clamp(26px, 3.3vw, 72px);
+
+  --ctc-left-column: 25%;
+
+  /* Monumental typography */
+
+  --ctc-lets-size: 12vw;
+
+  --ctc-talk-size: 26vw;
+
+  --ctc-lets-spacing: -0.065em;
+
+  --ctc-talk-spacing: -0.075em;
+
+  --ctc-lets-line-height: 0.9;
+
+  --ctc-talk-line-height: 0.86;
+
+  /* Letter typography */
+
+  --ctc-letter-size: clamp(25px, 3.25vw, 68px);
+
+  --ctc-letter-spacing: -0.045em;
+
+  --ctc-letter-line-height: 1.06;
+
+  --ctc-letter-top: clamp(34px, 10vh, 125px);
+
+  /* Body typography */
+
+  --ctc-information-size: clamp(13px, 1.16vw, 21px);
+
+  --ctc-navigation-size: clamp(11px, 0.92vw, 15px);
+
+  --ctc-action-size: clamp(11px, 0.95vw, 16px);
+
+  /* Fixed page canvas */
 
   position: fixed;
 
@@ -165,22 +247,32 @@ html:has(.ctc-transition[data-active="true"]) {
   z-index: 100000;
 
   width: 100%;
-  height: 100%;
+
+  height: 100vh;
+
   height: 100dvh;
 
   margin: 0;
+
   padding: 0;
+
   border: 0;
 
-  background: #ffffff;
+  background: var(--ctc-paper);
 
   color: var(--ctc-ink);
+
+  font-family: var(--ctc-body-font);
+
+  font-weight: 400;
 
   overflow: hidden;
 
   overscroll-behavior: none;
 
-  font-family: "Soiren", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .ctc-page[hidden] {
@@ -197,246 +289,486 @@ html:has(.ctc-transition[data-active="true"]) {
   box-sizing: border-box;
 }
 
+.ctc-page button,
+.ctc-page textarea {
+  font: inherit;
+}
+
+.ctc-page button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ctc-page a {
+  color: inherit;
+
+  text-decoration: none;
+}
+
+.ctc-page ::selection {
+  background: var(--ctc-blue);
+
+  color: #ffffff;
+}
+
 /* =========================================
    SINGLE VIEWPORT PANEL
 
-   No additional scroll sections.
-
-   Overflow is permitted only when
-   the available viewport is too small.
+   Scroll is available only when the screen
+   cannot accommodate the complete layout.
 ========================================= */
 
 .ctc-page-panel {
   position: relative;
 
-  display: flex;
-  flex-direction: column;
-
   width: 100%;
+
   height: 100%;
 
   min-height: 0;
 
-  background: #ffffff;
-
   overflow-x: hidden;
+
   overflow-y: auto;
 
   overscroll-behavior: contain;
 
   scrollbar-width: thin;
 
+  background: var(--ctc-paper);
+
   -webkit-overflow-scrolling: touch;
 }
 
 /* =========================================
-   CONTACT HEADER
+   EDITORIAL GRID
+
+   LEFT  — LET'S, address, phone, email.
+   RIGHT — Navigation, letter, TALK.
 ========================================= */
 
-.ctc-page-header {
-  position: sticky;
-
-  top: 0;
-
-  z-index: 5;
+.ctc-contact-layout {
+  position: relative;
 
   display: grid;
 
   grid-template-columns:
-    minmax(0, 1fr)
-    auto
+    minmax(0, var(--ctc-left-column))
     minmax(0, 1fr);
 
-  align-items: center;
+  align-items: stretch;
 
-  flex-shrink: 0;
+  gap: var(--ctc-column-gap);
 
-  gap: 20px;
+  width: 100%;
 
-  padding: clamp(16px, 2.5vh, 30px) var(--ctc-inset);
+  min-height: 100%;
 
-  background: #ffffff;
+  padding: var(--ctc-inset-top) var(--ctc-inset-x) var(--ctc-inset-bottom);
 }
 
 /* =========================================
-   FULL COMPANY BRAND LOCKUP
+   LEFT EDITORIAL COLUMN
 ========================================= */
 
-.ctc-page-brand {
-  display: inline-flex;
-
-  align-items: center;
-  justify-content: flex-start;
-  justify-self: start;
-
-  gap: clamp(9px, 1vw, 18px);
-
-  width: max-content;
-  max-width: 100%;
-
-  padding: 0;
-
-  border: 0;
-
-  background: transparent;
-
-  color: var(--ctc-blue);
-
-  text-align: left;
-
-  cursor: pointer;
-
-  appearance: none;
-
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* AP symbol */
-
-.ctc-page-brand .ctc-brand-logo {
-  display: block;
-
-  flex-shrink: 0;
-
-  width: clamp(55px, 5.2vw, 96px);
-
-  height: auto;
-
-  filter: brightness(0) saturate(100%) invert(23%) sepia(95%) saturate(1600%)
-    hue-rotate(190deg) brightness(87%);
-}
-
-/* Vertical brand divider */
-
-.ctc-brand-divider {
-  display: block;
-
-  flex-shrink: 0;
-
-  width: 1px;
-  height: clamp(27px, 3vw, 45px);
-
-  background: var(--ctc-blue);
-
-  opacity: 0.65;
-}
-
-/* Complete wordmark */
-
-.ctc-brand-wordmark {
+.ctc-contact-sidebar {
   display: flex;
 
   flex-direction: column;
 
-  justify-content: center;
+  align-items: flex-start;
+
+  min-width: 0;
+
+  width: 100%;
+
+  height: 100%;
+}
+
+/* =========================================
+   MONUMENTAL LET'S
+
+   SOIREN ONLY.
+   No serif substitution.
+   No mixed typography.
+========================================= */
+
+.ctc-lets-wrapper {
+  position: relative;
+
+  display: flex;
 
   align-items: flex-start;
 
-  font-family: "Surgena", Arial, sans-serif;
+  justify-content: flex-start;
+
+  width: 100%;
+
+  min-width: 0;
+
+  padding: 0.08em 0 clamp(26px, 3.4vh, 46px);
+
+  overflow: visible;
+}
+
+.ctc-monumental-lets {
+  display: inline-block;
+
+  flex-shrink: 0;
+
+  width: max-content;
+
+  max-width: none;
+
+  margin: 0;
+
+  padding: 0;
 
   color: var(--ctc-blue);
 
-  white-space: nowrap;
-}
+  font-family: var(--ctc-monumental-font);
 
-.ctc-brand-name {
-  display: block;
+  font-size: var(--ctc-lets-size);
 
-  font-size: clamp(19px, 1.9vw, 32px);
+  font-style: normal;
 
   font-weight: 400;
 
-  line-height: 1.1;
+  font-synthesis: none;
+
+  line-height: var(--ctc-lets-line-height);
+
+  letter-spacing: var(--ctc-lets-spacing);
+
+  white-space: nowrap;
+
+  text-align: left;
+
+  user-select: none;
+}
+
+/* =========================================
+   LEFT HORIZONTAL DIVIDER
+========================================= */
+
+.ctc-sidebar-rule {
+  display: block;
+
+  flex-shrink: 0;
+
+  width: 100%;
+
+  height: 1px;
+
+  background: var(--ctc-divider);
+}
+
+/* =========================================
+   ADDRESS AND CONTACT INFORMATION
+========================================= */
+
+.ctc-sidebar-information {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: clamp(18px, 2.6vh, 36px);
+
+  width: 100%;
+
+  min-width: 0;
+
+  padding-top: clamp(32px, 7vh, 100px);
+
+  color: var(--ctc-ink);
+
+  font-family: var(--ctc-body-font);
+
+  font-size: var(--ctc-information-size);
+
+  font-weight: 400;
+
+  line-height: 1.38;
 
   letter-spacing: -0.035em;
 }
 
-.ctc-brand-subtitle {
+/* =========================================
+   ADDRESS
+========================================= */
+
+.ctc-sidebar-address {
+  width: 100%;
+
+  margin: 0;
+
+  padding: 0;
+
+  font: inherit;
+
+  font-style: normal;
+
+  line-height: inherit;
+}
+
+/* =========================================
+   PHONE AND EMAIL
+========================================= */
+
+.ctc-sidebar-links {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: 4px;
+
+  width: 100%;
+
+  min-width: 0;
+}
+
+.ctc-sidebar-phone {
+  display: flex;
+
+  align-items: flex-start;
+
+  flex-wrap: wrap;
+
+  gap: 4px;
+
+  width: 100%;
+}
+
+.ctc-phone-numbers {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: 2px;
+
+  min-width: 0;
+}
+
+.ctc-sidebar-email {
+  width: 100%;
+
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.ctc-sidebar-links a {
+  color: inherit;
+
+  text-decoration: none;
+
+  text-underline-offset: 4px;
+
+  text-decoration-thickness: 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ctc-sidebar-links a:hover {
+    text-decoration: underline;
+  }
+}
+
+/* =========================================
+   MINIMAL COPYRIGHT
+
+   No additional brand information.
+   Anchored to the bottom-left.
+========================================= */
+
+.ctc-sidebar-copyright {
   display: block;
 
-  margin-top: 3px;
+  margin-top: auto;
 
-  font-size: clamp(9px, 0.8vw, 13px);
+  padding-top: 35px;
+
+  padding-bottom: 0.2em;
+
+  color: var(--ctc-ink);
+
+  font-family: var(--ctc-body-font);
+
+  font-size: clamp(11px, 0.9vw, 15px);
 
   font-weight: 400;
 
-  line-height: 1.25;
+  letter-spacing: -0.015em;
 
-  letter-spacing: 0;
+  line-height: 1;
 }
 
 /* =========================================
-   BRAND ENTRY REVEAL
+   RIGHT EDITORIAL COLUMN
 ========================================= */
 
-html:has(.ctc-transition[data-active="true"] [data-ctc-word="contact"])
-  .ctc-page:not([hidden])
-  .ctc-brand-wordmark {
-  animation: ctc-brand-reveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
-}
+.ctc-contact-main {
+  display: flex;
 
-@keyframes ctc-brand-reveal {
-  from {
-    opacity: 0;
+  flex-direction: column;
 
-    transform: translateX(-10px);
-  }
+  align-items: stretch;
 
-  to {
-    opacity: 1;
+  min-width: 0;
 
-    transform: translateX(0);
-  }
+  width: 100%;
+
+  height: 100%;
 }
 
 /* =========================================
-   CONTACT INDEX
+   MINIMAL NAVIGATION
 ========================================= */
 
-.ctc-page-index {
-  justify-self: center;
+.ctc-editorial-nav {
+  display: grid;
+
+  grid-template-columns:
+    auto
+    minmax(0, 1fr)
+    auto;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 18px;
+
+  flex-shrink: 0;
+
+  width: 100%;
+
+  min-width: 0;
 
   color: var(--ctc-blue);
 
-  font-family: "Soiren", Arial, sans-serif;
+  font-family: var(--ctc-navigation-font);
 
-  font-size: clamp(10px, 0.9vw, 14px);
+  font-size: var(--ctc-navigation-size);
 
-  letter-spacing: 0.08em;
+  font-weight: 400;
+
+  line-height: 1;
+}
+
+.ctc-home-link {
+  justify-self: start;
+
+  margin: 0;
+
+  padding: 8px 0;
+
+  border: 0;
+
+  appearance: none;
+
+  background: transparent;
+
+  color: inherit;
+
+  font: inherit;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+}
+
+.ctc-nav-company {
+  justify-self: center;
+
+  min-width: 0;
+
+  text-align: center;
+
+  font-size: inherit;
 
   white-space: nowrap;
 }
 
+.ctc-nav-end {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: flex-end;
+
+  gap: clamp(10px, 1.2vw, 20px);
+}
+
+.ctc-active-route {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 9px;
+
+  white-space: nowrap;
+}
+
+.ctc-route-dot {
+  display: block;
+
+  flex-shrink: 0;
+
+  width: 6px;
+
+  height: 6px;
+
+  background: currentColor;
+
+  border-radius: 50%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ctc-home-link:hover {
+    text-decoration: underline;
+
+    text-underline-offset: 4px;
+  }
+}
+
 /* =========================================
    CLOSE BUTTON
+
+   Preserve the existing horizontal
+   surface swipe.
 ========================================= */
 
-
 .ctc-page-close {
-  /* Shared CTA animation configuration */
-
   --close-background: #ffffff;
+
   --close-foreground: var(--ctc-blue);
+
   --close-hover-background: var(--ctc-blue);
+
   --close-hover-foreground: #ffffff;
 
   --close-enter-duration: 1.1s;
+
   --close-exit-duration: 1s;
 
-  --close-enter-ease:
-    cubic-bezier(0.22, 1, 0.36, 1);
+  --close-enter-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --close-exit-ease:
-    cubic-bezier(0.4, 0, 0.2, 1);
+  --close-exit-ease: cubic-bezier(0.4, 0, 0.2, 1);
 
   display: inline-flex;
 
   align-items: center;
+
   justify-content: center;
 
-  justify-self: end;
+  flex-shrink: 0;
 
-  gap: 14px;
+  margin: 0;
 
   padding: 0;
 
@@ -448,34 +780,8 @@ html:has(.ctc-transition[data-active="true"] [data-ctc-word="contact"])
 
   color: var(--ctc-blue);
 
-  font-family: "Soiren", Arial, sans-serif;
-
-  font-size: 15px;
-
   cursor: pointer;
-
-  white-space: nowrap;
-
-  -webkit-tap-highlight-color: transparent;
 }
-
-/* =========================================
-   STATIONARY CLOSE LABEL
-========================================= */
-
-.ctc-page-close > span:first-child {
-  color: var(--ctc-blue);
-
-  transform: none;
-
-  transition: none;
-
-  pointer-events: none;
-}
-
-/* =========================================
-   CIRCULAR BUTTON SURFACE
-========================================= */
 
 .ctc-close-icon {
   position: relative;
@@ -488,8 +794,9 @@ html:has(.ctc-transition[data-active="true"] [data-ctc-word="contact"])
 
   flex-shrink: 0;
 
-  width: 46px;
-  height: 46px;
+  width: clamp(32px, 3vw, 46px);
+
+  height: clamp(32px, 3vw, 46px);
 
   border: 1px solid var(--ctc-blue);
 
@@ -501,19 +808,8 @@ html:has(.ctc-transition[data-active="true"] [data-ctc-word="contact"])
 
   overflow: hidden;
 
-  outline: none;
-
-  box-shadow: none;
-
   pointer-events: none;
 }
-
-/* =========================================
-   HORIZONTAL SWIPE
-
-   Identical motion direction and easing
-   to the landing Let's Connect button.
-========================================= */
 
 .ctc-close-icon::before {
   content: "";
@@ -530,21 +826,10 @@ html:has(.ctc-transition[data-active="true"] [data-ctc-word="contact"])
 
   transform: translate3d(-101%, 0, 0);
 
-  transition:
-    transform
-    var(--close-exit-duration)
-    var(--close-exit-ease);
+  transition: transform var(--close-exit-duration) var(--close-exit-ease);
 
   pointer-events: none;
 }
-
-/* =========================================
-   CLOSE ICON
-
-   No rotation.
-   No scaling.
-   No positional movement.
-========================================= */
 
 .ctc-close-icon svg {
   position: relative;
@@ -553,513 +838,626 @@ html:has(.ctc-transition[data-active="true"] [data-ctc-word="contact"])
 
   display: block;
 
-  width: 20px;
-  height: 20px;
+  width: 17px;
+
+  height: 17px;
 
   color: var(--close-foreground);
 
   transform: none;
 
-  transition:
-    color
-    0.4s
-    ease;
+  transition: color 0.4s ease;
 
   pointer-events: none;
 }
-
-/* =========================================
-   DESKTOP HOVER
-
-   White -> Venice Blue
-   Blue icon -> White icon
-========================================= */
 
 @media (hover: hover) and (pointer: fine) {
   .ctc-page-close:hover .ctc-close-icon::before {
     transform: translate3d(0, 0, 0);
 
-    transition-duration:
-      var(--close-enter-duration);
+    transition-duration: var(--close-enter-duration);
 
-    transition-timing-function:
-      var(--close-enter-ease);
+    transition-timing-function: var(--close-enter-ease);
   }
 
   .ctc-page-close:hover .ctc-close-icon svg {
     color: var(--close-hover-foreground);
-
-    transform: none;
   }
 }
 
-/* =========================================
-   KEYBOARD ACCESSIBILITY
-========================================= */
-
-.ctc-page-close:focus-visible
-  .ctc-close-icon::before {
-  transform: translate3d(0, 0, 0);
-
-  transition-duration:
-    var(--close-enter-duration);
-
-  transition-timing-function:
-    var(--close-enter-ease);
-}
-
-.ctc-page-close:focus-visible
-  .ctc-close-icon svg {
-  color: var(--close-hover-foreground);
-
-  transform: none;
-}
-
-.ctc-page-close:focus-visible
-  .ctc-close-icon {
-  outline: 2px solid var(--ctc-blue);
-
-  outline-offset: 4px;
-}
-
-/* =========================================
-   TOUCH INTERACTION
-========================================= */
-
-.ctc-page-close:active
-  .ctc-close-icon::before {
+.ctc-page-close:focus-visible .ctc-close-icon::before,
+.ctc-page-close:active .ctc-close-icon::before {
   transform: translate3d(0, 0, 0);
 }
 
-.ctc-page-close:active
-  .ctc-close-icon svg {
+.ctc-page-close:focus-visible .ctc-close-icon svg,
+.ctc-page-close:active .ctc-close-icon svg {
   color: var(--close-hover-foreground);
 }
 
 /* =========================================
-   REDUCED MOTION
+   LETTER-STYLE CONTACT FORM
 ========================================= */
 
-@media (prefers-reduced-motion: reduce) {
-  .ctc-close-icon::before,
-  .ctc-close-icon svg {
-    transition: none !important;
-  }
+.ctc-letter-form {
+  display: flex;
+
+  flex: 1 0 auto;
+
+  flex-direction: column;
+
+  align-items: stretch;
+
+  width: 100%;
+
+  min-width: 0;
+
+  min-height: 0;
+
+  margin: 0;
+
+  padding: 0;
 }
 
 /* =========================================
-   MAIN CONTACT GRID
+   OPEN LETTER CONTENT
 
-   Automatically fills available space.
+   Spacious area between navigation
+   and privacy controls.
 ========================================= */
 
-.ctc-page-main {
-  display: grid;
+.ctc-letter-content {
+  display: flex;
 
-  grid-template-columns:
-    minmax(0, 1.1fr)
-    minmax(0, 0.9fr);
+  flex: 1 0 auto;
 
-  align-items: center;
+  flex-direction: column;
 
-  gap: clamp(35px, 6vw, 110px);
+  align-items: stretch;
+
+  width: 100%;
+
+  min-width: 0;
+
+  min-height: 0;
+
+  padding-top: var(--ctc-letter-top);
+
+  padding-bottom: clamp(20px, 4vh, 60px);
+}
+
+/* =========================================
+   GREETING
+========================================= */
+
+.ctc-letter-greeting {
+  display: block;
+
+  margin: 0;
+
+  padding: 0;
+
+  color: var(--ctc-ink);
+
+  font-family: var(--ctc-body-font);
+
+  font-size: var(--ctc-letter-size);
+
+  font-weight: 400;
+
+  line-height: var(--ctc-letter-line-height);
+
+  letter-spacing: var(--ctc-letter-spacing);
+
+  text-align: left;
+
+  outline: none;
+}
+
+/* =========================================
+   BORDERLESS LETTER TEXTAREA
+========================================= */
+
+.ctc-letter-form .ctc-letter-textarea {
+  display: block;
 
   flex: 1 0 auto;
 
   width: 100%;
 
-  padding: clamp(20px, 3.5vh, 55px) var(--ctc-inset) clamp(20px, 3.5vh, 55px);
-}
+  max-width: 100%;
 
-/* =========================================
-   LEFT EDITORIAL PANEL
-========================================= */
-
-.ctc-page-editorial {
   min-width: 0;
-}
 
-.ctc-page-eyebrow {
-  margin: 0 0 clamp(18px, 3vh, 35px);
+  min-height: clamp(165px, 26vh, 340px);
 
-  color: var(--ctc-blue);
+  height: auto;
 
-  font-size: clamp(10px, 1vw, 15px);
-
-  letter-spacing: 0.08em;
-
-  line-height: 1.4;
-}
-
-.ctc-page-heading {
   margin: 0;
 
-  color: var(--ctc-blue);
-
-  font-family: "Soiren", Arial, sans-serif;
-
-  font-size: clamp(38px, 5.6vw, 100px);
-
-  font-weight: 400;
-
-  line-height: 1.02;
-
-  letter-spacing: -0.055em;
-
-  overflow-wrap: anywhere;
-}
-
-.ctc-page-heading > span {
-  display: block;
-}
-
-.ctc-page-heading i {
-  color: var(--ctc-accent);
-
-  font-style: normal;
-}
-
-.ctc-page-description {
-  max-width: 460px;
-
-  margin: clamp(20px, 3vh, 36px) 0 0;
-
-  color: var(--ctc-muted);
-
-  font-family: Arial, Helvetica, sans-serif;
-
-  font-size: clamp(14px, 1.1vw, 18px);
-
-  font-weight: 400;
-
-  line-height: 1.6;
-}
-
-/* =========================================
-   CONTACT INFORMATION
-========================================= */
-
-.ctc-page-email {
-  display: flex;
-
-  flex-direction: column;
-
-  align-items: flex-start;
-
-  gap: 7px;
-
-  margin-top: clamp(25px, 4vh, 50px);
-}
-
-.ctc-page-email > span {
-  color: var(--ctc-muted);
-
-  font-family: Arial, Helvetica, sans-serif;
-
-  font-size: 10px;
-
-  letter-spacing: 0.12em;
-}
-
-.ctc-page-email a {
-  color: var(--ctc-blue);
-
-  font-size: clamp(14px, 1.4vw, 23px);
-
-  text-decoration: none;
-
-  overflow-wrap: anywhere;
-}
-
-.ctc-page-email a:hover {
-  text-decoration: underline;
-}
-
-.ctc-page-email p {
-  margin: 0;
-
-  color: var(--ctc-muted);
-
-  font-family: Arial, Helvetica, sans-serif;
-
-  font-size: 13px;
-}
-
-/* =========================================
-   CONTACT FORM
-========================================= */
-
-.ctc-page-form {
-  display: flex;
-
-  flex-direction: column;
-
-  gap: clamp(12px, 1.8vh, 22px);
-
-  width: 100%;
-
-  min-width: 0;
-}
-
-.ctc-form-heading {
-  margin-bottom: 2px;
-}
-
-.ctc-form-heading > span {
-  color: var(--ctc-muted);
-
-  font-family: Arial, Helvetica, sans-serif;
-
-  font-size: 10px;
-
-  letter-spacing: 0.12em;
-}
-
-.ctc-form-heading h3 {
-  margin: 9px 0 0;
-
-  color: var(--ctc-blue);
-
-  font-family: "Soiren", Arial, sans-serif;
-
-  font-size: clamp(21px, 2vw, 34px);
-
-  font-weight: 400;
-
-  line-height: 1.2;
-
-  letter-spacing: -0.025em;
-}
-
-.ctc-form-row {
-  display: grid;
-
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-
-  gap: 24px;
-}
-
-/* =========================================
-   FORM FIELDS
-========================================= */
-
-.ctc-field {
-  display: flex;
-
-  flex-direction: column;
-
-  min-width: 0;
-
-  gap: 6px;
-
-  color: var(--ctc-blue);
-
-  font-family: Arial, Helvetica, sans-serif;
-
-  font-size: 12px;
-
-  font-weight: 600;
-}
-
-.ctc-field input,
-.ctc-field select,
-.ctc-field textarea {
-  display: block;
-
-  width: 100%;
-
-  min-width: 0;
-  min-height: 40px;
-
-  padding: 7px 0 10px;
+  padding: 0;
 
   border: 0;
-
-  border-bottom: 1px solid var(--ctc-border);
 
   border-radius: 0;
 
   outline: none;
 
-  background: #ffffff;
+  box-shadow: none;
+
+  appearance: none;
+
+  background: transparent;
 
   color: var(--ctc-ink);
 
-  font-family: Arial, Helvetica, sans-serif;
+  caret-color: var(--ctc-blue);
 
-  font-size: 15px;
+  font-family: var(--ctc-body-font);
+
+  font-size: var(--ctc-letter-size);
 
   font-weight: 400;
 
-  line-height: 1.4;
+  line-height: var(--ctc-letter-line-height);
 
-  transition:
-    border-color 0.35s ease,
-    box-shadow 0.35s ease;
-}
+  letter-spacing: var(--ctc-letter-spacing);
 
-.ctc-field input::placeholder,
-.ctc-field textarea::placeholder {
-  color: #87929e;
-
-  opacity: 1;
-}
-
-.ctc-field select:invalid {
-  color: #87929e;
-}
-
-.ctc-field input:focus,
-.ctc-field select:focus,
-.ctc-field textarea:focus {
-  border-bottom-color: var(--ctc-blue);
-
-  box-shadow: 0 1px 0 var(--ctc-blue);
-}
-
-.ctc-field textarea {
-  min-height: 65px;
-
-  height: clamp(65px, 9vh, 100px);
+  text-align: left;
 
   resize: none;
 
+  overflow-x: hidden;
+
   overflow-y: auto;
+
+  scrollbar-width: thin;
+
+  overscroll-behavior: contain;
+}
+
+.ctc-letter-form .ctc-letter-textarea::placeholder {
+  color: var(--ctc-placeholder);
+
+  opacity: 1;
+
+  font-weight: 400;
+}
+
+.ctc-letter-form .ctc-letter-textarea:focus {
+  outline: none;
+
+  border: 0;
+
+  box-shadow: none;
 }
 
 /* =========================================
-   SUBMIT BUTTON
+   PRIVACY AND SEND ACTIONS
+
+   Two separate horizontal rules,
+   matching the referenced layout.
 ========================================= */
 
-.ctc-form-actions {
+.ctc-letter-actions {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(118px, 16%);
+
+  align-items: stretch;
+
+  gap: clamp(15px, 1.8vw, 32px);
+
+  flex-shrink: 0;
+
+  width: 100%;
+}
+
+/* =========================================
+   PRIVACY AREA
+========================================= */
+
+.ctc-privacy-area {
+  position: relative;
+
   display: flex;
 
   flex-direction: column;
 
-  align-items: flex-start;
+  justify-content: center;
 
-  gap: 8px;
+  min-width: 0;
+
+  min-height: clamp(46px, 7.2vh, 82px);
+
+  padding: 10px 0 clamp(17px, 3vh, 38px);
+
+  border-bottom: 1px solid var(--ctc-divider);
 }
 
-.ctc-submit {
-  display: inline-flex;
-
-  align-items: center;
-  justify-content: space-between;
-
-  gap: 32px;
-
-  min-height: 48px;
-
-  padding: 12px 24px;
-
-  border: 0;
-
-  border-radius: 999px;
-
-  background: var(--ctc-lime);
-
-  color: var(--ctc-ink);
-
-  font-family: "Soiren", Arial, sans-serif;
-
-  font-size: clamp(15px, 1.3vw, 20px);
-
-  font-weight: 400;
-
-  cursor: pointer;
-
-  transition:
-    background-color 0.45s ease,
-    color 0.45s ease;
-}
-
-.ctc-submit svg {
-  flex-shrink: 0;
-
-  width: 22px;
-  height: 22px;
-
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .ctc-submit:hover {
-    background: var(--ctc-blue);
-
-    color: #ffffff;
-  }
-
-  .ctc-submit:hover svg {
-    transform: translate(3px, -3px);
-  }
-}
-
-.ctc-form-actions p {
-  margin: 0;
-
-  color: var(--ctc-muted);
-
-  font-family: Arial, Helvetica, sans-serif;
-
-  font-size: 11px;
-
-  line-height: 1.5;
-}
-
-.ctc-form-status:empty {
-  display: none;
-}
-
-.ctc-form-status:not(:empty) {
-  color: var(--ctc-blue);
-
-  font-size: 12px;
-}
-
-/* =========================================
-   COMPACT CONTACT SIGNATURE
-
-   This is the final element.
-
-   No HOME navigation below it.
-========================================= */
-
-.ctc-page-signature {
+.ctc-privacy-control {
   display: flex;
 
   align-items: center;
-  justify-content: space-between;
 
-  flex-shrink: 0;
+  gap: 4px;
 
-  gap: 16px;
+  width: 100%;
 
-  margin: 0 var(--ctc-inset);
+  color: var(--ctc-ink);
 
-  padding: clamp(12px, 2vh, 22px) 0;
+  font-family: var(--ctc-body-font);
 
-  border-top: 1px solid var(--ctc-border);
+  font-size: var(--ctc-action-size);
 
-  color: var(--ctc-blue);
+  font-weight: 400;
 
-  font-family: Arial, Helvetica, sans-serif;
-
-  font-size: 10px;
-
-  font-weight: 500;
-
-  letter-spacing: 0.08em;
+  line-height: 1.2;
 }
 
 /* =========================================
-   GLOBAL TRANSITION CANVAS
+   CIRCULAR PRIVACY CHECKBOX
 ========================================= */
 
-.ctc-transition {
-  --transition-blue: #0b5497;
+.ctc-privacy-checkbox {
+  display: inline-flex;
 
-  --transition-accent: #ff2d55;
+  align-items: center;
+
+  gap: 7px;
+
+  width: max-content;
+
+  color: inherit;
+
+  font: inherit;
+
+  cursor: pointer;
+}
+
+.ctc-privacy-checkbox input {
+  position: relative;
+
+  display: grid;
+
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 15px;
+
+  height: 15px;
+
+  margin: 0;
+
+  padding: 0;
+
+  border: 1px solid currentColor;
+
+  border-radius: 50%;
+
+  appearance: none;
+
+  -webkit-appearance: none;
+
+  background: transparent;
+
+  color: var(--ctc-blue);
+
+  cursor: pointer;
+}
+
+.ctc-privacy-checkbox input::before {
+  content: "";
+
+  display: block;
+
+  width: 7px;
+
+  height: 7px;
+
+  background: currentColor;
+
+  border-radius: 50%;
+
+  transform: scale(0);
+
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ctc-privacy-checkbox input:checked::before {
+  transform: scale(1);
+}
+
+/* =========================================
+   PRIVACY LINK
+========================================= */
+
+.ctc-privacy-control .ctc-privacy-link {
+  margin: 0;
+
+  padding: 0;
+
+  border: 0;
+
+  appearance: none;
+
+  background: transparent;
+
+  color: inherit;
+
+  font: inherit;
+
+  text-decoration: underline;
+
+  text-underline-offset: 3px;
+
+  cursor: pointer;
+}
+
+/* =========================================
+   INLINE PRIVACY NOTICE
+========================================= */
+
+.ctc-privacy-notice {
+  position: absolute;
+
+  bottom: calc(100% + 12px);
+
+  left: 0;
+
+  z-index: 3;
+
+  width: min(100%, 420px);
+
+  padding: 16px;
+
+  border: 1px solid var(--ctc-divider);
+
+  background: var(--ctc-paper);
+
+  color: var(--ctc-ink);
+
+  font-family: var(--ctc-body-font);
+
+  font-size: 13px;
+
+  line-height: 1.5;
+
+  letter-spacing: 0;
+}
+
+/* =========================================
+   SEND EMAIL BUTTON
+
+   Flat editorial control.
+   No capsule shape.
+   Horizontal colour-swipe hover.
+========================================= */
+
+.ctc-letter-actions .ctc-letter-submit {
+  position: relative;
+
+  isolation: isolate;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  min-width: 0;
+
+  min-height: clamp(46px, 7.2vh, 82px);
+
+  margin: 0;
+
+  padding: 12px 8px;
+
+  border: 0;
+
+  border-bottom: 1px solid var(--ctc-divider);
+
+  border-radius: 0;
+
+  appearance: none;
+
+  background: transparent;
+
+  color: var(--ctc-ink);
+
+  font-family: var(--ctc-body-font);
+
+  font-size: var(--ctc-action-size);
+
+  font-weight: 400;
+
+  line-height: 1.2;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  transition: color 0.35s ease;
+}
+
+.ctc-letter-submit::before {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  z-index: -1;
+
+  background: var(--ctc-blue);
+
+  transform: translate3d(-101%, 0, 0);
+
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+
+  pointer-events: none;
+}
+
+.ctc-letter-submit > span {
+  position: relative;
+
+  z-index: 1;
+
+  display: block;
+
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ctc-letter-actions .ctc-letter-submit:hover {
+    color: #ffffff;
+  }
+
+  .ctc-letter-submit:hover::before {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ctc-letter-actions .ctc-letter-submit:focus-visible,
+.ctc-letter-actions .ctc-letter-submit:active {
+  color: #ffffff;
+}
+
+.ctc-letter-submit:focus-visible::before,
+.ctc-letter-submit:active::before {
+  transform: translate3d(0, 0, 0);
+}
+
+/* =========================================
+   SUBMISSION FEEDBACK
+
+   Hidden until feedback is required.
+========================================= */
+
+.ctc-letter-status {
+  margin: 0;
+
+  padding: 0;
+
+  color: var(--ctc-blue);
+
+  font-family: var(--ctc-body-font);
+
+  font-size: 12px;
+
+  line-height: 1.4;
+}
+
+.ctc-letter-status:empty {
+  display: none;
+}
+
+.ctc-letter-status:not(:empty) {
+  padding-top: 10px;
+}
+
+/* =========================================
+   MONUMENTAL TALK
+
+   Original Soiren typeface.
+
+   Auto-fitted to right-column width
+   by the React typography controller.
+========================================= */
+
+.ctc-talk-wrapper {
+  position: relative;
+
+  display: flex;
+
+  flex-shrink: 0;
+
+  align-items: flex-end;
+
+  justify-content: flex-end;
+
+  width: 100%;
+
+  min-width: 0;
+
+  margin-top: auto;
+
+  padding-top: clamp(23px, 4.5vh, 60px);
+
+  padding-bottom: 0.04em;
+
+  overflow: visible;
+
+  user-select: none;
+}
+
+.ctc-monumental-talk {
+  display: inline-block;
+
+  flex-shrink: 0;
+
+  width: max-content;
+
+  max-width: none;
+
+  margin: 0;
+
+  padding: 0;
+
+  color: var(--ctc-blue);
+
+  font-family: var(--ctc-monumental-font);
+
+  font-size: var(--ctc-talk-size);
+
+  font-style: normal;
+
+  font-weight: 400;
+
+  font-synthesis: none;
+
+  line-height: var(--ctc-talk-line-height);
+
+  letter-spacing: var(--ctc-talk-spacing);
+
+  white-space: nowrap;
+
+  text-align: right;
+
+  user-select: none;
+}
+
+/* =========================================
+   GLOBAL EDITORIAL CURTAIN
+
+   Existing approved route transition.
+========================================= */
+
+.ctc-transition.ctc-editorial-curtain {
+  --curtain-background: #0b5497;
+
+  --curtain-foreground: #ffffff;
+
+  --curtain-font: "Surgena", Arial, sans-serif;
+
+  --curtain-word-size: clamp(36px, 16.7vw, 320px);
+
+  --curtain-word-spacing: -0.075em;
+
+  --curtain-header-x: clamp(22px, 3.3vw, 64px);
+
+  --curtain-header-y: clamp(20px, 3.7vh, 54px);
+
+  --curtain-logo-width: clamp(55px, 5.2vw, 96px);
+
+  --curtain-word-right: 3.5vw;
+
+  --curtain-word-bottom: 3.2vh;
 
   position: fixed;
 
@@ -1067,138 +1465,288 @@ html:has(.ctc-transition[data-active="true"] [data-ctc-word="contact"])
 
   z-index: 100001;
 
-  display: grid;
-
-  place-items: center;
-
-  box-sizing: border-box;
+  display: block;
 
   width: 100%;
-  height: 100%;
+
+  height: 100vh;
+
+  height: 100dvh;
 
   margin: 0;
 
-  padding: clamp(12px, 4vw, 80px);
+  padding: 0;
 
-  background: #ffffff;
+  border: 0;
 
-  color: var(--transition-blue);
+  background: var(--curtain-background);
 
-  visibility: hidden;
+  color: var(--curtain-foreground);
 
-  opacity: 0;
+  font-family: var(--curtain-font);
 
-  overflow: hidden;
-
-  outline: none;
+  box-sizing: border-box;
 
   isolation: isolate;
+
+  overflow: hidden;
 
   overscroll-behavior: none;
 
   touch-action: none;
 
-  clip-path: inset(0px 0px 0px 0px round 0px);
+  user-select: none;
+
+  opacity: 0;
+
+  visibility: hidden;
+
+  pointer-events: none;
+
+  clip-path: inset(100% 0% 0% 0%);
+
+  outline: none;
 }
 
-.ctc-transition[data-active="true"] {
-  will-change: clip-path, transform, opacity;
-}
-
-.ctc-transition *,
-.ctc-transition *::before,
-.ctc-transition *::after {
+.ctc-transition.ctc-editorial-curtain * {
   box-sizing: border-box;
 }
 
-/* =========================================
-   CENTRED TYPOGRAPHIC CONTENT
-========================================= */
+.ctc-transition[data-active="true"] {
+  pointer-events: auto;
 
-.ctc-transition-content {
-  display: grid;
-
-  place-items: center;
-
-  width: 100%;
-
-  min-width: 0;
+  will-change: clip-path;
 }
 
-.ctc-transition-mask {
+/* =========================================
+   STATIONARY CURTAIN HEADER
+========================================= */
+
+.ctc-curtain-header {
+  position: absolute;
+
+  top: var(--curtain-header-y);
+
+  left: var(--curtain-header-x);
+
+  right: var(--curtain-header-x);
+
+  z-index: 2;
+
   display: flex;
 
   align-items: center;
-  justify-content: center;
 
-  width: 100%;
+  justify-content: space-between;
 
-  padding-block: 0.08em;
+  gap: 24px;
 
-  overflow: hidden;
+  pointer-events: none;
 }
 
-.ctc-transition .ctc-transition-word {
-  display: none;
+.ctc-curtain-brand {
+  display: inline-flex;
 
-  align-items: baseline;
-  justify-content: center;
+  align-items: center;
 
-  flex-shrink: 0;
+  gap: clamp(9px, 1vw, 18px);
 
   width: max-content;
 
   max-width: 100%;
 
+  color: var(--curtain-foreground);
+}
+
+.ctc-curtain-logo {
+  display: block;
+
+  flex-shrink: 0;
+
+  width: var(--curtain-logo-width);
+
+  height: auto;
+
+  object-fit: contain;
+
+  filter: none;
+}
+
+.ctc-curtain-brand-divider {
+  display: block;
+
+  flex-shrink: 0;
+
+  width: 1px;
+
+  height: clamp(27px, 3vw, 45px);
+
+  background: currentColor;
+
+  opacity: 0.65;
+}
+
+.ctc-curtain-wordmark {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: 3px;
+
+  color: var(--curtain-foreground);
+
+  font-family: "Surgena", Arial, sans-serif;
+
+  white-space: nowrap;
+}
+
+.ctc-curtain-brand-name {
+  font-size: clamp(19px, 1.9vw, 32px);
+
+  font-weight: 400;
+
+  line-height: 1.1;
+
+  letter-spacing: -0.035em;
+}
+
+.ctc-curtain-brand-subtitle {
+  font-size: clamp(9px, 0.8vw, 13px);
+
+  font-weight: 400;
+
+  line-height: 1.25;
+}
+
+.ctc-curtain-status {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 9px;
+
+  color: var(--curtain-foreground);
+
   font-family: "Soiren", Arial, sans-serif;
 
-  font-size: clamp(30px, 14vw, 230px);
+  font-size: clamp(10px, 0.9vw, 14px);
+
+  letter-spacing: 0.12em;
+
+  white-space: nowrap;
+}
+
+.ctc-curtain-status-dot {
+  display: block;
+
+  flex-shrink: 0;
+
+  width: 6px;
+
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+/* =========================================
+   CURTAIN DESTINATION TYPOGRAPHY
+========================================= */
+
+.ctc-transition-content {
+  position: absolute;
+
+  left: 0;
+
+  right: var(--curtain-word-right);
+
+  bottom: var(--curtain-word-bottom);
+
+  z-index: 1;
+
+  width: auto;
+
+  min-width: 0;
+
+  pointer-events: none;
+}
+
+.ctc-transition-mask {
+  display: flex;
+
+  align-items: flex-end;
+
+  justify-content: flex-end;
+
+  width: 100%;
+
+  overflow: visible;
+}
+
+.ctc-transition-word {
+  display: none;
+
+  flex-shrink: 0;
+
+  align-items: baseline;
+
+  justify-content: flex-end;
+
+  width: max-content;
+
+  max-width: 100%;
+
+  margin: 0;
+
+  padding: 0;
+
+  color: var(--curtain-foreground);
+
+  font-family: var(--curtain-font);
+
+  font-size: var(--curtain-word-size);
 
   font-weight: 400;
 
   font-synthesis: none;
 
-  line-height: 1;
+  line-height: 0.9;
 
-  letter-spacing: -0.065em;
+  letter-spacing: var(--curtain-word-spacing);
 
   white-space: nowrap;
 
-  text-align: center;
+  text-align: right;
 
-  color: var(--transition-blue);
+  transform-origin: right bottom;
 
-  transform-origin: center center;
+  backface-visibility: hidden;
 }
 
-.ctc-transition-word::after {
-  content: ".";
-
-  display: inline-block;
-
-  color: var(--transition-accent);
-
-  letter-spacing: 0;
-}
-
-.ctc-transition[data-destination="contact"] [data-ctc-word="contact"] {
-  display: flex;
-}
-
+.ctc-transition[data-destination="contact"] [data-ctc-word="contact"],
 .ctc-transition[data-destination="home"] [data-ctc-word="home"] {
   display: flex;
 }
 
 .ctc-transition-letter {
-  display: inline-block;
+  display: block;
 
   flex-shrink: 0;
 
-  backface-visibility: hidden;
+  color: inherit;
+
+  font: inherit;
+
+  letter-spacing: inherit;
+
+  line-height: inherit;
 }
 
-.ctc-transition[data-active="true"] .ctc-transition-letter {
-  will-change: transform, opacity;
+.ctc-transition[data-active="true"] .ctc-transition-word {
+  will-change: transform;
 }
 
 /* =========================================
@@ -1219,31 +1767,25 @@ html:has(.ctc-transition[data-active="true"] [data-ctc-word="contact"])
   outline-offset: 6px;
 }
 
-.ctc-page button:not(.ctc-page-close):focus-visible,
-.ctc-page a:focus-visible {
+.ctc-page button:focus-visible,
+.ctc-page a:focus-visible,
+.ctc-privacy-checkbox input:focus-visible {
   outline: 2px solid var(--ctc-blue);
 
   outline-offset: 5px;
 }
 
-.ctc-page-heading:focus,
-.ctc-page-panel:focus,
+.ctc-letter-textarea:focus-visible {
+  outline: 1px dashed var(--ctc-divider);
+
+  outline-offset: 4px;
+}
+
+.ctc-letter-greeting:focus,
 .ctc-transition:focus {
   outline: none;
 
   box-shadow: none;
-}
-
-.ctc-page-close:focus {
-  outline: none;
-
-  box-shadow: none;
-}
-
-.ctc-page[data-ctc-input="keyboard"]
-  .ctc-page-close:focus-visible
-  .ctc-close-icon {
-  box-shadow: inset 0 0 0 2px var(--ctc-blue);
 }
 
 /* =========================================
@@ -1251,53 +1793,39 @@ html:has(.ctc-transition[data-active="true"] [data-ctc-word="contact"])
 ========================================= */
 
 @media (min-width: 761px) and (max-height: 780px) {
-  .ctc-page-header {
-    padding-block: 14px;
+  .ctc-page {
+    --ctc-inset-top: 24px;
+
+    --ctc-inset-bottom: 24px;
+
+    --ctc-letter-top: 6vh;
+
+    --ctc-letter-size: clamp(25px, 2.85vw, 52px);
   }
 
-  .ctc-page-main {
-    padding-block: 16px;
+  .ctc-sidebar-information {
+    padding-top: 5vh;
   }
 
-  .ctc-page-form {
-    gap: 11px;
+  .ctc-lets-wrapper {
+    padding-bottom: 24px;
   }
 
-  .ctc-page-heading {
-    font-size: clamp(38px, 5vw, 78px);
+  .ctc-letter-content {
+    padding-bottom: 16px;
   }
 
-  .ctc-page-description {
-    margin-top: 20px;
+  .ctc-letter-form .ctc-letter-textarea {
+    min-height: 140px;
   }
 
-  .ctc-page-email {
-    margin-top: 24px;
+  .ctc-privacy-area,
+  .ctc-letter-actions .ctc-letter-submit {
+    min-height: 46px;
   }
 
-  .ctc-page-eyebrow {
-    margin-bottom: 20px;
-  }
-
-  .ctc-field {
-    gap: 4px;
-  }
-
-  .ctc-field input,
-  .ctc-field select {
-    min-height: 36px;
-
-    padding-block: 6px;
-  }
-
-  .ctc-field textarea {
-    min-height: 58px;
-
-    height: 65px;
-  }
-
-  .ctc-page-signature {
-    padding-block: 12px;
+  .ctc-talk-wrapper {
+    padding-top: 24px;
   }
 }
 
@@ -1305,24 +1833,26 @@ html:has(.ctc-transition[data-active="true"] [data-ctc-word="contact"])
    TABLET
 ========================================= */
 
-@media (max-width: 1000px) {
-  .ctc-page-main {
-    grid-template-columns:
-      minmax(0, 1fr)
-      minmax(0, 1fr);
+@media (max-width: 1100px) {
+  .ctc-page {
+    --ctc-column-gap: 3vw;
 
-    gap: 32px;
+    --ctc-left-column: 27%;
+
+    --ctc-information-size: clamp(12px, 1.35vw, 17px);
+
+    --ctc-letter-size: clamp(24px, 3.35vw, 44px);
   }
 
-  .ctc-page-heading {
-    font-size: clamp(34px, 5vw, 62px);
+  .ctc-editorial-nav {
+    gap: 12px;
   }
 
-  .ctc-form-row {
-    gap: 16px;
+  .ctc-nav-company {
+    font-size: 10px;
   }
 
-  .ctc-page-index {
+  .ctc-curtain-status {
     font-size: 10px;
   }
 }
@@ -1330,75 +1860,248 @@ html:has(.ctc-transition[data-active="true"] [data-ctc-word="contact"])
 /* =========================================
    MOBILE
 
-   Scroll only when necessary so the
-   complete form remains accessible.
+   Reflow the editorial composition
+   instead of shrinking unreadably.
+
+   LET'S
+   Contact information
+   Letter
+   TALK
+   Copyright
 ========================================= */
 
 @media (max-width: 760px) {
   .ctc-page {
-    --ctc-inset: 24px;
+    --ctc-inset-x: 24px;
+
+    --ctc-inset-top: 20px;
+
+    --ctc-inset-bottom: 28px;
+
+    --ctc-column-gap: 0px;
+
+    --ctc-letter-top: 34px;
+
+    --ctc-letter-size: clamp(25px, 6vw, 42px);
+
+    --ctc-information-size: 14px;
+
+    --ctc-navigation-size: 11px;
+
+    --ctc-action-size: 12px;
+
+    --ctc-lets-size: 28vw;
+
+    --ctc-talk-size: 30vw;
   }
 
-  .ctc-page-header {
-    grid-template-columns:
-      minmax(0, 1fr)
-      auto;
+  .ctc-contact-layout {
+    display: flex;
 
-    padding-block: 16px;
+    flex-direction: column;
+
+    gap: 0;
+
+    padding-top: calc(
+      var(--ctc-inset-top) + 60px + env(safe-area-inset-top, 0px)
+    );
+
+    padding-bottom: calc(
+      var(--ctc-inset-bottom) + env(safe-area-inset-bottom, 0px)
+    );
+  }
+
+  /*
+   * Flatten the sidebar and main wrappers
+   * so copyright can be placed after TALK.
+   */
+
+  .ctc-contact-sidebar,
+  .ctc-contact-main {
+    display: contents;
+  }
+
+  /* Navigation at the top */
+
+  .ctc-editorial-nav {
+    position: absolute;
+
+    top: calc(var(--ctc-inset-top) + env(safe-area-inset-top, 0px));
+
+    left: var(--ctc-inset-x);
+
+    right: var(--ctc-inset-x);
+
+    width: auto;
+
+    display: flex;
+
+    justify-content: space-between;
 
     gap: 12px;
   }
 
-  .ctc-page-index {
+  .ctc-nav-company {
     display: none;
   }
 
-  .ctc-page-main {
-    grid-template-columns: minmax(0, 1fr);
-
-    align-items: start;
-
-    gap: 35px;
-
-    padding-block: 28px;
+  .ctc-nav-end {
+    gap: 14px;
   }
 
-  .ctc-page-heading {
-    font-size: clamp(37px, 8.5vw, 65px);
+  .ctc-close-icon {
+    width: 36px;
 
-    line-height: 1.05;
+    height: 36px;
   }
 
-  .ctc-page-description {
-    margin-top: 20px;
+  /* Let's */
+
+  .ctc-lets-wrapper {
+    order: 1;
+
+    width: 72%;
+
+    max-width: 440px;
+
+    padding-top: 10px;
+
+    padding-bottom: 22px;
   }
 
-  .ctc-page-email {
-    margin-top: 24px;
+  .ctc-sidebar-rule {
+    order: 2;
+
+    width: 100%;
   }
 
-  .ctc-page-form {
-    gap: 22px;
-  }
+  /* Contact details */
 
-  .ctc-field input,
-  .ctc-field select,
-  .ctc-field textarea {
-    font-size: 16px;
+  .ctc-sidebar-information {
+    order: 3;
 
-    min-height: 44px;
-  }
+    display: flex;
 
-  .ctc-field textarea {
-    height: 80px;
-  }
-
-  .ctc-page-signature {
     flex-direction: column;
 
-    align-items: flex-start;
+    gap: 18px;
 
-    gap: 8px;
+    padding-top: 24px;
+
+    padding-bottom: 16px;
+  }
+
+  .ctc-sidebar-address {
+    line-height: 1.45;
+  }
+
+  .ctc-sidebar-links {
+    gap: 5px;
+  }
+
+  /* Letter */
+
+  .ctc-letter-form {
+    order: 4;
+
+    flex: 0 0 auto;
+  }
+
+  .ctc-letter-content {
+    padding-bottom: 20px;
+  }
+
+  .ctc-letter-greeting {
+    margin-bottom: 7px;
+  }
+
+  .ctc-letter-form .ctc-letter-textarea {
+    min-height: 255px;
+
+    flex: 0 0 auto;
+
+    line-height: 1.12;
+  }
+
+  .ctc-letter-actions {
+    grid-template-columns:
+      minmax(0, 1fr)
+      112px;
+
+    gap: 16px;
+  }
+
+  .ctc-privacy-area,
+  .ctc-letter-actions .ctc-letter-submit {
+    min-height: 48px;
+
+    padding-top: 10px;
+
+    padding-bottom: 15px;
+  }
+
+  /* TALK */
+
+  .ctc-talk-wrapper {
+    order: 5;
+
+    margin-top: 0;
+
+    padding-top: 25px;
+
+    padding-bottom: 0;
+  }
+
+  /* Copyright */
+
+  .ctc-sidebar-copyright {
+    order: 6;
+
+    margin-top: auto;
+
+    padding-top: 30px;
+
+    font-size: 11px;
+  }
+
+  /* Mobile curtain */
+
+  .ctc-transition.ctc-editorial-curtain {
+    --curtain-header-x: 24px;
+
+    --curtain-header-y: 22px;
+
+    --curtain-logo-width: 48px;
+
+    --curtain-word-size: 17vw;
+
+    --curtain-word-right: 18px;
+
+    --curtain-word-bottom: 30px;
+  }
+
+  .ctc-curtain-header {
+    gap: 12px;
+  }
+
+  .ctc-curtain-brand {
+    gap: 9px;
+  }
+
+  .ctc-curtain-brand-name {
+    font-size: 20px;
+  }
+
+  .ctc-curtain-brand-subtitle {
+    font-size: 9px;
+  }
+
+  .ctc-curtain-status {
+    gap: 5px;
+
+    font-size: 9px;
+
+    letter-spacing: 0.08em;
   }
 }
 
@@ -1408,56 +2111,47 @@ html:has(.ctc-transition[data-active="true"] [data-ctc-word="contact"])
 
 @media (max-width: 420px) {
   .ctc-page {
-    --ctc-inset: 18px;
+    --ctc-inset-x: 18px;
+
+    --ctc-letter-size: clamp(24px, 6.3vw, 29px);
   }
 
-  .ctc-page-brand {
-    gap: 8px;
+  .ctc-letter-form .ctc-letter-textarea {
+    min-height: 285px;
   }
 
-  .ctc-page-brand .ctc-brand-logo {
-    width: 43px;
+  .ctc-letter-actions {
+    grid-template-columns:
+      minmax(0, 1fr)
+      104px;
+
+    gap: 10px;
   }
 
-  .ctc-brand-divider {
-    height: 28px;
+  .ctc-privacy-checkbox input {
+    width: 13px;
+
+    height: 13px;
   }
 
-  .ctc-brand-name {
-    font-size: 19px;
+  .ctc-privacy-notice {
+    font-size: 12px;
   }
 
-  .ctc-brand-subtitle {
+  .ctc-transition.ctc-editorial-curtain {
+    --curtain-header-x: 18px;
+
+    --curtain-logo-width: 43px;
+
+    --curtain-word-right: 14px;
+  }
+
+  .ctc-curtain-brand-subtitle {
     font-size: 8px;
   }
 
-  .ctc-page-close {
-    gap: 8px;
-
-    font-size: 13px;
-  }
-
-  .ctc-page-close > span:first-child {
-    display: none;
-  }
-
-  .ctc-close-icon {
-    width: 38px;
-    height: 38px;
-  }
-
-  .ctc-form-row {
-    grid-template-columns: minmax(0, 1fr);
-
-    gap: 18px;
-  }
-
-  .ctc-submit {
-    width: 100%;
-  }
-
-  .ctc-page-signature {
-    font-size: 9px;
+  .ctc-curtain-status {
+    font-size: 8px;
   }
 }
 
@@ -1477,13 +2171,5 @@ html:has(.ctc-transition[data-active="true"] [data-ctc-word="contact"])
     transition: none !important;
 
     will-change: auto !important;
-  }
-}
-
-@media (forced-colors: active) {
-  .ctc-page-close:focus-visible {
-    outline: 2px solid Highlight;
-
-    outline-offset: 4px;
   }
 }

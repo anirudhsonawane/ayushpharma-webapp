@@ -4,16 +4,60 @@ import Excellence from "../components/excellence/excellence";
 import Services from "../components/services/services";
 import TrustedClients from "../components/trustedClients/trustedClients";
 import Footer from "../components/footer/footer";
+import CustomCursor from "../components/custom-cursor/custom-cursor";
+
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+
+   MASTER WEBSITE EXPERIENCE
+
+   Global cursor.
+   Independent section animations.
+   Existing contact route controller.
+========================================= */
 
 export default function Home() {
   return (
     <>
+      {/* ===================================
+          LANDING PAGE
+      =================================== */}
       <LandingPage />
+
+      {/* ===================================
+          ABOUT US
+      =================================== */}
       <AboutUs />
+
+      {/* ===================================
+          EXCELLENCE / WHY CHOOSE US
+      =================================== */}
       <Excellence />
+
+      {/* ===================================
+          OUR SERVICES
+      =================================== */}
       <Services />
+
+      {/* ===================================
+          TRUSTED CLIENTS
+      =================================== */}
       <TrustedClients />
+
+      {/* ===================================
+          FOOTER
+      =================================== */}
       <Footer />
+
+      {/* ===================================
+          GLOBAL MAGNETIC DOT CURSOR
+
+          Mounted once for the entire site.
+
+          Internally rendered through a
+          document.body portal.
+      =================================== */}
+      <CustomCursor />
     </>
   );
 }

@@ -1,0 +1,687 @@
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+
+   KINETIC CONTACT CLOSE
+
+   SEAMLESS ANIMATION BLENDING
+
+   Idle:
+   Dot → Rotating Cross → Dot
+
+   Hover:
+   CONTACT → CLOSE
+
+   Hover exit:
+   Smooth return to continuous animation.
+
+   No animation restart.
+   No transform snapping.
+========================================= */
+
+/* =========================================
+   REGISTERED ANIMATION PROPERTIES
+
+   These properties allow the browser to
+   interpolate between animation states.
+========================================= */
+
+@property --ctc-idle-morph {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --ctc-idle-rotation {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --ctc-hover-mix {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* =========================================
+   MASTER ANIMATION CONTROLS
+========================================= */
+
+.ctc-editorial-nav .ctc-kinetic-close {
+  /* Colour */
+
+  --kinetic-color: var(--ctc-blue, #0b5497);
+
+  /* Typography */
+
+  --kinetic-font: "Surgena", Arial, Helvetica, sans-serif;
+
+  --kinetic-font-size: clamp(13px, 1.15vw, 20px);
+
+  /* Geometry */
+
+  --kinetic-gap: clamp(12px, 1.5vw, 24px);
+
+  --kinetic-dot-size: clamp(8px, 0.85vw, 13px);
+
+  --kinetic-cross-size: clamp(14px, 1.2vw, 20px);
+
+  /* Continuous idle animation */
+
+  --kinetic-idle-duration: 3.4s;
+
+  --kinetic-idle-ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Hover blending */
+
+  --kinetic-enter-duration: 0.65s;
+
+  --kinetic-exit-duration: 0.65s;
+
+  --kinetic-enter-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --kinetic-exit-ease: cubic-bezier(0.76, 0, 0.24, 1);
+
+  /* Typography animation */
+
+  --kinetic-text-duration: 0.65s;
+
+  --kinetic-text-ease: cubic-bezier(0.76, 0, 0.24, 1);
+
+  /* Layout */
+
+  position: relative;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: flex-start;
+
+  justify-self: end;
+
+  flex-shrink: 0;
+
+  gap: var(--kinetic-gap);
+
+  width: max-content;
+
+  min-height: 44px;
+
+  margin: 0;
+
+  padding: 0;
+
+  border: 0;
+
+  border-radius: 0;
+
+  appearance: none;
+
+  -webkit-appearance: none;
+
+  background: transparent;
+
+  color: var(--kinetic-color);
+
+  font-family: var(--kinetic-font);
+
+  font-size: var(--kinetic-font-size);
+
+  font-weight: 400;
+
+  line-height: 1;
+
+  letter-spacing: -0.025em;
+
+  white-space: nowrap;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  user-select: none;
+
+  -webkit-user-select: none;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* =========================================
+   FIXED SYMBOL CONTAINER
+
+   The idle animation continuously updates
+   the morph and rotation properties.
+
+   Hover only changes --ctc-hover-mix.
+
+   Both animations remain independent.
+========================================= */
+
+.ctc-kinetic-symbol {
+  --ctc-idle-morph: 0;
+
+  --ctc-idle-rotation: 0deg;
+
+  --ctc-hover-mix: 0;
+
+  position: relative;
+
+  display: grid;
+
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: var(--kinetic-cross-size);
+
+  height: var(--kinetic-cross-size);
+
+  color: inherit;
+
+  isolation: isolate;
+
+  pointer-events: none;
+
+  transition: --ctc-hover-mix var(--kinetic-exit-duration)
+    var(--kinetic-exit-ease);
+}
+
+/* =========================================
+   CONTINUOUS IDLE ANIMATION
+
+   The morph property controls the
+   visible shape.
+
+   0 = dot
+   1 = cross
+
+   Rotation is animated independently.
+
+   First and last frames are identical
+   to ensure a seamless infinite loop.
+========================================= */
+
+@keyframes ctc-kinetic-idle-cycle {
+  0% {
+    --ctc-idle-morph: 0;
+
+    --ctc-idle-rotation: 0deg;
+  }
+
+  18% {
+    --ctc-idle-morph: 0;
+
+    --ctc-idle-rotation: -90deg;
+  }
+
+  38% {
+    --ctc-idle-morph: 1;
+
+    --ctc-idle-rotation: 0deg;
+  }
+
+  60% {
+    --ctc-idle-morph: 1;
+
+    --ctc-idle-rotation: 0deg;
+  }
+
+  82% {
+    --ctc-idle-morph: 0;
+
+    --ctc-idle-rotation: 90deg;
+  }
+
+  100% {
+    --ctc-idle-morph: 0;
+
+    --ctc-idle-rotation: 0deg;
+  }
+}
+
+/* =========================================
+   ENABLE CONTINUOUS IDLE CYCLE
+
+   IMPORTANT:
+
+   Never remove this animation on hover.
+
+   It must continue running so the
+   hover-exit transition can blend into
+   its current animation state.
+========================================= */
+
+.ctc-page:not([hidden]) .ctc-kinetic-symbol {
+  animation: ctc-kinetic-idle-cycle var(--kinetic-idle-duration)
+    var(--kinetic-idle-ease) infinite;
+}
+
+/* =========================================
+   SOLID DOT
+
+   Idle scale:
+   1 - idle morph
+
+   Hover blending:
+   Gradually reduces the dot to zero.
+
+   No independent transform transition.
+   The registered properties handle
+   all interpolation.
+========================================= */
+
+.ctc-kinetic-dot {
+  position: absolute;
+
+  display: block;
+
+  width: var(--kinetic-dot-size);
+
+  height: var(--kinetic-dot-size);
+
+  margin: 0;
+
+  padding: 0;
+
+  border: 0;
+
+  border-radius: 50%;
+
+  background: currentColor;
+
+  transform: scale(
+    calc((1 - var(--ctc-idle-morph)) * (1 - var(--ctc-hover-mix)))
+  );
+
+  transform-origin: center center;
+
+  backface-visibility: hidden;
+
+  -webkit-backface-visibility: hidden;
+
+  pointer-events: none;
+
+  will-change: transform;
+}
+
+/* =========================================
+   ROTATING CROSS
+
+   Idle:
+   Follows the continuous morph and
+   rotation properties.
+
+   Hover:
+   Gradually blends towards a fully
+   visible, stationary cross.
+
+   Exit:
+   Gradually blends back into the
+   running idle animation.
+========================================= */
+
+.ctc-kinetic-cross {
+  position: absolute;
+
+  inset: 0;
+
+  display: grid;
+
+  place-items: center;
+
+  width: 100%;
+
+  height: 100%;
+
+  margin: 0;
+
+  padding: 0;
+
+  color: inherit;
+
+  transform: rotate(calc(var(--ctc-idle-rotation) * (1 - var(--ctc-hover-mix))))
+    scale(
+      calc(
+        var(--ctc-idle-morph) * (1 - var(--ctc-hover-mix)) +
+          var(--ctc-hover-mix)
+      )
+    );
+
+  transform-origin: center center;
+
+  backface-visibility: hidden;
+
+  -webkit-backface-visibility: hidden;
+
+  pointer-events: none;
+
+  will-change: transform;
+}
+
+/* =========================================
+   CROSS SVG
+========================================= */
+
+.ctc-kinetic-cross svg {
+  display: block;
+
+  width: 100%;
+
+  height: 100%;
+
+  margin: 0;
+
+  padding: 0;
+
+  overflow: visible;
+
+  color: inherit;
+
+  pointer-events: none;
+}
+
+/* =========================================
+   TYPOGRAPHIC MASK
+
+   CONTACT and CLOSE occupy the same
+   grid cell.
+
+   Maintains a constant button width.
+========================================= */
+
+.ctc-kinetic-mask {
+  position: relative;
+
+  display: grid;
+
+  align-items: start;
+
+  justify-items: start;
+
+  flex-shrink: 0;
+
+  width: max-content;
+
+  height: 1.2em;
+
+  margin: 0;
+
+  padding: 0;
+
+  line-height: 1.2;
+
+  overflow: hidden;
+
+  pointer-events: none;
+}
+
+/* =========================================
+   SHARED TYPOGRAPHY
+========================================= */
+
+.ctc-kinetic-contact,
+.ctc-kinetic-label-close {
+  grid-area: 1 / 1;
+
+  display: block;
+
+  width: max-content;
+
+  margin: 0;
+
+  padding: 0;
+
+  color: inherit;
+
+  font: inherit;
+
+  line-height: inherit;
+
+  letter-spacing: inherit;
+
+  white-space: nowrap;
+
+  transition: transform var(--kinetic-text-duration) var(--kinetic-text-ease);
+
+  backface-visibility: hidden;
+
+  -webkit-backface-visibility: hidden;
+
+  will-change: transform;
+}
+
+/* =========================================
+   DEFAULT WORD POSITIONS
+========================================= */
+
+.ctc-kinetic-contact {
+  transform: translate3d(0, 0, 0);
+}
+
+.ctc-kinetic-label-close {
+  transform: translate3d(0, 110%, 0);
+}
+
+/* =========================================
+   DESKTOP HOVER
+
+   Blend the current icon state towards
+   the stationary cross.
+
+   The idle timeline is NOT interrupted.
+========================================= */
+
+@media (hover: hover) and (pointer: fine) {
+  .ctc-kinetic-close:hover .ctc-kinetic-symbol {
+    --ctc-hover-mix: 1;
+
+    transition-duration: var(--kinetic-enter-duration);
+
+    transition-timing-function: var(--kinetic-enter-ease);
+  }
+
+  .ctc-kinetic-close:hover .ctc-kinetic-contact {
+    transform: translate3d(0, -110%, 0);
+  }
+
+  .ctc-kinetic-close:hover .ctc-kinetic-label-close {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* =========================================
+   HOVER EXIT
+
+   When the cursor leaves the button,
+   --ctc-hover-mix returns to zero.
+
+   The registered property transitions
+   from its CURRENT value, not from a
+   predefined animation frame.
+
+   This also handles rapid hover changes.
+========================================= */
+
+/*
+  No separate mouseleave keyframe needed.
+
+  Default:
+  --ctc-hover-mix: 0;
+
+  The transition declared on
+  .ctc-kinetic-symbol handles the exit.
+*/
+
+/* =========================================
+   KEYBOARD INTERACTION
+========================================= */
+
+.ctc-kinetic-close:focus-visible .ctc-kinetic-symbol {
+  --ctc-hover-mix: 1;
+
+  transition-duration: var(--kinetic-enter-duration);
+
+  transition-timing-function: var(--kinetic-enter-ease);
+}
+
+.ctc-kinetic-close:focus-visible .ctc-kinetic-contact {
+  transform: translate3d(0, -110%, 0);
+}
+
+.ctc-kinetic-close:focus-visible .ctc-kinetic-label-close {
+  transform: translate3d(0, 0, 0);
+}
+
+/* =========================================
+   ACTIVE / CLICK INTERACTION
+========================================= */
+
+.ctc-kinetic-close:active .ctc-kinetic-symbol {
+  --ctc-hover-mix: 1;
+}
+
+.ctc-kinetic-close:active .ctc-kinetic-contact {
+  transform: translate3d(0, -110%, 0);
+}
+
+.ctc-kinetic-close:active .ctc-kinetic-label-close {
+  transform: translate3d(0, 0, 0);
+}
+
+/* =========================================
+   FOCUS ACCESSIBILITY
+========================================= */
+
+.ctc-editorial-nav .ctc-kinetic-close:focus {
+  box-shadow: none;
+}
+
+.ctc-editorial-nav .ctc-kinetic-close:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.ctc-editorial-nav .ctc-kinetic-close:focus-visible {
+  outline: 1px solid currentColor;
+
+  outline-offset: 6px;
+}
+
+/* =========================================
+   NAVIGATION ALIGNMENT
+========================================= */
+
+.ctc-editorial-nav .ctc-nav-end {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: flex-end;
+
+  justify-self: end;
+
+  gap: 0;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1100px) {
+  .ctc-editorial-nav .ctc-kinetic-close {
+    --kinetic-font-size: 14px;
+
+    --kinetic-gap: 13px;
+
+    --kinetic-dot-size: 9px;
+
+    --kinetic-cross-size: 16px;
+  }
+}
+
+/* =========================================
+   MOBILE GEOMETRY
+========================================= */
+
+@media (max-width: 760px) {
+  .ctc-editorial-nav .ctc-kinetic-close {
+    --kinetic-font-size: 13px;
+
+    --kinetic-gap: 11px;
+
+    --kinetic-dot-size: 8px;
+
+    --kinetic-cross-size: 15px;
+  }
+}
+
+/* =========================================
+   TOUCH DEVICES
+
+   Display CLOSE permanently because
+   touch devices do not have reliable
+   hover interactions.
+========================================= */
+
+@media (hover: none), (pointer: coarse) {
+  .ctc-page:not([hidden]) .ctc-kinetic-symbol {
+    animation: none;
+
+    --ctc-hover-mix: 1;
+
+    --ctc-idle-morph: 0;
+
+    --ctc-idle-rotation: 0deg;
+
+    transition: none;
+  }
+
+  .ctc-kinetic-close .ctc-kinetic-contact {
+    transform: translate3d(0, -110%, 0);
+  }
+
+  .ctc-kinetic-close .ctc-kinetic-label-close {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* =========================================
+   PAGE TRANSITION OPTIMISATION
+
+   Pause the continuous idle cycle only
+   while the global curtain is active.
+
+   Pausing retains the current frame.
+   It does not reset the animation.
+========================================= */
+
+html:has(.ctc-transition[data-active="true"]) .ctc-kinetic-symbol {
+  animation-play-state: paused;
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .ctc-page:not([hidden]) .ctc-kinetic-symbol {
+    animation: none !important;
+
+    transition: none !important;
+
+    --ctc-idle-morph: 0;
+
+    --ctc-idle-rotation: 0deg;
+  }
+
+  .ctc-kinetic-dot,
+  .ctc-kinetic-cross,
+  .ctc-kinetic-contact,
+  .ctc-kinetic-label-close {
+    animation: none !important;
+
+    transition: none !important;
+
+    will-change: auto !important;
+  }
+}
