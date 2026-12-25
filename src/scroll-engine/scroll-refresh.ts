@@ -25,10 +25,7 @@ function executeRefresh() {
 
   if (document.visibilityState === "hidden") return;
 
-  if (document.documentElement.classList.contains("is-loading")) {
-    scheduleScrollRefresh();
-    return;
-  }
+  if (document.documentElement.classList.contains("is-loading")) return;
 
   ScrollTrigger.refresh();
 }
@@ -37,6 +34,8 @@ export function scheduleScrollRefresh(): void {
   if (typeof window === "undefined") return;
 
   if (document.visibilityState === "hidden") return;
+
+  if (document.documentElement.classList.contains("is-loading")) return;
 
   if (refreshTimer !== null) {
     window.clearTimeout(refreshTimer);
