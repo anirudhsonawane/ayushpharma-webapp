@@ -1,0 +1,271 @@
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+
+   SEND LETTER ANIMATION & THANK-YOU STAGE
+
+   All visual overrides are strictly scoped
+   to active send states so the page is
+   100% untouched while idle.
+========================================= */
+
+/* Hidden completely while idle */
+.ctc-sent-screen {
+  display: none;
+}
+
+/* Active send stage */
+.ctc-page[data-send-stage="preparing"],
+.ctc-page[data-send-stage="tilting"],
+.ctc-page[data-send-stage="launching"],
+.ctc-page[data-send-stage="sent"] {
+  --ctc-sent-bg: #08080a;
+  --ctc-sent-heading: #ffffff;
+  --ctc-sent-body: #6c6d72;
+  --ctc-sent-action: #ffffff;
+
+  --ctc-tilt-duration: 0.62s;
+  --ctc-launch-duration: 0.72s;
+  --ctc-tilt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ctc-launch-ease: cubic-bezier(0.55, 0, 0.25, 1);
+
+  background: var(--ctc-sent-bg);
+}
+
+/* Animated letter card */
+.ctc-page[data-send-stage="preparing"] .ctc-page-panel,
+.ctc-page[data-send-stage="tilting"] .ctc-page-panel,
+.ctc-page[data-send-stage="launching"] .ctc-page-panel {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: center center;
+  border-radius: 0;
+  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  will-change: transform, border-radius;
+}
+
+/* Phase 1 — Tilt & scale back like a physical letter */
+.ctc-page[data-send-stage="tilting"] .ctc-page-panel {
+  border-radius: 16px;
+  transform: translate3d(0, 1.5vh, 0) scale(0.8) rotate(-2.4deg);
+  box-shadow: 0 36px 90px rgba(0, 0, 0, 0.55);
+  transition:
+    transform var(--ctc-tilt-duration) var(--ctc-tilt-ease),
+    border-radius var(--ctc-tilt-duration) var(--ctc-tilt-ease),
+    box-shadow var(--ctc-tilt-duration) var(--ctc-tilt-ease);
+}
+
+/* Phase 2 — Straighten & launch upward off screen */
+.ctc-page[data-send-stage="launching"] .ctc-page-panel {
+  border-radius: 16px;
+  transform: translate3d(0, -118vh, 0) scale(0.72) rotate(0deg);
+  box-shadow: 0 36px 90px rgba(0, 0, 0, 0.55);
+  transition:
+    transform var(--ctc-launch-duration) var(--ctc-launch-ease),
+    border-radius 0.3s ease;
+}
+
+/* Phase 3 — Card parked off screen */
+.ctc-page[data-send-stage="sent"] .ctc-page-panel {
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, -118vh, 0) scale(0.72);
+}
+
+/* =========================================
+   THANK-YOU SCREEN (UNDERNEATH THE CARD)
+========================================= */
+
+.ctc-page[data-send-stage="preparing"] .ctc-sent-screen,
+.ctc-page[data-send-stage="tilting"] .ctc-sent-screen,
+.ctc-page[data-send-stage="launching"] .ctc-sent-screen,
+.ctc-page[data-send-stage="sent"] .ctc-sent-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+
+  display: grid;
+  place-items: center;
+
+  padding: clamp(28px, 6vw, 80px);
+  background: var(--ctc-sent-bg);
+  color: var(--ctc-sent-heading);
+  text-align: center;
+
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Revealed cleanly as the card lifts off */
+.ctc-page[data-send-stage="launching"] .ctc-sent-screen,
+.ctc-page[data-send-stage="sent"] .ctc-sent-screen {
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+
+.ctc-page[data-send-stage="sent"] .ctc-sent-screen {
+  z-index: 3;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.ctc-sent-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.2vh, 14px);
+  max-width: min(760px, 92vw);
+}
+
+.ctc-sent-greeting,
+.ctc-sent-message,
+.ctc-sent-signoff {
+  margin: 0;
+  font-family: var(--ctc-body-font);
+  font-size: clamp(24px, 2.95vw, 48px);
+  font-weight: 400;
+  line-height: 1.16;
+  letter-spacing: -0.04em;
+}
+
+.ctc-sent-greeting {
+  color: var(--ctc-sent-heading);
+}
+
+.ctc-sent-message {
+  color: var(--ctc-sent-body);
+}
+
+.ctc-sent-signoff {
+  margin-top: clamp(10px, 1.6vh, 22px);
+  color: var(--ctc-sent-heading);
+}
+
+/* =========================================
+   CURSOR-FOLLOWING ● GO TO HOMEPAGE
+========================================= */
+
+.ctc-sent-follow {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ctc-page[data-send-stage="sent"] .ctc-sent-follow {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 4;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    color: var(--ctc-sent-action);
+    font-family: var(--ctc-body-font);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(-999px, -999px, 0);
+    transition: opacity 0.25s ease;
+    will-change: transform, opacity;
+  }
+
+  .ctc-page[data-send-stage="sent"] .ctc-sent-follow[data-visible="true"] {
+    opacity: 1;
+  }
+}
+
+.ctc-sent-follow-dot {
+  display: block;
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Static accessible button for keyboard focus & touch devices */
+.ctc-sent-home-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: clamp(28px, 5vh, 44px);
+  padding: 10px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ctc-sent-action);
+  font-family: var(--ctc-body-font);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* On desktop mouse devices, show it only when keyboard-focused */
+@media (hover: hover) and (pointer: fine) {
+  .ctc-sent-home-button {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ctc-sent-home-button:focus-visible {
+    position: static;
+    width: auto;
+    height: auto;
+    margin-top: clamp(28px, 5vh, 44px);
+    padding: 10px 14px;
+    overflow: visible;
+    clip-path: none;
+    outline: 1px solid #ffffff;
+    outline-offset: 4px;
+  }
+}
+
+/* Mobile typography scaling */
+@media (max-width: 760px) {
+  .ctc-sent-greeting,
+  .ctc-sent-message,
+  .ctc-sent-signoff {
+    font-size: clamp(21px, 5.8vw, 30px);
+    line-height: 1.24;
+    letter-spacing: -0.03em;
+  }
+
+  .ctc-page[data-send-stage="tilting"] .ctc-page-panel {
+    transform: translate3d(0, 1vh, 0) scale(0.86) rotate(-1.8deg);
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .ctc-page[data-send-stage="tilting"] .ctc-page-panel,
+  .ctc-page[data-send-stage="launching"] .ctc-page-panel {
+    transition: none !important;
+    transform: none !important;
+    border-radius: 0 !important;
+  }
+
+  .ctc-page[data-send-stage="sent"] .ctc-sent-screen,
+  .ctc-page[data-send-stage="sent"] .ctc-sent-follow {
+    transition: none !important;
+  }
+}

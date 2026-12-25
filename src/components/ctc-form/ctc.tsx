@@ -4,9 +4,12 @@ import {
   useState,
   type FormEvent,
   type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 
 import { createPortal, flushSync } from "react-dom";
+
+import { initializeLandingMotion } from "../landing-pg/landing-motion";
 
 import {
   playContactRouteTransition,
@@ -18,6 +21,7 @@ import {
 import "./ctcStyle.css";
 import "./ctc-close-motion.css";
 import "./ctc-validation-motion.css";
+import "./ctc-send-motion.css";
 
 /* =========================================
    AYUSH PHARMA & ENGINEERING
@@ -56,6 +60,11 @@ const HISTORY_KEY = "__ayushContactSession";
 const VALIDATION_HOLD_MS = 1450;
 const VALIDATION_CLOSE_MS = 600;
 
+const SEND_TILT_HOLD_MS = 680;
+const SEND_LAUNCH_MS = 740;
+
+const INTRO_REPLAY_FALLBACK_MS = 10000;
+
 const EMAIL_IN_TEXT_REGEX = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
 
 const SESSION_ID = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -63,6 +72,10 @@ const SESSION_ID = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 type InputMode = "pointer" | "keyboard";
 
 type ValidationStage = "closed" | "opening" | "open" | "closing";
+
+type SendStage = "idle" | "preparing" | "tilting" | "launching" | "sent";
+
+type LandingMotionController = ReturnType<typeof initializeLandingMotion>;
 
 interface ContactNavigationDetail {
   trigger?: HTMLElement;
@@ -374,9 +387,17 @@ export default function ContactCTA() {
 
   const originRef = useRef<HTMLElement | null>(null);
 
+  const sentFollowRef = useRef<HTMLDivElement>(null);
+
+  const sentHomeButtonRef = useRef<HTMLButtonElement>(null);
+
   const timelineRef = useRef<ReturnType<
     typeof playContactRouteTransition
   > | null>(null);
+
+  const introReplayMotionRef = useRef<LandingMotionController | null>(null);
+
+  const introReplayFallbackRef = useRef<number | null>(null);
 
   const visibleRouteRef = useRef(isContactRoute());
 
@@ -393,6 +414,20 @@ export default function ContactCTA() {
   const validationHoldTimerRef = useRef<number | null>(null);
 
   const validationCloseTimerRef = useRef<number | null>(null);
+
+  const sendStageRef = useRef<SendStage>("idle");
+
+  const sendFrameRef = useRef<number | null>(null);
+
+  const sendTiltTimerRef = useRef<number | null>(null);
+
+  const sendLaunchTimerRef = useRef<number | null>(null);
+
+  const followPosRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
+
+  const followVisibleRef = useRef(false);
+
+  const followRafRef = useRef<number | null>(null);
 
   const [isOpen, setIsOpen] = useState(isContactRoute);
 
@@ -411,6 +446,8 @@ export default function ContactCTA() {
 
   const [validationLabel, setValidationLabel] = useState("REQUIRED FIELD");
 
+  const [sendStage, setSendStage] = useState<SendStage>("idle");
+
   const [invalidFields, setInvalidFields] = useState<InvalidFieldsState>({
     message: false,
     email: false,
@@ -422,6 +459,109 @@ export default function ContactCTA() {
   ======================================= */
 
   useMonumentalTypography(pageElement, isOpen);
+
+  /* =======================================
+     HOMEPAGE PRELOADER REPLAY
+  ======================================= */
+
+  function finishIntroReplay(announce = true) {
+    const motion = introReplayMotionRef.current;
+
+    if (!motion) {
+      return;
+    }
+
+    introReplayMotionRef.current = null;
+
+    if (introReplayFallbackRef.current !== null) {
+      window.clearTimeout(introReplayFallbackRef.current);
+      introReplayFallbackRef.current = null;
+    }
+
+    try {
+      motion.dispose();
+    } catch (error) {
+      console.warn("Preloader replay cleanup:", error);
+    }
+
+    document.documentElement.classList.remove("is-loading", "is-kinetic-ready");
+
+    if (announce) {
+      window.dispatchEvent(new CustomEvent("intro:complete"));
+      restoreRouteFocus(false);
+    }
+  }
+
+  function returnHomeWithPreloader() {
+    if (
+      busyRef.current ||
+      historyPendingRef.current ||
+      introReplayMotionRef.current
+    ) {
+      return;
+    }
+
+    const wasSent = sendStageRef.current !== "idle";
+
+    /* Update URL to / without triggering popstate curtain */
+
+    const state = getHistoryState();
+    delete state[HISTORY_KEY];
+    window.history.replaceState(state, "", HOME_ROUTE);
+
+    visibleRouteRef.current = false;
+    document.title = HOME_TITLE;
+
+    /* Reset scroll so wordmark FLIP coordinates match homepage */
+
+    window.scrollTo({ top: 0, behavior: "auto" });
+
+    const html = document.documentElement;
+    const loader = document.getElementById("preloader");
+    const landingPage = document.querySelector<HTMLElement>(".landing-page");
+
+    if (loader) {
+      loader.hidden = true;
+    }
+
+    /* Switch straight from contact page to homepage preloader */
+
+    flushSync(() => {
+      setIsOpen(false);
+      setPrivacyOpen(false);
+      resetValidationImmediately();
+      resetSendImmediately(wasSent);
+    });
+
+    lockHomepage(false);
+    lockContactPage(true);
+
+    if (!landingPage || prefersRouteReducedMotion()) {
+      restoreRouteFocus(false);
+      return;
+    }
+
+    html.classList.add("is-loading", "is-kinetic-ready");
+
+    try {
+      const motion = initializeLandingMotion(landingPage, () => {
+        finishIntroReplay(true);
+      });
+
+      introReplayMotionRef.current = motion;
+
+      introReplayFallbackRef.current = window.setTimeout(() => {
+        finishIntroReplay(true);
+      }, INTRO_REPLAY_FALLBACK_MS);
+
+      motion.play();
+    } catch (error) {
+      console.error("Homepage preloader replay failed:", error);
+      html.classList.remove("is-loading", "is-kinetic-ready");
+      introReplayMotionRef.current = null;
+      restoreRouteFocus(false);
+    }
+  }
 
   /* =======================================
      VALIDATION STAGE CONTROLLER
@@ -531,6 +671,168 @@ export default function ContactCTA() {
   }
 
   /* =======================================
+     SEND ANIMATION CONTROLLER
+  ======================================= */
+
+  function setCurrentSendStage(next: SendStage) {
+    sendStageRef.current = next;
+    setSendStage(next);
+  }
+
+  function stopFollowAnimation() {
+    if (followRafRef.current !== null) {
+      cancelAnimationFrame(followRafRef.current);
+      followRafRef.current = null;
+    }
+  }
+
+  function hideSentFollower() {
+    followVisibleRef.current = false;
+    stopFollowAnimation();
+
+    if (sentFollowRef.current) {
+      sentFollowRef.current.dataset.visible = "false";
+    }
+  }
+
+  function clearSendTimers() {
+    if (sendFrameRef.current !== null) {
+      cancelAnimationFrame(sendFrameRef.current);
+      sendFrameRef.current = null;
+    }
+
+    if (sendTiltTimerRef.current !== null) {
+      window.clearTimeout(sendTiltTimerRef.current);
+      sendTiltTimerRef.current = null;
+    }
+
+    if (sendLaunchTimerRef.current !== null) {
+      window.clearTimeout(sendLaunchTimerRef.current);
+      sendLaunchTimerRef.current = null;
+    }
+
+    hideSentFollower();
+  }
+
+  function resetSendImmediately(clearForm = false) {
+    clearSendTimers();
+    setCurrentSendStage("idle");
+
+    if (clearForm) {
+      setMessage("");
+      setAcceptedPrivacy(false);
+      setStatus("");
+    }
+  }
+
+  function startSendAnimation() {
+    resetValidationImmediately();
+    clearSendTimers();
+    setPrivacyOpen(false);
+    setStatus("");
+
+    if (prefersRouteReducedMotion()) {
+      setCurrentSendStage("sent");
+      sentHomeButtonRef.current?.focus({ preventScroll: true });
+      return;
+    }
+
+    setCurrentSendStage("preparing");
+
+    sendFrameRef.current = requestAnimationFrame(() => {
+      sendFrameRef.current = null;
+      setCurrentSendStage("tilting");
+
+      sendTiltTimerRef.current = window.setTimeout(() => {
+        sendTiltTimerRef.current = null;
+        setCurrentSendStage("launching");
+
+        sendLaunchTimerRef.current = window.setTimeout(() => {
+          sendLaunchTimerRef.current = null;
+          setCurrentSendStage("sent");
+        }, SEND_LAUNCH_MS);
+      }, SEND_TILT_HOLD_MS);
+    });
+  }
+
+  function handleSentPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    if (sendStageRef.current !== "sent" || event.pointerType !== "mouse") {
+      return;
+    }
+
+    const follower = sentFollowRef.current;
+
+    if (!follower) {
+      return;
+    }
+
+    const width = follower.offsetWidth || 168;
+    const height = follower.offsetHeight || 20;
+    const offsetX = 16;
+    const offsetY = 14;
+    const margin = 16;
+
+    const rawX = event.clientX + offsetX;
+    const rawY = event.clientY + offsetY;
+
+    const clampedX = Math.max(
+      margin,
+      Math.min(rawX, window.innerWidth - width - margin),
+    );
+    const clampedY = Math.max(
+      margin,
+      Math.min(rawY, window.innerHeight - height - margin),
+    );
+
+    const pos = followPosRef.current;
+    pos.targetX = clampedX;
+    pos.targetY = clampedY;
+
+    if (!followVisibleRef.current) {
+      pos.x = clampedX;
+      pos.y = clampedY;
+      follower.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+      follower.dataset.visible = "true";
+      followVisibleRef.current = true;
+      return;
+    }
+
+    if (followRafRef.current !== null) {
+      return;
+    }
+
+    const step = () => {
+      followRafRef.current = null;
+
+      if (!followVisibleRef.current || !sentFollowRef.current) {
+        return;
+      }
+
+      const current = followPosRef.current;
+      current.x += (current.targetX - current.x) * 0.22;
+      current.y += (current.targetY - current.y) * 0.22;
+
+      const distance = Math.hypot(
+        current.targetX - current.x,
+        current.targetY - current.y,
+      );
+
+      if (distance < 0.25) {
+        current.x = current.targetX;
+        current.y = current.targetY;
+      }
+
+      sentFollowRef.current.style.transform = `translate3d(${current.x}px, ${current.y}px, 0)`;
+
+      if (distance >= 0.25) {
+        followRafRef.current = requestAnimationFrame(step);
+      }
+    };
+
+    followRafRef.current = requestAnimationFrame(step);
+  }
+
+  /* =======================================
      INPUT MODE
   ======================================= */
 
@@ -609,6 +911,8 @@ export default function ContactCTA() {
   function exchangePage(contact: boolean) {
     visibleRouteRef.current = contact;
 
+    const wasSent = sendStageRef.current !== "idle";
+
     flushSync(() => {
       setIsOpen(contact);
 
@@ -619,6 +923,7 @@ export default function ContactCTA() {
       }
 
       resetValidationImmediately();
+      resetSendImmediately(!contact && wasSent);
     });
 
     document.title = contact ? CONTACT_TITLE : HOME_TITLE;
@@ -707,7 +1012,12 @@ export default function ContactCTA() {
   ======================================= */
 
   function navigateToContact(trigger: HTMLElement | null, mode: InputMode) {
-    if (busyRef.current || historyPendingRef.current || isContactRoute()) {
+    if (
+      busyRef.current ||
+      historyPendingRef.current ||
+      introReplayMotionRef.current ||
+      isContactRoute()
+    ) {
       return;
     }
 
@@ -739,9 +1049,8 @@ export default function ContactCTA() {
   /* =======================================
      CLOSE CONTACT
 
-     Triggered by the HOME link,
-     CONTACT → CLOSE kinetic button,
-     or Escape key.
+     Triggered by the CONTACT → CLOSE
+     kinetic button or Escape key.
 
      Existing upward editorial curtain
      animation remains unchanged.
@@ -833,7 +1142,29 @@ export default function ContactCTA() {
         setInputMode("keyboard");
       }
 
-      if (event.key === "Escape" && isContactRoute() && !busyRef.current) {
+      if (introReplayMotionRef.current && event.key === "Escape") {
+        event.preventDefault();
+        finishIntroReplay(true);
+        return;
+      }
+
+      if (!isContactRoute() || busyRef.current) {
+        return;
+      }
+
+      if (sendStageRef.current === "sent") {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          returnHomeWithPreloader();
+        }
+        return;
+      }
+
+      if (sendStageRef.current !== "idle") {
+        return;
+      }
+
+      if (event.key === "Escape") {
         event.preventDefault();
 
         if (
@@ -898,6 +1229,10 @@ export default function ContactCTA() {
 
       clearValidationTimers();
 
+      clearSendTimers();
+
+      finishIntroReplay(false);
+
       timelineRef.current?.kill();
 
       timelineRef.current = null;
@@ -921,12 +1256,19 @@ export default function ContactCTA() {
   /* =======================================
      LETTER SUBMISSION
 
-     Existing mailto workflow.
-     No backend service required.
+     Validates message, email and privacy.
+     Plays tilt → launch → thank-you stage.
+
+     Next step: wire real message delivery
+     (e.g. Vercel /api/contact endpoint).
   ======================================= */
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (sendStageRef.current !== "idle") {
+      return;
+    }
 
     const enquiry = message.trim();
     const missingMessage = enquiry.length === 0;
@@ -938,20 +1280,19 @@ export default function ContactCTA() {
       return;
     }
 
-    resetValidationImmediately();
+    startSendAnimation();
 
-    const subject = "Project enquiry — Ayush Pharma & Engineering";
-
-    const body = ["Dear Ayush Pharma & Engineering,", "", enquiry].join("\n");
-
-    const mailto =
-      `mailto:${CONTACT_EMAIL}` +
-      `?subject=${encodeURIComponent(subject)}` +
-      `&body=${encodeURIComponent(body)}`;
-
-    setStatus("Your enquiry is ready to send in your email application.");
-
-    window.location.href = mailto;
+    /*
+     * Mailto is temporarily paused so the OS email client
+     * doesn't steal focus during the send animation preview.
+     * In the next step, replace this with your backend delivery call.
+     */
+    // const subject = "Project enquiry — Ayush Pharma & Engineering";
+    // const body = ["Dear Ayush Pharma & Engineering,", "", enquiry].join("\n");
+    // window.location.href =
+    //   `mailto:${CONTACT_EMAIL}` +
+    //   `?subject=${encodeURIComponent(subject)}` +
+    //   `&body=${encodeURIComponent(body)}`;
   }
 
   return (
@@ -990,9 +1331,13 @@ export default function ContactCTA() {
             className="ctc-page"
             aria-label="Let's Talk — Contact Ayush Pharma"
             data-validation-stage={validationStage}
+            data-send-stage={sendStage}
             hidden={!isOpen}
             onClick={() => {
-              if (validationStageRef.current === "open") {
+              if (
+                sendStageRef.current === "idle" &&
+                validationStageRef.current === "open"
+              ) {
                 beginClosingValidation();
               }
             }}
@@ -1067,16 +1412,16 @@ export default function ContactCTA() {
                   {/* =======================
                       EDITORIAL NAVIGATION
 
-                      New kinetic close button.
-
-                      ● CONTACT → × CLOSE
+                      HOME replays the homepage preloader.
+                      ● CONTACT → × CLOSE keeps the
+                      existing close curtain transition.
                   ======================= */}
 
                   <header className="ctc-editorial-nav">
                     <button
                       type="button"
                       className="ctc-home-link"
-                      onClick={closeContact}
+                      onClick={returnHomeWithPreloader}
                     >
                       HOME
                     </button>
@@ -1272,6 +1617,60 @@ export default function ContactCTA() {
             >
               <span className="ctc-validation-dot" aria-hidden="true" />
               <span>{validationLabel}</span>
+            </div>
+
+            {/* ===========================
+                THANK-YOU SENT STAGE
+            =========================== */}
+
+            <div
+              className="ctc-sent-screen"
+              role="status"
+              aria-live="polite"
+              aria-hidden={sendStage !== "launching" && sendStage !== "sent"}
+              onPointerMove={handleSentPointerMove}
+              onPointerLeave={hideSentFollower}
+              onClick={() => {
+                if (sendStageRef.current === "sent") {
+                  returnHomeWithPreloader();
+                }
+              }}
+            >
+              <div className="ctc-sent-content">
+                <p className="ctc-sent-greeting">Thank you.</p>
+
+                <p className="ctc-sent-message">
+                  We appreciate you reaching out to us! We will read your
+                  enquiry and get back to you as soon as possible.
+                </p>
+
+                <p className="ctc-sent-signoff">
+                  Ayush Pharma &amp; Engineering
+                </p>
+
+                <button
+                  ref={sentHomeButtonRef}
+                  type="button"
+                  className="ctc-sent-home-button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    returnHomeWithPreloader();
+                  }}
+                >
+                  <span className="ctc-sent-follow-dot" aria-hidden="true" />
+                  <span>GO TO HOMEPAGE</span>
+                </button>
+              </div>
+
+              <div
+                ref={sentFollowRef}
+                className="ctc-sent-follow"
+                data-visible="false"
+                aria-hidden="true"
+              >
+                <span className="ctc-sent-follow-dot" />
+                <span>GO TO HOMEPAGE</span>
+              </div>
             </div>
           </section>
 
