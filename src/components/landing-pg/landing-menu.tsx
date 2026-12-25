@@ -106,7 +106,36 @@ export function LandingMenu({ navigation }: LandingMenuProps) {
               key={item.label}
               href={item.href}
               className="ape-menu-link"
-              onClick={() => closeMenu(true)}
+              onClick={(event) => {
+                closeMenu(true);
+                if (
+                  event.defaultPrevented ||
+                  event.button !== 0 ||
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey
+                ) {
+                  return;
+                }
+                const eventName =
+                  item.href === "/about"
+                    ? "ayush:open-about"
+                    : item.href === "/contact"
+                      ? "ayush:open-contact"
+                      : null;
+                if (!eventName) return;
+                const req = new CustomEvent(eventName, {
+                  cancelable: true,
+                  detail: {
+                    trigger: event.currentTarget,
+                    inputMode: event.detail === 0 ? "keyboard" : "pointer",
+                  },
+                });
+                if (!window.dispatchEvent(req)) {
+                  event.preventDefault();
+                }
+              }}
               style={{
                 transitionDelay: menuOpen ? `${80 + index * 65}ms` : "0ms",
               }}

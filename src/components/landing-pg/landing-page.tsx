@@ -2,6 +2,7 @@ import {
   useLayoutEffect,
   useRef,
   type FocusEvent,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent,
 } from "react";
 
@@ -31,7 +32,7 @@ import "./navbar/navbar-hover.css";
 const navigation = [
   {
     label: "about",
-    href: "#about",
+    href: "/about",
   },
   {
     label: "services",
@@ -43,9 +44,46 @@ const navigation = [
   },
   {
     label: "contact us",
-    href: "#contact",
+    href: "/contact",
   },
 ];
+
+function handleRouteClick(
+  event: ReactMouseEvent<HTMLAnchorElement>,
+  href: string,
+) {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return;
+  }
+
+  const eventName =
+    href === "/about"
+      ? "ayush:open-about"
+      : href === "/contact"
+        ? "ayush:open-contact"
+        : null;
+
+  if (!eventName) return;
+
+  const request = new CustomEvent(eventName, {
+    cancelable: true,
+    detail: {
+      trigger: event.currentTarget,
+      inputMode: event.detail === 0 ? "keyboard" : "pointer",
+    },
+  });
+
+  if (!window.dispatchEvent(request)) {
+    event.preventDefault();
+  }
+}
 
 /* =========================================
    NAVBAR HOVER MOTION CONFIGURATION
@@ -333,6 +371,9 @@ function KineticNavLink({ label, href }: KineticNavLinkProps) {
       href={href}
       className="landing-nav-link landing-nav-kinetic"
       aria-label={label}
+      onClick={(event: ReactMouseEvent<HTMLAnchorElement>) =>
+        handleRouteClick(event, href)
+      }
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
       onFocus={handleFocus}
