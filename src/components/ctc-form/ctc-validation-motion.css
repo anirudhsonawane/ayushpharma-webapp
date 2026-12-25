@@ -1,0 +1,170 @@
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+
+   REQUIRED FIELD VALIDATION EXPERIENCE
+
+   All visual overrides are strictly scoped
+   to active validation states so the page
+   is 100% untouched while idle.
+========================================= */
+
+/* Hidden completely while idle */
+.ctc-validation-banner {
+  display: none;
+}
+
+/* Active animation stage */
+.ctc-page[data-validation-stage="opening"],
+.ctc-page[data-validation-stage="open"],
+.ctc-page[data-validation-stage="closing"] {
+  --ctc-stage-bg: #050507;
+  --ctc-error-color: #e6a700;
+  --ctc-error-banner-color: #f5b800;
+
+  --ctc-invalid-scale: 0.86;
+  --ctc-invalid-shift-y: -4vh;
+  --ctc-invalid-radius: 16px;
+
+  --ctc-zoom-out-duration: 0.52s;
+  --ctc-zoom-in-duration: 0.56s;
+  --ctc-zoom-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  background: var(--ctc-stage-bg);
+}
+
+/* Animated panel only while validating */
+.ctc-page[data-validation-stage="opening"] .ctc-page-panel,
+.ctc-page[data-validation-stage="open"] .ctc-page-panel,
+.ctc-page[data-validation-stage="closing"] .ctc-page-panel {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  overflow: hidden;
+  transform-origin: center center;
+  border-radius: 0;
+  transform: translate3d(0, 0, 0) scale(1);
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  transition:
+    transform var(--ctc-zoom-in-duration) var(--ctc-zoom-ease),
+    border-radius var(--ctc-zoom-in-duration) var(--ctc-zoom-ease),
+    box-shadow var(--ctc-zoom-in-duration) var(--ctc-zoom-ease);
+  will-change: transform, border-radius;
+}
+
+/* Zoomed-out card state */
+.ctc-page[data-validation-stage="open"] .ctc-page-panel {
+  border-radius: var(--ctc-invalid-radius);
+  transform: translate3d(0, var(--ctc-invalid-shift-y), 0)
+    scale(var(--ctc-invalid-scale));
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.45);
+  transition-duration: var(--ctc-zoom-out-duration);
+  cursor: pointer;
+}
+
+/* Block clicks on inner controls while card is zoomed out */
+.ctc-page[data-validation-stage="open"] .ctc-contact-layout {
+  pointer-events: none;
+}
+
+/* Highlight only missing required fields */
+.ctc-letter-form .ctc-letter-textarea[data-invalid="true"]::placeholder {
+  color: var(--ctc-error-color, #e6a700);
+}
+
+.ctc-privacy-control[data-invalid="true"] {
+  color: var(--ctc-error-color, #e6a700);
+}
+
+.ctc-privacy-control[data-invalid="true"] .ctc-privacy-checkbox input {
+  color: var(--ctc-error-color, #e6a700);
+  border-color: var(--ctc-error-color, #e6a700);
+}
+
+/* Bottom stage notice: ● REQUIRED FIELD */
+.ctc-page[data-validation-stage="opening"] .ctc-validation-banner,
+.ctc-page[data-validation-stage="open"] .ctc-validation-banner,
+.ctc-page[data-validation-stage="closing"] .ctc-validation-banner {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(18px, 3.6vh, 42px);
+  z-index: 2;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  margin: 0;
+  padding: 0;
+
+  color: var(--ctc-error-banner-color);
+  font-family: var(--ctc-body-font);
+  font-size: clamp(11px, 0.85vw, 13px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-50%, 10px, 0);
+  transition:
+    opacity 0.28s ease,
+    transform 0.42s var(--ctc-zoom-ease);
+}
+
+.ctc-validation-dot {
+  display: block;
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ctc-page[data-validation-stage="open"] .ctc-validation-banner {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+  transition-delay: 0.08s;
+}
+
+/* Mobile tuning */
+@media (max-width: 760px) {
+  .ctc-page[data-validation-stage="opening"],
+  .ctc-page[data-validation-stage="open"],
+  .ctc-page[data-validation-stage="closing"] {
+    --ctc-invalid-scale: 0.9;
+    --ctc-invalid-shift-y: -3.2vh;
+    --ctc-invalid-radius: 12px;
+  }
+
+  .ctc-page[data-validation-stage="opening"] .ctc-validation-banner,
+  .ctc-page[data-validation-stage="open"] .ctc-validation-banner,
+  .ctc-page[data-validation-stage="closing"] .ctc-validation-banner {
+    bottom: max(18px, env(safe-area-inset-bottom, 0px));
+    font-size: 11px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .ctc-page[data-validation-stage="open"] .ctc-page-panel {
+    transform: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .ctc-page[data-validation-stage="open"] .ctc-contact-layout {
+    pointer-events: auto;
+  }
+
+  .ctc-page[data-validation-stage="opening"] .ctc-validation-banner,
+  .ctc-page[data-validation-stage="open"] .ctc-validation-banner,
+  .ctc-page[data-validation-stage="closing"] .ctc-validation-banner {
+    bottom: 24px;
+    padding: 10px 16px;
+    background: var(--ctc-stage-bg);
+    border-radius: 999px;
+    transform: translate3d(-50%, 0, 0);
+  }
+}

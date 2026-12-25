@@ -17,6 +17,7 @@ import {
 
 import "./ctcStyle.css";
 import "./ctc-close-motion.css";
+import "./ctc-validation-motion.css";
 
 /* =========================================
    AYUSH PHARMA & ENGINEERING
@@ -52,13 +53,23 @@ const CONTACT_NAVIGATION_EVENT = "ayush:open-contact";
 
 const HISTORY_KEY = "__ayushContactSession";
 
+const VALIDATION_HOLD_MS = 1450;
+const VALIDATION_CLOSE_MS = 600;
+
 const SESSION_ID = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 type InputMode = "pointer" | "keyboard";
 
+type ValidationStage = "closed" | "opening" | "open" | "closing";
+
 interface ContactNavigationDetail {
   trigger?: HTMLElement;
   inputMode?: InputMode;
+}
+
+interface InvalidFieldsState {
+  message: boolean;
+  privacy: boolean;
 }
 
 /* =========================================
@@ -368,6 +379,14 @@ export default function ContactCTA() {
 
   const inputModeRef = useRef<InputMode>("keyboard");
 
+  const validationStageRef = useRef<ValidationStage>("closed");
+
+  const validationFrameRef = useRef<number | null>(null);
+
+  const validationHoldTimerRef = useRef<number | null>(null);
+
+  const validationCloseTimerRef = useRef<number | null>(null);
+
   const [isOpen, setIsOpen] = useState(isContactRoute);
 
   const [pageElement, setPageElement] = useState<HTMLElement | null>(null);
@@ -380,11 +399,113 @@ export default function ContactCTA() {
 
   const [status, setStatus] = useState("");
 
+  const [validationStage, setValidationStage] =
+    useState<ValidationStage>("closed");
+
+  const [invalidFields, setInvalidFields] = useState<InvalidFieldsState>({
+    message: false,
+    privacy: false,
+  });
+
   /* =======================================
      SOIREN TYPOGRAPHY FITTING
   ======================================= */
 
   useMonumentalTypography(pageElement, isOpen);
+
+  /* =======================================
+     VALIDATION STAGE CONTROLLER
+  ======================================= */
+
+  function setStage(next: ValidationStage) {
+    validationStageRef.current = next;
+    setValidationStage(next);
+  }
+
+  function clearValidationTimers() {
+    if (validationFrameRef.current !== null) {
+      cancelAnimationFrame(validationFrameRef.current);
+      validationFrameRef.current = null;
+    }
+
+    if (validationHoldTimerRef.current !== null) {
+      window.clearTimeout(validationHoldTimerRef.current);
+      validationHoldTimerRef.current = null;
+    }
+
+    if (validationCloseTimerRef.current !== null) {
+      window.clearTimeout(validationCloseTimerRef.current);
+      validationCloseTimerRef.current = null;
+    }
+  }
+
+  function resetValidationImmediately() {
+    clearValidationTimers();
+    setStage("closed");
+    setInvalidFields({
+      message: false,
+      privacy: false,
+    });
+  }
+
+  function beginClosingValidation() {
+    clearValidationTimers();
+
+    if (validationStageRef.current === "closed") {
+      setInvalidFields({
+        message: false,
+        privacy: false,
+      });
+      return;
+    }
+
+    setStage("closing");
+
+    validationCloseTimerRef.current = window.setTimeout(() => {
+      validationCloseTimerRef.current = null;
+      setStage("closed");
+      setInvalidFields({
+        message: false,
+        privacy: false,
+      });
+    }, VALIDATION_CLOSE_MS);
+  }
+
+  function triggerValidationFeedback(
+    missingMessage: boolean,
+    missingPrivacy: boolean,
+  ) {
+    clearValidationTimers();
+    setStatus("");
+    setPrivacyOpen(false);
+
+    setInvalidFields({
+      message: missingMessage,
+      privacy: missingPrivacy,
+    });
+
+    const scheduleHold = () => {
+      validationHoldTimerRef.current = window.setTimeout(() => {
+        validationHoldTimerRef.current = null;
+        beginClosingValidation();
+      }, VALIDATION_HOLD_MS);
+    };
+
+    if (validationStageRef.current === "closed") {
+      setStage("opening");
+
+      validationFrameRef.current = requestAnimationFrame(() => {
+        validationFrameRef.current = null;
+        setStage("open");
+        scheduleHold();
+      });
+
+      return;
+    }
+
+    setStage("open");
+    scheduleHold();
+  }
 
   /* =======================================
      INPUT MODE
@@ -473,6 +594,8 @@ export default function ContactCTA() {
       if (contact) {
         setStatus("");
       }
+
+      resetValidationImmediately();
     });
 
     document.title = contact ? CONTACT_TITLE : HOME_TITLE;
@@ -690,6 +813,14 @@ export default function ContactCTA() {
       if (event.key === "Escape" && isContactRoute() && !busyRef.current) {
         event.preventDefault();
 
+        if (
+          validationStageRef.current === "opening" ||
+          validationStageRef.current === "open"
+        ) {
+          beginClosingValidation();
+          return;
+        }
+
         closeContact();
       }
     }
@@ -742,6 +873,8 @@ export default function ContactCTA() {
 
       window.removeEventListener("popstate", handlePopState);
 
+      clearValidationTimers();
+
       timelineRef.current?.kill();
 
       timelineRef.current = null;
@@ -773,20 +906,15 @@ export default function ContactCTA() {
     event.preventDefault();
 
     const enquiry = message.trim();
+    const missingMessage = enquiry.length === 0;
+    const missingPrivacy = !acceptedPrivacy;
 
-    if (!enquiry) {
-      setStatus("Please write your enquiry.");
-
-      messageRef.current?.focus();
-
+    if (missingMessage || missingPrivacy) {
+      triggerValidationFeedback(missingMessage, missingPrivacy);
       return;
     }
 
-    if (!acceptedPrivacy) {
-      setStatus("Please accept the privacy notice before continuing.");
-
-      return;
-    }
+    resetValidationImmediately();
 
     const subject = "Project enquiry — Ayush Pharma & Engineering";
 
@@ -837,7 +965,13 @@ export default function ContactCTA() {
             id="ayush-contact-page"
             className="ctc-page"
             aria-label="Let's Talk — Contact Ayush Pharma"
+            data-validation-stage={validationStage}
             hidden={!isOpen}
+            onClick={() => {
+              if (validationStageRef.current === "open") {
+                beginClosingValidation();
+              }
+            }}
           >
             <div ref={panelRef} className="ctc-page-panel" data-native-scroll>
               <div className="ctc-contact-layout">
@@ -936,7 +1070,11 @@ export default function ContactCTA() {
                       LETTER-STYLE ENQUIRY
                   ======================= */}
 
-                  <form className="ctc-letter-form" onSubmit={handleSubmit}>
+                  <form
+                    className="ctc-letter-form"
+                    onSubmit={handleSubmit}
+                    noValidate
+                  >
                     <div className="ctc-letter-content">
                       <h2
                         ref={headingRef}
@@ -952,14 +1090,30 @@ export default function ContactCTA() {
                         className="ctc-letter-textarea"
                         name="enquiry"
                         aria-label="Your name, email, company and project requirements"
+                        aria-invalid={invalidFields.message || undefined}
+                        data-invalid={
+                          invalidFields.message ? "true" : undefined
+                        }
                         placeholder={
                           "Drop us a line with your name, email, company and requirements.\nWe look forward to hearing from you and exploring how we can work together."
                         }
                         value={message}
                         onChange={(event) => {
-                          setMessage(event.target.value);
+                          const nextValue = event.target.value;
+
+                          setMessage(nextValue);
 
                           setStatus("");
+
+                          if (
+                            invalidFields.message &&
+                            nextValue.trim().length > 0
+                          ) {
+                            setInvalidFields((prev) => ({
+                              ...prev,
+                              message: false,
+                            }));
+                          }
                         }}
                         spellCheck
                         required
@@ -975,16 +1129,31 @@ export default function ContactCTA() {
                       <div className="ctc-privacy-area">
                         {/* Circular privacy checkbox */}
 
-                        <div className="ctc-privacy-control">
+                        <div
+                          className="ctc-privacy-control"
+                          data-invalid={
+                            invalidFields.privacy ? "true" : undefined
+                          }
+                        >
                           <label className="ctc-privacy-checkbox">
                             <input
                               type="checkbox"
                               name="privacy"
                               checked={acceptedPrivacy}
+                              aria-invalid={invalidFields.privacy || undefined}
                               onChange={(event) => {
-                                setAcceptedPrivacy(event.target.checked);
+                                const checked = event.target.checked;
+
+                                setAcceptedPrivacy(checked);
 
                                 setStatus("");
+
+                                if (invalidFields.privacy && checked) {
+                                  setInvalidFields((prev) => ({
+                                    ...prev,
+                                    privacy: false,
+                                  }));
+                                }
                               }}
                               aria-label="Accept the privacy notice"
                               required
@@ -1058,6 +1227,20 @@ export default function ContactCTA() {
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* ===========================
+                REQUIRED FIELD NOTICE
+            =========================== */}
+
+            <div
+              className="ctc-validation-banner"
+              role="alert"
+              aria-live="assertive"
+              aria-hidden={validationStage !== "open"}
+            >
+              <span className="ctc-validation-dot" aria-hidden="true" />
+              <span>REQUIRED FIELD</span>
             </div>
           </section>
 
