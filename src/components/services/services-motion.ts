@@ -8,7 +8,9 @@ import { scheduleScrollRefresh } from "../../scroll-engine/scroll-refresh";
 gsap.registerPlugin(ScrollTrigger);
 
 export const SERVICES_MOTION = {
-  desktopScrub: true,
+  // Controlled smoothing for desktop and mobile.
+  scrub: 0.45,
+  mobileScrub: 0.3,
 
   wordmark: {
     start: "top 98%",
@@ -28,6 +30,8 @@ export const SERVICES_MOTION = {
   service: {
     start: "top 98%",
     end: "top 10%",
+    mobileEnd: "top 5%",
+    duration: 1.8,
     travel: 115,
   },
 
@@ -77,9 +81,8 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
     let disposed = false;
 
     const scheduleRefresh = () => {
-      if (!disposed) {
-        scheduleScrollRefresh();
-      }
+      if (disposed) return;
+      scheduleScrollRefresh();
     };
 
     media.add(
@@ -94,16 +97,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
         if (conditions?.reducedMotion) return;
 
         const isMobile = Boolean(conditions?.mobile);
-
-        const scrub = isMobile ? false : config.desktopScrub;
-
-        const triggerSettings = (start: string, end: string) => ({
-          start: isMobile ? "top 88%" : start,
-          end,
-          scrub,
-          toggleActions: scrub ? undefined : "play none none reverse",
-          invalidateOnRefresh: true,
-        });
+        const scrub = isMobile ? config.mobileScrub : config.scrub;
 
         /* PHASE 01 — MONUMENTAL WORDMARK */
 
@@ -127,7 +121,10 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
               scrollTrigger: {
                 id: "ape-services-wordmark",
                 trigger: title,
-                ...triggerSettings(config.wordmark.start, config.wordmark.end),
+                start: config.wordmark.start,
+                end: config.wordmark.end,
+                scrub,
+                invalidateOnRefresh: true,
               },
             },
           );
@@ -165,17 +162,17 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
                 scrollTrigger: {
                   id: "ape-services-introduction",
                   trigger: introduction,
-                  ...triggerSettings(
-                    config.introduction.start,
-                    config.introduction.end,
-                  ),
+                  start: config.introduction.start,
+                  end: config.introduction.end,
+                  scrub,
+                  invalidateOnRefresh: true,
                 },
               },
             );
           }
         }
 
-        /* PHASE 03 — SERVICE ROWS */
+        /* PHASE 03 — SEQUENTIAL SERVICE REVEALS */
 
         const rows = Array.from(
           section.querySelectorAll<HTMLElement>(".ape-service-row"),
@@ -205,7 +202,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
             row.querySelectorAll<HTMLElement>(".ape-service-detail"),
           );
 
-          /* INITIAL STATES */
+          /* INITIAL ANIMATION STATES */
 
           if (divider) {
             gsap.set(divider, {
@@ -249,11 +246,15 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
             defaults: {
               ease: "power3.out",
             },
+
             scrollTrigger: {
               id: `ape-service-ink-${index + 1}`,
               trigger: row,
-              ...triggerSettings(config.service.start, config.service.end),
-              fastScrollEnd: isMobile,
+              start: config.service.start,
+              end: isMobile ? config.service.mobileEnd : config.service.end,
+              scrub,
+              invalidateOnRefresh: true,
+              markers: false,
             },
           });
 
@@ -349,7 +350,10 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
       section,
     );
 
+    /* LAYOUT REFRESH EVENTS */
+
     window.addEventListener("intro:complete", scheduleRefresh);
+
     window.addEventListener("pageshow", scheduleRefresh);
 
     if ("fonts" in document) {
@@ -366,6 +370,8 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
     });
 
     scheduleRefresh();
+
+    /* CLEANUP */
 
     return () => {
       disposed = true;

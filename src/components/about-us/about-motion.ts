@@ -8,7 +8,10 @@ import { scheduleScrollRefresh } from "../../scroll-engine/scroll-refresh";
 gsap.registerPlugin(ScrollTrigger);
 
 export const ABOUT_MOTION = {
-  desktopScrub: true,
+  // Numeric scrub adds controlled smoothing instead of
+  // forcing every animation to follow each scroll frame.
+  scrub: 0.45,
+  mobileScrub: 0.3,
 
   wordmark: {
     start: "top 98%",
@@ -87,6 +90,7 @@ export const ABOUT_MOTION = {
 const MASKS = {
   visible: "inset(0% 0% 0% 0%)",
   hiddenFromBottom: "inset(0% 0% 100% 0%)",
+  hiddenFromTop: "inset(100% 0% 0% 0%)",
   hiddenFromRight: "inset(0% 100% 0% 0%)",
   portraitHidden: "inset(100% 0% 0% 0%)",
   portraitVisible: "inset(-20% -20% -20% -20%)",
@@ -98,7 +102,6 @@ function readNumericVariable(
   fallback: number,
 ): number {
   const value = window.getComputedStyle(element).getPropertyValue(property);
-
   const numericValue = Number.parseFloat(value);
 
   return Number.isFinite(numericValue) ? numericValue : fallback;
@@ -108,7 +111,7 @@ function createLayeredPortraitMotion(
   section: HTMLElement,
   founder: HTMLElement,
   isMobile: boolean,
-  scrub: boolean,
+  scrub: number,
 ) {
   const config = ABOUT_MOTION.founder;
 
@@ -138,10 +141,9 @@ function createLayeredPortraitMotion(
     scrollTrigger: {
       id: "ape-about-founder",
       trigger: founder,
-      start: isMobile ? "top 90%" : config.start,
+      start: config.start,
       end: config.end,
       scrub,
-      toggleActions: scrub ? undefined : "play none none reverse",
       invalidateOnRefresh: true,
     },
   });
@@ -217,9 +219,8 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
     let disposed = false;
 
     const scheduleRefresh = () => {
-      if (!disposed) {
-        scheduleScrollRefresh();
-      }
+      if (disposed) return;
+      scheduleScrollRefresh();
     };
 
     media.add(
@@ -234,16 +235,7 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
         if (conditions?.reducedMotion) return;
 
         const isMobile = Boolean(conditions?.mobile);
-
-        const scrub = isMobile ? false : config.desktopScrub;
-
-        const triggerSettings = (start: string, end: string) => ({
-          start: isMobile ? "top 90%" : start,
-          end,
-          scrub,
-          toggleActions: scrub ? undefined : "play none none reverse",
-          invalidateOnRefresh: true,
-        });
+        const scrub = isMobile ? config.mobileScrub : config.scrub;
 
         const title = section.querySelector<HTMLElement>(".ape-about-title");
 
@@ -302,7 +294,10 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
               scrollTrigger: {
                 id: "ape-about-wordmark",
                 trigger: section,
-                ...triggerSettings(config.wordmark.start, config.wordmark.end),
+                start: config.wordmark.start,
+                end: config.wordmark.end,
+                scrub,
+                invalidateOnRefresh: true,
               },
             },
           );
@@ -315,7 +310,10 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
             scrollTrigger: {
               id: "ape-about-headline",
               trigger: introduction,
-              ...triggerSettings(config.headline.start, config.headline.end),
+              start: config.headline.start,
+              end: config.headline.end,
+              scrub,
+              invalidateOnRefresh: true,
             },
           });
 
@@ -374,10 +372,10 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
               scrollTrigger: {
                 id: `ape-about-paragraph-${index + 1}`,
                 trigger: mask,
-                ...triggerSettings(
-                  config.paragraph.start,
-                  config.paragraph.end,
-                ),
+                start: config.paragraph.start,
+                end: config.paragraph.end,
+                scrub,
+                invalidateOnRefresh: true,
               },
             },
           );
@@ -402,7 +400,10 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
             scrollTrigger: {
               id: `ape-about-founder-detail-${index + 1}`,
               trigger: row,
-              ...triggerSettings(config.details.start, config.details.end),
+              start: config.details.start,
+              end: config.details.end,
+              scrub,
+              invalidateOnRefresh: true,
             },
           });
 
@@ -440,7 +441,10 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
             scrollTrigger: {
               id: "ape-about-editorial-image",
               trigger: editorialFigure,
-              ...triggerSettings(config.image.start, config.image.end),
+              start: config.image.start,
+              end: config.image.end,
+              scrub,
+              invalidateOnRefresh: true,
             },
           });
 
