@@ -56,6 +56,8 @@ const HISTORY_KEY = "__ayushContactSession";
 const VALIDATION_HOLD_MS = 1450;
 const VALIDATION_CLOSE_MS = 600;
 
+const EMAIL_IN_TEXT_REGEX = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+
 const SESSION_ID = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 type InputMode = "pointer" | "keyboard";
@@ -69,15 +71,20 @@ interface ContactNavigationDetail {
 
 interface InvalidFieldsState {
   message: boolean;
+  email: boolean;
   privacy: boolean;
 }
 
 /* =========================================
-   ROUTE UTILITIES
+   ROUTE & VALIDATION UTILITIES
 ========================================= */
 
 function isContactRoute() {
   return window.location.pathname.replace(/\/+$/, "") === CONTACT_ROUTE;
+}
+
+function hasValidEmail(text: string) {
+  return EMAIL_IN_TEXT_REGEX.test(text);
 }
 
 function getHistoryState(): Record<string, unknown> {
@@ -402,8 +409,11 @@ export default function ContactCTA() {
   const [validationStage, setValidationStage] =
     useState<ValidationStage>("closed");
 
+  const [validationLabel, setValidationLabel] = useState("REQUIRED FIELD");
+
   const [invalidFields, setInvalidFields] = useState<InvalidFieldsState>({
     message: false,
+    email: false,
     privacy: false,
   });
 
@@ -444,6 +454,7 @@ export default function ContactCTA() {
     setStage("closed");
     setInvalidFields({
       message: false,
+      email: false,
       privacy: false,
     });
   }
@@ -454,6 +465,7 @@ export default function ContactCTA() {
     if (validationStageRef.current === "closed") {
       setInvalidFields({
         message: false,
+        email: false,
         privacy: false,
       });
       return;
@@ -466,6 +478,7 @@ export default function ContactCTA() {
       setStage("closed");
       setInvalidFields({
         message: false,
+        email: false,
         privacy: false,
       });
     }, VALIDATION_CLOSE_MS);
@@ -473,14 +486,24 @@ export default function ContactCTA() {
 
   function triggerValidationFeedback(
     missingMessage: boolean,
+    missingEmail: boolean,
     missingPrivacy: boolean,
   ) {
     clearValidationTimers();
     setStatus("");
     setPrivacyOpen(false);
 
+    if (missingMessage) {
+      setValidationLabel("REQUIRED FIELD");
+    } else if (missingEmail) {
+      setValidationLabel("DON'T FORGET YOUR EMAIL");
+    } else {
+      setValidationLabel("REQUIRED FIELD");
+    }
+
     setInvalidFields({
       message: missingMessage,
+      email: missingEmail,
       privacy: missingPrivacy,
     });
 
@@ -907,10 +930,11 @@ export default function ContactCTA() {
 
     const enquiry = message.trim();
     const missingMessage = enquiry.length === 0;
+    const missingEmail = !missingMessage && !hasValidEmail(enquiry);
     const missingPrivacy = !acceptedPrivacy;
 
-    if (missingMessage || missingPrivacy) {
-      triggerValidationFeedback(missingMessage, missingPrivacy);
+    if (missingMessage || missingEmail || missingPrivacy) {
+      triggerValidationFeedback(missingMessage, missingEmail, missingPrivacy);
       return;
     }
 
@@ -1090,7 +1114,11 @@ export default function ContactCTA() {
                         className="ctc-letter-textarea"
                         name="enquiry"
                         aria-label="Your name, email, company and project requirements"
-                        aria-invalid={invalidFields.message || undefined}
+                        aria-invalid={
+                          invalidFields.message ||
+                          invalidFields.email ||
+                          undefined
+                        }
                         data-invalid={
                           invalidFields.message ? "true" : undefined
                         }
@@ -1106,12 +1134,15 @@ export default function ContactCTA() {
                           setStatus("");
 
                           if (
-                            invalidFields.message &&
-                            nextValue.trim().length > 0
+                            (invalidFields.message &&
+                              nextValue.trim().length > 0) ||
+                            (invalidFields.email && hasValidEmail(nextValue))
                           ) {
                             setInvalidFields((prev) => ({
                               ...prev,
-                              message: false,
+                              message:
+                                prev.message && nextValue.trim().length === 0,
+                              email: prev.email && !hasValidEmail(nextValue),
                             }));
                           }
                         }}
@@ -1240,7 +1271,7 @@ export default function ContactCTA() {
               aria-hidden={validationStage !== "open"}
             >
               <span className="ctc-validation-dot" aria-hidden="true" />
-              <span>REQUIRED FIELD</span>
+              <span>{validationLabel}</span>
             </div>
           </section>
 
