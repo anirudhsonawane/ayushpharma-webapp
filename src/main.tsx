@@ -1,22 +1,8 @@
 import { createRoot } from "react-dom/client";
-
 import { flushSync } from "react-dom";
 
-/**
- * Initialise the shared scroll runtime before
- * importing and mounting the website.
- */
-import "./scroll-engine/scroll-runtime";
-
 import Home from "./app/page";
-
 import { initializePreloader } from "./preloader.js";
-
-/* ========================================
-   AYUSH PHARMA & ENGINEERING
-
-   ROUTE-AWARE APPLICATION ENTRY
-======================================== */
 
 /* ========================================
    ROUTE DETECTION
@@ -39,13 +25,7 @@ if (!rootElement) {
 const reactRoot = createRoot(rootElement);
 
 /* ========================================
-   MOUNT THE ACTUAL WEBSITE
-
-   Keep the homepage mounted even when
-   the contact page is directly opened.
-
-   This preserves GSAP references and
-   enables the reverse page transition.
+   MOUNT WEBSITE
 ======================================== */
 
 flushSync(() => {
@@ -53,45 +33,25 @@ flushSync(() => {
 });
 
 /* ========================================
-   COMPLETE INITIALIZATION WITHOUT INTRO
-
-   Used for direct contact page visits
-   and emergency preloader recovery.
+   INITIALIZATION WITHOUT INTRO
 ======================================== */
 
 function revealWebsiteWithoutIntro() {
   const html = document.documentElement;
-
   const loader = document.getElementById("preloader");
-
   const website = document.getElementById("website");
-
-  /* Cancel original emergency fallback. */
 
   window.clearTimeout(window.__loaderFallback);
 
-  /* Remove homepage loading protection. */
-
   html.classList.remove("is-loading", "is-kinetic-ready");
-
-  /* Hide preloader background. */
 
   if (loader) {
     loader.hidden = true;
   }
 
-  /* Restore normal website interaction. */
-
   if (website) {
     website.inert = false;
   }
-
-  /* ======================================
-     INITIALIZE EXISTING SCROLL EXPERIENCE
-
-     The shared scroll runtime is already
-     active before the section controllers.
-  ====================================== */
 
   window.dispatchEvent(new CustomEvent("intro:complete"));
 }
@@ -101,31 +61,14 @@ function revealWebsiteWithoutIntro() {
 ======================================== */
 
 if (isContactEntry) {
-  /* ======================================
-     DIRECT CONTACT PAGE
-
-     Skip the kinetic homepage intro.
-  ====================================== */
-
   revealWebsiteWithoutIntro();
 } else {
-  /* ======================================
-     NORMAL HOMEPAGE
-
-     Preserve the existing kinetic
-     typography preloader in full.
-  ====================================== */
-
   initializePreloader().catch((error) => {
     console.error("Kinetic intro initialization failed:", error);
-
-    /* Prevent duplicate completion events. */
 
     if (!document.documentElement.classList.contains("is-loading")) {
       return;
     }
-
-    /* Emergency homepage reveal. */
 
     revealWebsiteWithoutIntro();
   });
