@@ -8,8 +8,7 @@ import { scheduleScrollRefresh } from "../../scroll-engine/scroll-refresh";
 gsap.registerPlugin(ScrollTrigger);
 
 export const SERVICES_MOTION = {
-  scrub: true,
-  mobileScrub: true,
+  desktopScrub: true,
 
   wordmark: {
     start: "top 98%",
@@ -29,8 +28,6 @@ export const SERVICES_MOTION = {
   service: {
     start: "top 98%",
     end: "top 10%",
-    mobileEnd: "top 5%",
-    duration: 1.8,
     travel: 115,
   },
 
@@ -80,8 +77,9 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
     let disposed = false;
 
     const scheduleRefresh = () => {
-      if (disposed) return;
-      scheduleScrollRefresh();
+      if (!disposed) {
+        scheduleScrollRefresh();
+      }
     };
 
     media.add(
@@ -97,7 +95,15 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
 
         const isMobile = Boolean(conditions?.mobile);
 
-        const scrub = isMobile ? config.mobileScrub : config.scrub;
+        const scrub = isMobile ? false : config.desktopScrub;
+
+        const triggerSettings = (start: string, end: string) => ({
+          start: isMobile ? "top 88%" : start,
+          end,
+          scrub,
+          toggleActions: scrub ? undefined : "play none none reverse",
+          invalidateOnRefresh: true,
+        });
 
         /* PHASE 01 — MONUMENTAL WORDMARK */
 
@@ -121,10 +127,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
               scrollTrigger: {
                 id: "ape-services-wordmark",
                 trigger: title,
-                start: config.wordmark.start,
-                end: config.wordmark.end,
-                scrub,
-                invalidateOnRefresh: true,
+                ...triggerSettings(config.wordmark.start, config.wordmark.end),
               },
             },
           );
@@ -162,17 +165,17 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
                 scrollTrigger: {
                   id: "ape-services-introduction",
                   trigger: introduction,
-                  start: config.introduction.start,
-                  end: config.introduction.end,
-                  scrub,
-                  invalidateOnRefresh: true,
+                  ...triggerSettings(
+                    config.introduction.start,
+                    config.introduction.end,
+                  ),
                 },
               },
             );
           }
         }
 
-        /* PHASE 03 — SEQUENTIAL SERVICE REVEALS */
+        /* PHASE 03 — SERVICE ROWS */
 
         const rows = Array.from(
           section.querySelectorAll<HTMLElement>(".ape-service-row"),
@@ -202,7 +205,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
             row.querySelectorAll<HTMLElement>(".ape-service-detail"),
           );
 
-          /* Initial animation states */
+          /* INITIAL STATES */
 
           if (divider) {
             gsap.set(divider, {
@@ -249,11 +252,8 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
             scrollTrigger: {
               id: `ape-service-ink-${index + 1}`,
               trigger: row,
-              start: config.service.start,
-              end: isMobile ? config.service.mobileEnd : config.service.end,
-              scrub,
-              invalidateOnRefresh: true,
-              markers: false,
+              ...triggerSettings(config.service.start, config.service.end),
+              fastScrollEnd: isMobile,
             },
           });
 
@@ -350,7 +350,6 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
     );
 
     window.addEventListener("intro:complete", scheduleRefresh);
-
     window.addEventListener("pageshow", scheduleRefresh);
 
     if ("fonts" in document) {
