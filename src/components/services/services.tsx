@@ -22,7 +22,7 @@ const SERVICES: Service[] = [
   {
     id: "01",
     title: ["Airflow", "Visualisation"],
-    image: "/assets/images/services/airflow-visualisation.jpg",
+    image: "/assets/images/services/airflow-visualisation.webp",
     alt: "Airflow visualisation in a pharmaceutical cleanroom",
     details: [
       "Dynamic smoke studies",
@@ -34,7 +34,7 @@ const SERVICES: Service[] = [
   {
     id: "02",
     title: ["Aseptic Process", "Simulation"],
-    image: "/assets/images/services/aseptic-process.jpg",
+    image: "/assets/images/services/aseptic-process.webp",
     alt: "Pharmaceutical aseptic manufacturing equipment",
     details: [
       "Media fill support",
@@ -46,7 +46,7 @@ const SERVICES: Service[] = [
   {
     id: "03",
     title: ["Airflow", "Testing"],
-    image: "/assets/images/services/airflow-testing.jpg",
+    image: "/assets/images/services/airflow-testing.webp",
     alt: "Airflow measurement and testing equipment",
     details: [
       "Air velocity measurement",
@@ -58,7 +58,7 @@ const SERVICES: Service[] = [
   {
     id: "04",
     title: ["Cleanroom", "Validation"],
-    image: "/assets/images/services/cleanroom-validation.jpg",
+    image: "/assets/images/services/cleanroom-validation.webp",
     alt: "Pharmaceutical cleanroom manufacturing environment",
     details: [
       "Cleanroom performance testing",
@@ -70,7 +70,7 @@ const SERVICES: Service[] = [
   {
     id: "05",
     title: ["Technical", "Consultancy"],
-    image: "/assets/images/services/technical-consultancy.jpg",
+    image: "/assets/images/services/technical-consultancy.webp",
     alt: "Technical specialists reviewing pharmaceutical documentation",
     details: [
       "Qualification and validation support",
