@@ -2,6 +2,12 @@ import { createRoot } from "react-dom/client";
 
 import { flushSync } from "react-dom";
 
+/**
+ * Initialise the shared scroll runtime before
+ * importing and mounting the website.
+ */
+import "./scroll-engine/scroll-runtime";
+
 import Home from "./app/page";
 
 import { initializePreloader } from "./preloader.js";
@@ -83,9 +89,8 @@ function revealWebsiteWithoutIntro() {
   /* ======================================
      INITIALIZE EXISTING SCROLL EXPERIENCE
 
-     About Us, navbar and all existing
-     GSAP sections retain their original
-     initialization behaviour.
+     The shared scroll runtime is already
+     active before the section controllers.
   ====================================== */
 
   window.dispatchEvent(new CustomEvent("intro:complete"));
@@ -98,14 +103,6 @@ function revealWebsiteWithoutIntro() {
 if (isContactEntry) {
   /* ======================================
      DIRECT CONTACT PAGE
-
-     Examples:
-
-     localhost:5173/contact
-     ayushpharmaeng.com/contact
-
-     The ContactCTA component opens the
-     contact page based on the URL.
 
      Skip the kinetic homepage intro.
   ====================================== */
