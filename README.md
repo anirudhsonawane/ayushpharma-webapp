@@ -1,4 +1,4 @@
-# AYUSH Pharma & Engineering — sas-application
+# ayushpharma-webapp
 
 React + TypeScript + Vite landing page with the original canvas-based AYUSH intro and a live React homepage expansion.
 
