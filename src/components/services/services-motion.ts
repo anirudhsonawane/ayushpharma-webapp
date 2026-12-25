@@ -8,8 +8,9 @@ import { scheduleScrollRefresh } from "../../scroll-engine/scroll-refresh";
 gsap.registerPlugin(ScrollTrigger);
 
 export const SERVICES_MOTION = {
-  scrub: true,
-  mobileScrub: true,
+  // Controlled smoothing for desktop and mobile.
+  scrub: 0.45,
+  mobileScrub: 0.3,
 
   wordmark: {
     start: "top 98%",
@@ -96,7 +97,6 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
         if (conditions?.reducedMotion) return;
 
         const isMobile = Boolean(conditions?.mobile);
-
         const scrub = isMobile ? config.mobileScrub : config.scrub;
 
         /* PHASE 01 — MONUMENTAL WORDMARK */
@@ -202,7 +202,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
             row.querySelectorAll<HTMLElement>(".ape-service-detail"),
           );
 
-          /* Initial animation states */
+          /* INITIAL ANIMATION STATES */
 
           if (divider) {
             gsap.set(divider, {
@@ -246,6 +246,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
             defaults: {
               ease: "power3.out",
             },
+
             scrollTrigger: {
               id: `ape-service-ink-${index + 1}`,
               trigger: row,
@@ -349,6 +350,8 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
       section,
     );
 
+    /* LAYOUT REFRESH EVENTS */
+
     window.addEventListener("intro:complete", scheduleRefresh);
 
     window.addEventListener("pageshow", scheduleRefresh);
@@ -367,6 +370,8 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
     });
 
     scheduleRefresh();
+
+    /* CLEANUP */
 
     return () => {
       disposed = true;

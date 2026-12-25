@@ -3,31 +3,39 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/**
- * Shared ScrollTrigger refresh scheduler.
- *
- * Multiple sections can request a refresh during the same
- * frame. Only one refresh is executed after layout settles.
- *
- * This deliberately does not monkey-patch ScrollTrigger.refresh.
- */
-
 let refreshFrame = 0;
+let refreshQueued = false;
+
+function executeRefresh() {
+  refreshFrame = 0;
+  refreshQueued = false;
+
+  if (document.visibilityState === "hidden") return;
+
+  ScrollTrigger.refresh();
+}
 
 export function scheduleScrollRefresh(): void {
   if (typeof window === "undefined") return;
 
   if (document.visibilityState === "hidden") return;
 
-  if (refreshFrame !== 0) return;
+  if (refreshQueued) return;
+
+  refreshQueued = true;
 
   refreshFrame = window.requestAnimationFrame(() => {
-    refreshFrame = window.requestAnimationFrame(() => {
-      refreshFrame = 0;
-
-      if (document.visibilityState !== "hidden") {
-        ScrollTrigger.refresh();
-      }
-    });
+    refreshFrame = window.requestAnimationFrame(executeRefresh);
   });
+}
+
+export function cancelScheduledScrollRefresh(): void {
+  if (typeof window === "undefined") return;
+
+  if (refreshFrame) {
+    window.cancelAnimationFrame(refreshFrame);
+  }
+
+  refreshFrame = 0;
+  refreshQueued = false;
 }

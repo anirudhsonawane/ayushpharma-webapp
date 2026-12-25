@@ -8,8 +8,10 @@ import { scheduleScrollRefresh } from "../../scroll-engine/scroll-refresh";
 gsap.registerPlugin(ScrollTrigger);
 
 export const ABOUT_MOTION = {
-  scrub: true,
-  mobileScrub: true,
+  // Numeric scrub adds controlled smoothing instead of
+  // forcing every animation to follow each scroll frame.
+  scrub: 0.45,
+  mobileScrub: 0.3,
 
   wordmark: {
     start: "top 98%",
@@ -100,7 +102,6 @@ function readNumericVariable(
   fallback: number,
 ): number {
   const value = window.getComputedStyle(element).getPropertyValue(property);
-
   const numericValue = Number.parseFloat(value);
 
   return Number.isFinite(numericValue) ? numericValue : fallback;
@@ -110,7 +111,7 @@ function createLayeredPortraitMotion(
   section: HTMLElement,
   founder: HTMLElement,
   isMobile: boolean,
-  scrub: boolean,
+  scrub: number,
 ) {
   const config = ABOUT_MOTION.founder;
 
