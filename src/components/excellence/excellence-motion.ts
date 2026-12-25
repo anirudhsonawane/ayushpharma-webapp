@@ -6,6 +6,8 @@ import gsap from "gsap";
 
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import { scheduleScrollRefresh } from "../../scroll-engine/scroll-refresh";
+
 gsap.registerPlugin(ScrollTrigger);
 
 /* =========================================
@@ -85,7 +87,6 @@ export function useExcellenceMotion(sectionRef: RefObject<HTMLElement | null>) {
     const media = gsap.matchMedia();
 
     let disposed = false;
-    let refreshFrame = 0;
 
     /* =====================================
        SCROLLTRIGGER REFRESH
@@ -94,13 +95,7 @@ export function useExcellenceMotion(sectionRef: RefObject<HTMLElement | null>) {
     const scheduleRefresh = () => {
       if (disposed) return;
 
-      window.cancelAnimationFrame(refreshFrame);
-
-      refreshFrame = window.requestAnimationFrame(() => {
-        if (!disposed) {
-          ScrollTrigger.refresh();
-        }
-      });
+      scheduleScrollRefresh();
     };
 
     /* =====================================
@@ -435,9 +430,9 @@ export function useExcellenceMotion(sectionRef: RefObject<HTMLElement | null>) {
 
             animation: headerTimeline,
 
-            toggleActions: "play none play reset",
+            toggleActions: "play none none none",
 
-            invalidateOnRefresh: true,
+            invalidateOnRefresh: false,
           });
         }
 
@@ -642,9 +637,9 @@ export function useExcellenceMotion(sectionRef: RefObject<HTMLElement | null>) {
 
             animation: statisticsTimeline,
 
-            toggleActions: "play none play reset",
+            toggleActions: "play none none none",
 
-            invalidateOnRefresh: true,
+            invalidateOnRefresh: false,
           });
         }
       },
@@ -676,8 +671,6 @@ export function useExcellenceMotion(sectionRef: RefObject<HTMLElement | null>) {
 
     return () => {
       disposed = true;
-
-      window.cancelAnimationFrame(refreshFrame);
 
       window.removeEventListener("intro:complete", scheduleRefresh);
 
