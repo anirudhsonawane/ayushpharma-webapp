@@ -147,6 +147,36 @@
 }
 
 /* =========================================
+   SMOOTH DISSOLVE INTO HOMEPAGE PRELOADER
+
+   Strictly scoped so idle rendering is
+   completely untouched. Two-step preparing
+   → fading ensures Safari always animates.
+========================================= */
+
+.ctc-page[data-home-exit="preparing"],
+.ctc-page[data-home-exit="fading"] {
+  pointer-events: none !important;
+  will-change: opacity;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ctc-page[data-home-exit="preparing"] {
+  opacity: 1;
+}
+
+.ctc-page[data-home-exit="fading"] {
+  opacity: 0;
+}
+
+.ctc-page[data-home-exit="preparing"] .ctc-sent-screen,
+.ctc-page[data-home-exit="fading"] .ctc-sent-screen,
+.ctc-page[data-home-exit="preparing"] .ctc-contact-layout,
+.ctc-page[data-home-exit="fading"] .ctc-contact-layout {
+  pointer-events: none !important;
+}
+
+/* =========================================
    CURSOR-FOLLOWING ● GO TO HOMEPAGE
 ========================================= */
 
@@ -265,7 +295,9 @@
   }
 
   .ctc-page[data-send-stage="sent"] .ctc-sent-screen,
-  .ctc-page[data-send-stage="sent"] .ctc-sent-follow {
+  .ctc-page[data-send-stage="sent"] .ctc-sent-follow,
+  .ctc-page[data-home-exit="preparing"],
+  .ctc-page[data-home-exit="fading"] {
     transition: none !important;
   }
 }

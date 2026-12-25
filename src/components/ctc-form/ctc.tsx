@@ -63,6 +63,9 @@ const VALIDATION_CLOSE_MS = 600;
 const SEND_TILT_HOLD_MS = 680;
 const SEND_LAUNCH_MS = 740;
 
+const INTRO_PREP_PAINT_FRAMES = 2;
+const INTRO_PLAY_DELAY_MS = 120;
+const INTRO_OVERLAY_FADE_MS = 580;
 const INTRO_REPLAY_FALLBACK_MS = 10000;
 
 const EMAIL_IN_TEXT_REGEX = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
@@ -74,6 +77,8 @@ type InputMode = "pointer" | "keyboard";
 type ValidationStage = "closed" | "opening" | "open" | "closing";
 
 type SendStage = "idle" | "preparing" | "tilting" | "launching" | "sent";
+
+type HomeExitStage = "idle" | "preparing" | "fading";
 
 type LandingMotionController = ReturnType<typeof initializeLandingMotion>;
 
@@ -395,9 +400,19 @@ export default function ContactCTA() {
     typeof playContactRouteTransition
   > | null>(null);
 
+  const introReplayActiveRef = useRef(false);
+
   const introReplayMotionRef = useRef<LandingMotionController | null>(null);
 
+  const introReplayFrameRef = useRef<number | null>(null);
+
+  const introReplayStartTimerRef = useRef<number | null>(null);
+
+  const introReplayFadeTimerRef = useRef<number | null>(null);
+
   const introReplayFallbackRef = useRef<number | null>(null);
+
+  const homeExitStageRef = useRef<HomeExitStage>("idle");
 
   const visibleRouteRef = useRef(isContactRoute());
 
@@ -448,6 +463,8 @@ export default function ContactCTA() {
 
   const [sendStage, setSendStage] = useState<SendStage>("idle");
 
+  const [homeExitStage, setHomeExitStage] = useState<HomeExitStage>("idle");
+
   const [invalidFields, setInvalidFields] = useState<InvalidFieldsState>({
     message: false,
     email: false,
@@ -461,30 +478,71 @@ export default function ContactCTA() {
   useMonumentalTypography(pageElement, isOpen);
 
   /* =======================================
-     HOMEPAGE PRELOADER REPLAY
+     SMOOTH HOMEPAGE PRELOADER REPLAY
   ======================================= */
 
-  function finishIntroReplay(announce = true) {
-    const motion = introReplayMotionRef.current;
+  function setCurrentHomeExitStage(next: HomeExitStage) {
+    homeExitStageRef.current = next;
+    setHomeExitStage(next);
+  }
 
-    if (!motion) {
-      return;
+  function clearIntroReplayTimers() {
+    if (introReplayFrameRef.current !== null) {
+      cancelAnimationFrame(introReplayFrameRef.current);
+      introReplayFrameRef.current = null;
     }
 
-    introReplayMotionRef.current = null;
+    if (introReplayStartTimerRef.current !== null) {
+      window.clearTimeout(introReplayStartTimerRef.current);
+      introReplayStartTimerRef.current = null;
+    }
+
+    if (introReplayFadeTimerRef.current !== null) {
+      window.clearTimeout(introReplayFadeTimerRef.current);
+      introReplayFadeTimerRef.current = null;
+    }
 
     if (introReplayFallbackRef.current !== null) {
       window.clearTimeout(introReplayFallbackRef.current);
       introReplayFallbackRef.current = null;
     }
+  }
 
-    try {
-      motion.dispose();
-    } catch (error) {
-      console.warn("Preloader replay cleanup:", error);
+  function hideContactOverlayAfterFade(clearForm: boolean) {
+    flushSync(() => {
+      setIsOpen(false);
+      setPrivacyOpen(false);
+      setCurrentHomeExitStage("idle");
+      resetValidationImmediately();
+      resetSendImmediately(clearForm);
+    });
+  }
+
+  function finishIntroReplay(announce = true) {
+    if (!introReplayActiveRef.current) {
+      return;
+    }
+
+    introReplayActiveRef.current = false;
+
+    clearIntroReplayTimers();
+
+    const motion = introReplayMotionRef.current;
+    introReplayMotionRef.current = null;
+
+    if (motion) {
+      try {
+        motion.dispose();
+      } catch (error) {
+        console.warn("Preloader replay cleanup:", error);
+      }
     }
 
     document.documentElement.classList.remove("is-loading", "is-kinetic-ready");
+
+    if (announce && homeExitStageRef.current !== "idle") {
+      hideContactOverlayAfterFade(sendStageRef.current !== "idle");
+    }
 
     if (announce) {
       window.dispatchEvent(new CustomEvent("intro:complete"));
@@ -496,12 +554,17 @@ export default function ContactCTA() {
     if (
       busyRef.current ||
       historyPendingRef.current ||
-      introReplayMotionRef.current
+      introReplayActiveRef.current
     ) {
       return;
     }
 
     const wasSent = sendStageRef.current !== "idle";
+
+    /* Stop any pending validation/send timers & hide follower immediately */
+
+    clearValidationTimers();
+    clearSendTimers();
 
     /* Update URL to / without triggering popstate curtain */
 
@@ -512,7 +575,7 @@ export default function ContactCTA() {
     visibleRouteRef.current = false;
     document.title = HOME_TITLE;
 
-    /* Reset scroll so wordmark FLIP coordinates match homepage */
+    /* Reset scroll behind the opaque contact overlay */
 
     window.scrollTo({ top: 0, behavior: "auto" });
 
@@ -524,43 +587,96 @@ export default function ContactCTA() {
       loader.hidden = true;
     }
 
-    /* Switch straight from contact page to homepage preloader */
-
-    flushSync(() => {
-      setIsOpen(false);
-      setPrivacyOpen(false);
-      resetValidationImmediately();
-      resetSendImmediately(wasSent);
-    });
-
     lockHomepage(false);
     lockContactPage(true);
 
     if (!landingPage || prefersRouteReducedMotion()) {
+      hideContactOverlayAfterFade(wasSent);
       restoreRouteFocus(false);
       return;
     }
 
+    introReplayActiveRef.current = true;
+
+    /*
+     * Mark html as loading first so useLandingScroll's MutationObserver
+     * resets the navbar to full-width before initializeLandingMotion
+     * measures the homepage geometry.
+     */
+
     html.classList.add("is-loading", "is-kinetic-ready");
 
-    try {
-      const motion = initializeLandingMotion(landingPage, () => {
-        finishIntroReplay(true);
-      });
+    /* Arm opacity transition while overlay is still fully opaque */
 
-      introReplayMotionRef.current = motion;
+    setCurrentHomeExitStage("preparing");
 
-      introReplayFallbackRef.current = window.setTimeout(() => {
-        finishIntroReplay(true);
-      }, INTRO_REPLAY_FALLBACK_MS);
+    let frames = 0;
 
-      motion.play();
-    } catch (error) {
-      console.error("Homepage preloader replay failed:", error);
-      html.classList.remove("is-loading", "is-kinetic-ready");
-      introReplayMotionRef.current = null;
-      restoreRouteFocus(false);
-    }
+    const prepareFrame = () => {
+      introReplayFrameRef.current = null;
+
+      if (!introReplayActiveRef.current) {
+        return;
+      }
+
+      frames += 1;
+
+      if (frames < INTRO_PREP_PAINT_FRAMES) {
+        introReplayFrameRef.current = requestAnimationFrame(prepareFrame);
+        return;
+      }
+
+      try {
+        const motion = initializeLandingMotion(landingPage, () => {
+          finishIntroReplay(true);
+        });
+
+        introReplayMotionRef.current = motion;
+
+        /* Begin smooth GPU opacity dissolve into the ocean-blue canvas */
+
+        setCurrentHomeExitStage("fading");
+
+        /* Start kinetic wordmark slightly into the dissolve */
+
+        introReplayStartTimerRef.current = window.setTimeout(() => {
+          introReplayStartTimerRef.current = null;
+
+          if (!introReplayActiveRef.current || !introReplayMotionRef.current) {
+            return;
+          }
+
+          introReplayMotionRef.current.play();
+        }, INTRO_PLAY_DELAY_MS);
+
+        /* Unmount/hide contact overlay once dissolve has completely finished */
+
+        introReplayFadeTimerRef.current = window.setTimeout(() => {
+          introReplayFadeTimerRef.current = null;
+
+          if (!introReplayActiveRef.current) {
+            return;
+          }
+
+          hideContactOverlayAfterFade(wasSent);
+        }, INTRO_OVERLAY_FADE_MS);
+
+        /* Emergency safety fallback matching preloader.js */
+
+        introReplayFallbackRef.current = window.setTimeout(() => {
+          finishIntroReplay(true);
+        }, INTRO_REPLAY_FALLBACK_MS);
+      } catch (error) {
+        console.error("Homepage preloader replay failed:", error);
+        introReplayActiveRef.current = false;
+        clearIntroReplayTimers();
+        html.classList.remove("is-loading", "is-kinetic-ready");
+        hideContactOverlayAfterFade(wasSent);
+        restoreRouteFocus(false);
+      }
+    };
+
+    introReplayFrameRef.current = requestAnimationFrame(prepareFrame);
   }
 
   /* =======================================
@@ -756,7 +872,11 @@ export default function ContactCTA() {
   }
 
   function handleSentPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    if (sendStageRef.current !== "sent" || event.pointerType !== "mouse") {
+    if (
+      sendStageRef.current !== "sent" ||
+      homeExitStageRef.current !== "idle" ||
+      event.pointerType !== "mouse"
+    ) {
       return;
     }
 
@@ -918,6 +1038,8 @@ export default function ContactCTA() {
 
       setPrivacyOpen(false);
 
+      setCurrentHomeExitStage("idle");
+
       if (contact) {
         setStatus("");
       }
@@ -1015,7 +1137,7 @@ export default function ContactCTA() {
     if (
       busyRef.current ||
       historyPendingRef.current ||
-      introReplayMotionRef.current ||
+      introReplayActiveRef.current ||
       isContactRoute()
     ) {
       return;
@@ -1057,7 +1179,11 @@ export default function ContactCTA() {
   ======================================= */
 
   function closeContact() {
-    if (busyRef.current || historyPendingRef.current) {
+    if (
+      busyRef.current ||
+      historyPendingRef.current ||
+      introReplayActiveRef.current
+    ) {
       return;
     }
 
@@ -1142,7 +1268,7 @@ export default function ContactCTA() {
         setInputMode("keyboard");
       }
 
-      if (introReplayMotionRef.current && event.key === "Escape") {
+      if (introReplayActiveRef.current && event.key === "Escape") {
         event.preventDefault();
         finishIntroReplay(true);
         return;
@@ -1266,7 +1392,7 @@ export default function ContactCTA() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (sendStageRef.current !== "idle") {
+    if (sendStageRef.current !== "idle" || introReplayActiveRef.current) {
       return;
     }
 
@@ -1332,10 +1458,12 @@ export default function ContactCTA() {
             aria-label="Let's Talk — Contact Ayush Pharma"
             data-validation-stage={validationStage}
             data-send-stage={sendStage}
+            data-home-exit={homeExitStage}
             hidden={!isOpen}
             onClick={() => {
               if (
                 sendStageRef.current === "idle" &&
+                homeExitStageRef.current === "idle" &&
                 validationStageRef.current === "open"
               ) {
                 beginClosingValidation();
@@ -1412,7 +1540,8 @@ export default function ContactCTA() {
                   {/* =======================
                       EDITORIAL NAVIGATION
 
-                      HOME replays the homepage preloader.
+                      HOME dissolves into the homepage
+                      kinetic preloader animation.
                       ● CONTACT → × CLOSE keeps the
                       existing close curtain transition.
                   ======================= */}
@@ -1631,7 +1760,10 @@ export default function ContactCTA() {
               onPointerMove={handleSentPointerMove}
               onPointerLeave={hideSentFollower}
               onClick={() => {
-                if (sendStageRef.current === "sent") {
+                if (
+                  sendStageRef.current === "sent" &&
+                  homeExitStageRef.current === "idle"
+                ) {
                   returnHomeWithPreloader();
                 }
               }}
