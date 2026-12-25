@@ -6,6 +6,8 @@ import gsap from "gsap";
 
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import { scheduleScrollRefresh } from "../../scroll-engine/scroll-refresh";
+
 gsap.registerPlugin(ScrollTrigger);
 
 /* =========================================
@@ -28,7 +30,7 @@ gsap.registerPlugin(ScrollTrigger);
 ========================================= */
 
 export const FOOTER_MOTION = {
-  scrub: 0.25,
+  scrub: 0.5,
 
   start: "top bottom",
 
@@ -109,8 +111,6 @@ export function useFooterMotion(footerRef: RefObject<HTMLElement | null>) {
 
     let disposed = false;
 
-    let refreshFrame = 0;
-
     /* =====================================
        SAFE SCROLLTRIGGER REFRESH
     ===================================== */
@@ -118,13 +118,7 @@ export function useFooterMotion(footerRef: RefObject<HTMLElement | null>) {
     const refresh = () => {
       if (disposed) return;
 
-      window.cancelAnimationFrame(refreshFrame);
-
-      refreshFrame = window.requestAnimationFrame(() => {
-        if (!disposed) {
-          ScrollTrigger.refresh();
-        }
-      });
+      scheduleScrollRefresh();
     };
 
     /* =====================================
@@ -182,7 +176,7 @@ export function useFooterMotion(footerRef: RefObject<HTMLElement | null>) {
 
             scrub: config.scrub,
 
-            invalidateOnRefresh: true,
+            invalidateOnRefresh: false,
 
             markers: false,
           },
@@ -301,8 +295,6 @@ export function useFooterMotion(footerRef: RefObject<HTMLElement | null>) {
 
     return () => {
       disposed = true;
-
-      window.cancelAnimationFrame(refreshFrame);
 
       window.removeEventListener(
         "intro:complete",

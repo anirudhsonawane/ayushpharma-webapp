@@ -3,14 +3,32 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
+/* =========================================
+   GLOBAL SCROLLTRIGGER STABILITY
+
+   Prevents mobile/tablet URL bar show/hide
+   from triggering destructive mid-scroll
+   recalculations and animation jumps.
+========================================= */
+
+ScrollTrigger.config({
+  ignoreMobileResize: true,
+});
+
+const REFRESH_DEBOUNCE_MS = 140;
+
+let refreshTimer: number | null = null;
 let refreshFrame = 0;
-let refreshQueued = false;
 
 function executeRefresh() {
   refreshFrame = 0;
-  refreshQueued = false;
 
   if (document.visibilityState === "hidden") return;
+
+  if (document.documentElement.classList.contains("is-loading")) {
+    scheduleScrollRefresh();
+    return;
+  }
 
   ScrollTrigger.refresh();
 }
@@ -20,22 +38,33 @@ export function scheduleScrollRefresh(): void {
 
   if (document.visibilityState === "hidden") return;
 
-  if (refreshQueued) return;
+  if (refreshTimer !== null) {
+    window.clearTimeout(refreshTimer);
+  }
 
-  refreshQueued = true;
+  refreshTimer = window.setTimeout(() => {
+    refreshTimer = null;
 
-  refreshFrame = window.requestAnimationFrame(() => {
-    refreshFrame = window.requestAnimationFrame(executeRefresh);
-  });
+    if (refreshFrame) {
+      window.cancelAnimationFrame(refreshFrame);
+    }
+
+    refreshFrame = window.requestAnimationFrame(() => {
+      refreshFrame = window.requestAnimationFrame(executeRefresh);
+    });
+  }, REFRESH_DEBOUNCE_MS);
 }
 
 export function cancelScheduledScrollRefresh(): void {
   if (typeof window === "undefined") return;
 
-  if (refreshFrame) {
-    window.cancelAnimationFrame(refreshFrame);
+  if (refreshTimer !== null) {
+    window.clearTimeout(refreshTimer);
+    refreshTimer = null;
   }
 
-  refreshFrame = 0;
-  refreshQueued = false;
+  if (refreshFrame) {
+    window.cancelAnimationFrame(refreshFrame);
+    refreshFrame = 0;
+  }
 }

@@ -8,31 +8,32 @@ import { scheduleScrollRefresh } from "../../scroll-engine/scroll-refresh";
 gsap.registerPlugin(ScrollTrigger);
 
 export const SERVICES_MOTION = {
-  // Controlled smoothing for desktop and mobile.
-  scrub: 0.45,
-  mobileScrub: 0.3,
+  // Controlled smoothing keeps scrubbed motion proportional
+  // across mouse wheel, trackpad and touch devices.
+  scrub: 0.6,
+  mobileScrub: 0.35,
 
   wordmark: {
-    start: "top 98%",
+    start: "top 96%",
     end: "top 25%",
-    travel: 115,
+    travel: 105,
     duration: 1.4,
   },
 
   introduction: {
-    start: "top 98%",
+    start: "top 96%",
     end: "top 30%",
-    travel: 110,
+    travel: 95,
     duration: 0.8,
-    stagger: 0.095,
+    stagger: 0.08,
   },
 
   service: {
-    start: "top 98%",
-    end: "top 10%",
-    mobileEnd: "top 5%",
+    start: "top 96%",
+    end: "top 16%",
+    mobileEnd: "top 12%",
     duration: 1.8,
-    travel: 115,
+    travel: 100,
   },
 
   divider: {
@@ -116,7 +117,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
             {
               yPercent: 0,
               duration: config.wordmark.duration,
-              ease: "power3.out",
+              ease: "none",
               force3D: true,
               scrollTrigger: {
                 id: "ape-services-wordmark",
@@ -124,7 +125,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
                 start: config.wordmark.start,
                 end: config.wordmark.end,
                 scrub,
-                invalidateOnRefresh: true,
+                invalidateOnRefresh: false,
               },
             },
           );
@@ -157,7 +158,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
                 yPercent: 0,
                 duration: config.introduction.duration,
                 stagger: config.introduction.stagger,
-                ease: "power3.out",
+                ease: "none",
                 force3D: true,
                 scrollTrigger: {
                   id: "ape-services-introduction",
@@ -165,7 +166,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
                   start: config.introduction.start,
                   end: config.introduction.end,
                   scrub,
-                  invalidateOnRefresh: true,
+                  invalidateOnRefresh: false,
                 },
               },
             );
@@ -244,7 +245,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
 
           const timeline = gsap.timeline({
             defaults: {
-              ease: "power3.out",
+              ease: "none",
             },
 
             scrollTrigger: {
@@ -253,7 +254,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
               start: config.service.start,
               end: isMobile ? config.service.mobileEnd : config.service.end,
               scrub,
-              invalidateOnRefresh: true,
+              invalidateOnRefresh: false,
               markers: false,
             },
           });
@@ -266,7 +267,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
               {
                 scaleX: 1,
                 duration: config.divider.duration,
-                ease: "power2.inOut",
+                ease: "none",
               },
               config.divider.position,
             );
@@ -280,7 +281,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
               {
                 yPercent: 0,
                 duration: config.number.duration,
-                ease: "power3.out",
+                ease: "none",
                 force3D: true,
               },
               config.number.position,
@@ -296,7 +297,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
                 yPercent: 0,
                 duration: config.heading.duration,
                 stagger: config.heading.stagger,
-                ease: "power3.out",
+                ease: "none",
                 force3D: true,
               },
               config.heading.position,
@@ -311,7 +312,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
               {
                 clipPath: MASKS.visible,
                 duration: config.image.duration,
-                ease: "power3.inOut",
+                ease: "none",
               },
               config.image.position,
             );
@@ -323,7 +324,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
               {
                 scale: 1,
                 duration: config.image.duration,
-                ease: "power2.out",
+                ease: "none",
                 force3D: true,
               },
               config.image.position,
@@ -339,7 +340,7 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
                 yPercent: 0,
                 duration: config.details.duration,
                 stagger: config.details.stagger,
-                ease: "power3.out",
+                ease: "none",
                 force3D: true,
               },
               config.details.position,
@@ -360,15 +361,6 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
       void document.fonts.ready.then(scheduleRefresh);
     }
 
-    const images = Array.from(
-      section.querySelectorAll<HTMLImageElement>("img"),
-    );
-
-    images.forEach((image) => {
-      image.addEventListener("load", scheduleRefresh);
-      image.addEventListener("error", scheduleRefresh);
-    });
-
     scheduleRefresh();
 
     /* CLEANUP */
@@ -379,11 +371,6 @@ export function useServicesMotion(sectionRef: RefObject<HTMLElement | null>) {
       window.removeEventListener("intro:complete", scheduleRefresh);
 
       window.removeEventListener("pageshow", scheduleRefresh);
-
-      images.forEach((image) => {
-        image.removeEventListener("load", scheduleRefresh);
-        image.removeEventListener("error", scheduleRefresh);
-      });
 
       media.revert();
     };

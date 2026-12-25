@@ -8,92 +8,89 @@ import { scheduleScrollRefresh } from "../../scroll-engine/scroll-refresh";
 gsap.registerPlugin(ScrollTrigger);
 
 export const ABOUT_MOTION = {
-  // Numeric scrub adds controlled smoothing instead of
-  // forcing every animation to follow each scroll frame.
-  scrub: 0.45,
-  mobileScrub: 0.3,
+  // Controlled smoothing keeps scrubbed motion proportional
+  // across mouse wheel, trackpad and touch devices.
+  scrub: 0.6,
+  mobileScrub: 0.35,
 
   wordmark: {
-    start: "top 98%",
-    end: "top 18%",
-    travel: 125,
-    duration: 1.3,
-    ease: "power3.out",
+    start: "top 96%",
+    end: "top 20%",
+    travel: 110,
+    duration: 1.2,
+    ease: "none",
   },
 
   headline: {
-    start: "top 98%",
+    start: "top 96%",
     end: "top 35%",
-    travel: 115,
+    travel: 100,
     duration: 0.85,
-    stagger: 0.095,
-    ease: "power3.out",
+    stagger: 0.08,
+    ease: "none",
   },
 
   label: {
     travel: 12,
     duration: 0.45,
-    ease: "power2.out",
+    ease: "none",
   },
 
   paragraph: {
-    start: "top 99%",
-    end: "top 55%",
-    travel: 105,
+    start: "top 96%",
+    end: "top 52%",
+    travel: 85,
     duration: 1,
-    ease: "power2.out",
+    ease: "none",
   },
 
   founder: {
-    start: "top 99%",
-    end: "top 35%",
-    travel: 65,
-    mobileTravel: 40,
-    duration: 1.6,
-    ease: "power3.out",
+    start: "top 96%",
+    end: "top 32%",
+    travel: 55,
+    mobileTravel: 34,
+    duration: 1.4,
+    ease: "none",
 
     paper: {
-      initialRotation: 12,
-      initialScale: 0.97,
-      initialTravel: 75,
-      mobileTravel: 45,
+      initialRotation: 10,
+      initialScale: 0.96,
+      initialTravel: 64,
+      mobileTravel: 40,
       duration: 0.95,
-      ease: "power3.out",
+      ease: "none",
     },
 
     portrait: {
-      initialRotation: -12,
-      initialScale: 0.98,
-      duration: 1.35,
-      delay: 0.25,
-      ease: "power3.out",
+      initialRotation: -10,
+      initialScale: 0.97,
+      duration: 1.2,
+      delay: 0.2,
+      ease: "none",
     },
   },
 
   details: {
-    start: "top 97%",
-    end: "top 60%",
+    start: "top 95%",
+    end: "top 58%",
     duration: 0.8,
-    ease: "power2.out",
+    ease: "none",
   },
 
   image: {
-    start: "top 99%",
-    end: "top 20%",
+    start: "top 96%",
+    end: "top 22%",
     scale: 1.045,
     travel: 3,
     duration: 1.2,
-    ease: "power2.out",
+    ease: "none",
   },
 } as const;
 
 const MASKS = {
   visible: "inset(0% 0% 0% 0%)",
   hiddenFromBottom: "inset(0% 0% 100% 0%)",
-  hiddenFromTop: "inset(100% 0% 0% 0%)",
   hiddenFromRight: "inset(0% 100% 0% 0%)",
-  portraitHidden: "inset(100% 0% 0% 0%)",
-  portraitVisible: "inset(-20% -20% -20% -20%)",
 } as const;
 
 function readNumericVariable(
@@ -157,7 +154,7 @@ function createLayeredPortraitMotion(
       yPercent: 0,
       rotation: config.paper.initialRotation,
       scale: config.paper.initialScale,
-      clipPath: MASKS.portraitHidden,
+      autoAlpha: 0,
       transformOrigin: "center center",
     },
     {
@@ -167,7 +164,7 @@ function createLayeredPortraitMotion(
       yPercent: paperOffsetY,
       rotation: paperRotation,
       scale: 1,
-      clipPath: MASKS.portraitVisible,
+      autoAlpha: 1,
       duration: config.paper.duration,
       ease: config.paper.ease,
       force3D: true,
@@ -185,7 +182,7 @@ function createLayeredPortraitMotion(
       yPercent: 0,
       rotation: config.portrait.initialRotation,
       scale: config.portrait.initialScale,
-      clipPath: MASKS.portraitHidden,
+      autoAlpha: 0,
       transformOrigin: "center center",
     },
     {
@@ -195,7 +192,7 @@ function createLayeredPortraitMotion(
       yPercent: 0,
       rotation: portraitRotation,
       scale: 1,
-      clipPath: MASKS.portraitVisible,
+      autoAlpha: 1,
       duration: config.portrait.duration,
       ease: config.portrait.ease,
       force3D: true,
@@ -297,7 +294,7 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
                 start: config.wordmark.start,
                 end: config.wordmark.end,
                 scrub,
-                invalidateOnRefresh: true,
+                invalidateOnRefresh: false,
               },
             },
           );
@@ -313,7 +310,7 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
               start: config.headline.start,
               end: config.headline.end,
               scrub,
-              invalidateOnRefresh: true,
+              invalidateOnRefresh: false,
             },
           });
 
@@ -375,7 +372,7 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
                 start: config.paragraph.start,
                 end: config.paragraph.end,
                 scrub,
-                invalidateOnRefresh: true,
+                invalidateOnRefresh: false,
               },
             },
           );
@@ -403,7 +400,7 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
               start: config.details.start,
               end: config.details.end,
               scrub,
-              invalidateOnRefresh: true,
+              invalidateOnRefresh: false,
             },
           });
 
@@ -444,7 +441,7 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
               start: config.image.start,
               end: config.image.end,
               scrub,
-              invalidateOnRefresh: true,
+              invalidateOnRefresh: false,
             },
           });
 
@@ -488,15 +485,6 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
       void document.fonts.ready.then(scheduleRefresh);
     }
 
-    const images = Array.from(
-      section.querySelectorAll<HTMLImageElement>("img"),
-    );
-
-    images.forEach((image) => {
-      image.addEventListener("load", scheduleRefresh);
-      image.addEventListener("error", scheduleRefresh);
-    });
-
     scheduleRefresh();
 
     return () => {
@@ -505,11 +493,6 @@ export function useAboutMotion(sectionRef: RefObject<HTMLElement | null>) {
       window.removeEventListener("intro:complete", scheduleRefresh);
 
       window.removeEventListener("pageshow", scheduleRefresh);
-
-      images.forEach((image) => {
-        image.removeEventListener("load", scheduleRefresh);
-        image.removeEventListener("error", scheduleRefresh);
-      });
 
       media.revert();
     };

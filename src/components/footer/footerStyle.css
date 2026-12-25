@@ -70,7 +70,7 @@
 ========================================= */
 
 html.is-loading .monumental-footer {
-  display: none;
+  visibility: hidden;
 }
 
 /* =========================================
@@ -100,6 +100,7 @@ html.is-loading .monumental-footer {
   background: #ffffff;
 
   overflow: hidden;
+  contain: layout paint style;
 }
 
 /* =========================================

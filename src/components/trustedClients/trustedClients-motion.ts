@@ -6,6 +6,8 @@ import gsap from "gsap";
 
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import { scheduleScrollRefresh } from "../../scroll-engine/scroll-refresh";
+
 gsap.registerPlugin(ScrollTrigger);
 
 /* =========================================
@@ -108,8 +110,6 @@ export function useTrustedClientsMotion(
 
     let disposed = false;
 
-    let refreshFrame = 0;
-
     /* =====================================
        SAFE SCROLLTRIGGER REFRESH
     ===================================== */
@@ -117,13 +117,7 @@ export function useTrustedClientsMotion(
     const refresh = () => {
       if (disposed) return;
 
-      window.cancelAnimationFrame(refreshFrame);
-
-      refreshFrame = window.requestAnimationFrame(() => {
-        if (!disposed) {
-          ScrollTrigger.refresh();
-        }
-      });
+      scheduleScrollRefresh();
     };
 
     /* =====================================
@@ -490,7 +484,7 @@ export function useTrustedClientsMotion(
              Negative = upward scroll.
           =============================== */
 
-          if (Math.abs(scrollDelta) > 0.1) {
+          if (Math.abs(scrollDelta) > 0.1 && Math.abs(scrollDelta) < 250) {
             lastScrollTime = time;
 
             scrollVelocity = gsap.utils.clamp(
@@ -595,8 +589,6 @@ export function useTrustedClientsMotion(
 
     return () => {
       disposed = true;
-
-      window.cancelAnimationFrame(refreshFrame);
 
       window.removeEventListener(
         "intro:complete",
