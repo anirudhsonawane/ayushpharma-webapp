@@ -1795,7 +1795,6 @@ html:has(.ctc-transition[data-active="true"]) {
 @media (min-width: 761px) and (max-height: 780px) {
   .ctc-page {
     --ctc-inset-top: 24px;
-
     --ctc-inset-bottom: 24px;
 
     --ctc-letter-top: 6vh;
