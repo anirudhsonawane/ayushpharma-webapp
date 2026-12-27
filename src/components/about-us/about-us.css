@@ -537,8 +537,6 @@
   object-fit: cover;
   object-position: center 25%;
 
-  filter: grayscale(1) contrast(1.04);
-
   user-select: none;
 
   -webkit-user-drag: none;
@@ -549,27 +547,7 @@
     var(--about-portrait-hover-ease);
 }
 
-/* =========================================
-   EXISTING SUBTLE BLUE IMAGE TREATMENT
-========================================= */
-
-.ape-about-founder-image::after {
-  content: "";
-
-  position: absolute;
-
-  inset: 0;
-
-  z-index: 1;
-
-  background: var(--about-blue);
-
-  mix-blend-mode: color;
-
-  opacity: 0.25;
-
-  pointer-events: none;
-}
+/* Color portrait preserved — no blue color-blend overlay */
 
 /* =========================================
    10 — DESKTOP HOVER INTERACTION
