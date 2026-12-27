@@ -1016,7 +1016,7 @@ html:has(.aup-transition[data-active="true"]) {
 .aup-hww-card:not(.is-expanded) .aup-hww-card-copy {
   display: -webkit-box;
   -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+  --line-clamp: 1 -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
