@@ -899,8 +899,11 @@ export default function AboutUsPage() {
               className="aup-btn-lime"
               onClick={openContactFromAbout}
             >
-              <span>Let’s Connect</span>
-              <span aria-hidden="true">↗</span>
+              <span className="aup-btn-lime-surface" aria-hidden="true" />
+              <span className="aup-btn-lime-label">Let’s Connect</span>
+              <span className="aup-btn-lime-icon" aria-hidden="true">
+                ↗
+              </span>
             </button>
           </div>
         </div>
