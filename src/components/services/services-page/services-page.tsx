@@ -26,6 +26,7 @@ const HOME_TITLE = "Ayush Pharma & Engineering";
 const SERVICES_TITLE = "Services | Ayush Pharma & Engineering";
 
 export const SERVICES_NAVIGATION_EVENT = "ayush:open-services";
+const EXPERTS_NAVIGATION_EVENT = "ayush:open-experts";
 const CONTACT_NAVIGATION_EVENT = "ayush:open-contact";
 
 const SERVICE_ITEMS = [
@@ -207,49 +208,7 @@ export default function ServicesPage() {
   }
 
   function openExpertsFromServices() {
-    if (busyRef.current) return;
-
-    const curtain = curtainRef.current;
-
-    const scrollToExperts = () => {
-      window.requestAnimationFrame(() => {
-        const target = document.getElementById("founder-profile-title");
-        target?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    };
-
-    const applyClose = () => {
-      visibleRef.current = false;
-      setIsOpen(false);
-      setWebsiteInert(false);
-      document.title = HOME_TITLE;
-      window.history.pushState(
-        { ...(window.history.state ?? {}), __ayushServices: false },
-        "",
-        HOME_ROUTE,
-      );
-    };
-
-    if (!curtain || prefersServicesReducedMotion()) {
-      applyClose();
-      scrollToExperts();
-      return;
-    }
-
-    busyRef.current = true;
-    timelineRef.current?.kill();
-    timelineRef.current = playServicesRouteTransition(curtain, {
-      destination: "home",
-      onExchange: () => {
-        applyClose();
-        const target = document.getElementById("founder-profile-title");
-        target?.scrollIntoView({ behavior: "auto", block: "start" });
-      },
-      onComplete: () => {
-        busyRef.current = false;
-        timelineRef.current = null;
-      },
-    });
+    handoffTo(EXPERTS_NAVIGATION_EVENT);
   }
 
   function handoffTo(eventName: string) {

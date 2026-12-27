@@ -7,6 +7,7 @@ import Footer from "../components/footer/footer";
 import CustomCursor from "../components/custom-cursor/custom-cursor";
 import AboutUsPage from "../components/about-us/aboutUS-page/about-us-page";
 import ServicesPage from "../components/services/services-page/services-page";
+import ExpertsPage from "../components/experts/experts-page/experts-page";
 
 /* =========================================
    AYUSH PHARMA & ENGINEERING
@@ -70,6 +71,11 @@ export default function Home() {
           FULL SERVICES PAGE (/services)
       =================================== */}
       <ServicesPage />
+
+      {/* ===================================
+          FULL EXPERTS PAGE (/experts)
+      =================================== */}
+      <ExpertsPage />
     </>
   );
 }

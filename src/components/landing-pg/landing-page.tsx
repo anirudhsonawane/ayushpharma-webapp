@@ -40,7 +40,7 @@ const navigation = [
   },
   {
     label: "our experts",
-    href: "#experts",
+    href: "/experts",
   },
   {
     label: "contact us",
@@ -68,9 +68,11 @@ function handleRouteClick(
       ? "ayush:open-about"
       : href === "/services"
         ? "ayush:open-services"
-        : href === "/contact"
-          ? "ayush:open-contact"
-          : null;
+        : href === "/experts"
+          ? "ayush:open-experts"
+          : href === "/contact"
+            ? "ayush:open-contact"
+            : null;
 
   if (!eventName) return;
 
