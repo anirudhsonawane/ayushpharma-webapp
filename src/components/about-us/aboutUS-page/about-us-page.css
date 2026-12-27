@@ -42,6 +42,7 @@ html:has(.aup-transition[data-active="true"]) {
   height: 100svh;
   overflow-y: auto;
   overflow-x: clip;
+  overscroll-behavior-x: contain;
   background: var(--aup-white);
   color: var(--aup-ink);
   font-family: "Inter", Arial, Helvetica, sans-serif;
@@ -635,8 +636,10 @@ html:has(.aup-transition[data-active="true"]) {
 
 .aup-hww-viewport {
   position: relative;
-  overflow: hidden;
-  padding: 0.25rem 0;
+  overflow-x: clip;
+  overflow-y: visible;
+  padding: 0.35rem 0;
+  overscroll-behavior-x: contain;
   touch-action: pan-y;
 }
 
@@ -839,12 +842,10 @@ html:has(.aup-transition[data-active="true"]) {
   border-radius: 12px;
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(255, 255, 255, 0.05) 100%
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.08) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   transform: rotate(-18deg);
   pointer-events: none;
   transition:

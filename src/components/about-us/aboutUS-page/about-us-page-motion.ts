@@ -221,6 +221,8 @@ export function useAboutUsPageMotion(
 
           /* ---------------------------------
              07. HOW WE WORK CAROUSEL
+             (Animate wrapper, never cards directly,
+              so GSAP never fights card CSS transform)
           --------------------------------- */
           const hwwHead = page.querySelector(".aup-hww-head");
           const hwwRail = page.querySelector(".aup-hww-rail");
@@ -241,19 +243,18 @@ export function useAboutUsPageMotion(
             });
           }
 
-          const hwwCards = page.querySelectorAll(".aup-hww-card");
-          if (hwwCards.length) {
-            gsap.from(hwwCards, {
-              y: 34,
+          const hwwTrackWrap = page.querySelector(".aup-hww-track-wrap");
+          if (hwwTrackWrap) {
+            gsap.from(hwwTrackWrap, {
+              y: 28,
               opacity: 0,
               duration: 0.68,
-              stagger: 0.08,
               ease: "power3.out",
               clearProps: "transform,opacity",
               scrollTrigger: {
                 scroller: page,
-                trigger: ".aup-hww-track",
-                start: "top 84%",
+                trigger: ".aup-hww",
+                start: "top 80%",
                 once: true,
               },
             });

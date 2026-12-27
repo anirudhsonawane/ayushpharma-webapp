@@ -4,7 +4,6 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type TouchEvent as ReactTouchEvent,
-  type WheelEvent as ReactWheelEvent,
 } from "react";
 import { createPortal } from "react-dom";
 
@@ -224,6 +223,7 @@ export default function AboutUsPage() {
   const workTrackRef = useRef<HTMLDivElement>(null);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const wheelLockRef = useRef(0);
+  const lastWheelEventRef = useRef(0);
   const timelineRef = useRef<ReturnType<
     typeof playAboutRouteTransition
   > | null>(null);
@@ -236,6 +236,9 @@ export default function AboutUsPage() {
   const [maxSlideOffset, setMaxSlideOffset] = useState(0);
   const [expandedId, setExpandedId] = useState<string | null>("01");
 
+  const slidePageRef = useRef<0 | 1>(0);
+  slidePageRef.current = slidePage;
+
   useAboutUsPageMotion(pageRef, isOpen);
 
   // Measure the exact horizontal distance so stop 2 shows the remaining cards cleanly
@@ -247,6 +250,14 @@ export default function AboutUsPage() {
     if (!viewport || !track) return;
 
     const measure = () => {
+      if (window.innerWidth <= 680) {
+        setMaxSlideOffset(0);
+        return;
+      }
+      // Guarantee viewport never drifts horizontally from focus/scroll
+      if (viewport.scrollLeft !== 0) {
+        viewport.scrollLeft = 0;
+      }
       const nextMax = Math.max(
         0,
         Math.ceil(track.scrollWidth - viewport.clientWidth),
@@ -258,6 +269,7 @@ export default function AboutUsPage() {
 
     const raf = window.requestAnimationFrame(measure);
     window.addEventListener("resize", measure);
+    document.fonts?.ready.then(measure).catch(() => {});
 
     let observer: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
@@ -273,11 +285,57 @@ export default function AboutUsPage() {
     };
   }, [isOpen]);
 
+  // Native non-passive wheel listener blocks Safari Back/Forward history swipe & momentum bounce
+  useEffect(() => {
+    if (!isOpen) return;
+    const viewport = workViewportRef.current;
+    if (!viewport) return;
+
+    const onWheel = (event: WheelEvent) => {
+      if (window.innerWidth <= 680) return;
+
+      const absX = Math.abs(event.deltaX);
+      const absY = Math.abs(event.deltaY);
+
+      // Ignore vertical page scrolling completely
+      if (absX <= absY || absX < 4) return;
+
+      // Always prevent Safari/Chrome horizontal overscroll Back/Forward navigation
+      event.preventDefault();
+
+      const now = Date.now();
+      const gapSinceLast = now - lastWheelEventRef.current;
+      lastWheelEventRef.current = now;
+
+      // Ignore tail momentum from an already-handled gesture
+      if (now < wheelLockRef.current && gapSinceLast < 140) return;
+      if (absX < 18) return;
+
+      if (event.deltaX > 0 && slidePageRef.current === 0) {
+        wheelLockRef.current = now + 700;
+        setSlidePage(1);
+      } else if (event.deltaX < 0 && slidePageRef.current === 1) {
+        wheelLockRef.current = now + 700;
+        setSlidePage(0);
+      }
+    };
+
+    viewport.addEventListener("wheel", onWheel, { passive: false });
+    return () => viewport.removeEventListener("wheel", onWheel);
+  }, [isOpen]);
+
   function goToSlidePage(page: 0 | 1) {
+    if (workViewportRef.current && workViewportRef.current.scrollLeft !== 0) {
+      workViewportRef.current.scrollLeft = 0;
+    }
     setSlidePage(page);
   }
 
   function handleToggleCard(id: string) {
+    // Ensure viewport never auto-scrolls horizontally when a card receives focus
+    if (workViewportRef.current && workViewportRef.current.scrollLeft !== 0) {
+      workViewportRef.current.scrollLeft = 0;
+    }
     setExpandedId((prev) => (prev === id ? null : id));
   }
 
@@ -304,28 +362,6 @@ export default function AboutUsPage() {
     if (dx < 0) {
       goToSlidePage(1);
     } else {
-      goToSlidePage(0);
-    }
-  }
-
-  function handleWorkWheel(event: ReactWheelEvent<HTMLDivElement>) {
-    if (window.innerWidth <= 680) return;
-    // Only handle horizontal trackpad gestures; leave vertical scrolling untouched
-    if (
-      Math.abs(event.deltaX) <= Math.abs(event.deltaY) ||
-      Math.abs(event.deltaX) < 18
-    ) {
-      return;
-    }
-
-    const now = Date.now();
-    if (now < wheelLockRef.current) return;
-
-    if (event.deltaX > 18 && slidePage === 0) {
-      wheelLockRef.current = now + 520;
-      goToSlidePage(1);
-    } else if (event.deltaX < -18 && slidePage === 1) {
-      wheelLockRef.current = now + 520;
       goToSlidePage(0);
     }
   }
@@ -732,7 +768,6 @@ export default function AboutUsPage() {
                 className="aup-hww-viewport"
                 onTouchStart={handleWorkTouchStart}
                 onTouchEnd={handleWorkTouchEnd}
-                onWheel={handleWorkWheel}
                 onKeyDown={handleWorkKeyDown}
                 role="region"
                 aria-label="How we work principles"
@@ -756,6 +791,10 @@ export default function AboutUsPage() {
                           isExpanded ? " is-expanded" : ""
                         }`}
                         onClick={() => handleToggleCard(card.id)}
+                        onMouseDown={(event) => {
+                          // Prevent browser from shifting focus-scroll horizontally on mouse click
+                          event.preventDefault();
+                        }}
                         onKeyDown={(event) => {
                           if (event.key === "Enter" || event.key === " ") {
                             event.preventDefault();
