@@ -136,9 +136,9 @@ export default function ServicesPage() {
   const curtainRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
-  const timelineRef = useRef<ReturnType<
-    typeof playServicesRouteTransition
-  > | null>(null);
+  const timelineRef = useRef<ReturnType<typeof playServicesRouteTransition> | null>(
+    null,
+  );
 
   const visibleRef = useRef(isServicesRoute());
   const busyRef = useRef(false);
@@ -202,6 +202,52 @@ export default function ServicesPage() {
         busyRef.current = false;
         timelineRef.current = null;
         finishFocus();
+      },
+    });
+  }
+
+  function openExpertsFromServices() {
+    if (busyRef.current) return;
+
+    const curtain = curtainRef.current;
+
+    const scrollToExperts = () => {
+      window.requestAnimationFrame(() => {
+        const target = document.getElementById("founder-profile-title");
+        target?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    };
+
+    const applyClose = () => {
+      visibleRef.current = false;
+      setIsOpen(false);
+      setWebsiteInert(false);
+      document.title = HOME_TITLE;
+      window.history.pushState(
+        { ...(window.history.state ?? {}), __ayushServices: false },
+        "",
+        HOME_ROUTE,
+      );
+    };
+
+    if (!curtain || prefersServicesReducedMotion()) {
+      applyClose();
+      scrollToExperts();
+      return;
+    }
+
+    busyRef.current = true;
+    timelineRef.current?.kill();
+    timelineRef.current = playServicesRouteTransition(curtain, {
+      destination: "home",
+      onExchange: () => {
+        applyClose();
+        const target = document.getElementById("founder-profile-title");
+        target?.scrollIntoView({ behavior: "auto", block: "start" });
+      },
+      onComplete: () => {
+        busyRef.current = false;
+        timelineRef.current = null;
       },
     });
   }
@@ -287,10 +333,31 @@ export default function ServicesPage() {
           <span className="svp-nav-brand">AYUSH PHARMA &amp; ENGINEERING</span>
 
           <div className="svp-nav-end">
-            <span className="svp-nav-active" aria-current="page">
-              <span className="svp-nav-dot" aria-hidden="true" />
-              <span>SERVICES</span>
-            </span>
+            <button
+              type="button"
+              className="svp-kinetic-switch"
+              onClick={openExpertsFromServices}
+              aria-label="Go to Our Experts"
+            >
+              <span className="svp-kinetic-symbol" aria-hidden="true">
+                <span className="svp-kinetic-dot" />
+                <span className="svp-kinetic-cross">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M5 5L19 19M19 5L5 19"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+              </span>
+
+              <span className="svp-kinetic-mask" aria-hidden="true">
+                <span className="svp-kinetic-primary">SERVICES</span>
+                <span className="svp-kinetic-secondary">OUR EXPERTS</span>
+              </span>
+            </button>
           </div>
         </header>
 
@@ -431,7 +498,10 @@ export default function ServicesPage() {
         aria-hidden="true"
       >
         <div className="svp-transition-mask">
-          <span className="svp-transition-word" data-services-word="services">
+          <span
+            className="svp-transition-word"
+            data-services-word="services"
+          >
             SERVICES
           </span>
           <span className="svp-transition-word" data-services-word="home">

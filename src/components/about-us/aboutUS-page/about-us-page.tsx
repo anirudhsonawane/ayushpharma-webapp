@@ -32,6 +32,7 @@ const HOME_TITLE = "Ayush Pharma & Engineering";
 const ABOUT_TITLE = "About Us | Ayush Pharma & Engineering";
 
 export const ABOUT_NAVIGATION_EVENT = "ayush:open-about";
+const SERVICES_NAVIGATION_EVENT = "ayush:open-services";
 const CONTACT_NAVIGATION_EVENT = "ayush:open-contact";
 
 const MILESTONES = [
@@ -63,8 +64,7 @@ const WORK_CARDS = [
     variant: "clarity",
     graphicLabel: "Engineering\nCleanroom\nClarity",
     body: "Structured cleanroom validation, HD airflow visualisation, and traceable documentation designed to keep sterile operations audit-ready from day one.",
-    detail:
-      "HD smoke studies, Grade A–D airflow mapping & risk-based protocols.",
+    detail: "HD smoke studies, Grade A–D airflow mapping & risk-based protocols.",
     detailLabel: "Core Scope",
     tag: "Core Focus",
     icon: "shield",
@@ -74,8 +74,7 @@ const WORK_CARDS = [
     variant: "precision",
     graphicLabel: "First-Air\nPrecision",
     body: "Clear verification of unidirectional airflow protecting critical product exposure zones at rest and in dynamic operation.",
-    detail:
-      "Velocity uniformity, HEPA integrity, recovery tests & first-air checks.",
+    detail: "Velocity uniformity, HEPA integrity, recovery tests & first-air checks.",
     detailLabel: "Airflow Flow",
     tag: "Airflow",
     icon: "wind",
@@ -95,8 +94,7 @@ const WORK_CARDS = [
     variant: "execution",
     graphicLabel: "Disciplined\nExecution",
     body: "On-schedule field testing with calibrated instrumentation and minimal disruption to active manufacturing lines.",
-    detail:
-      "Planned shutdown windows, traceable calibration & zero-rush execution.",
+    detail: "Planned shutdown windows, traceable calibration & zero-rush execution.",
     detailLabel: "Site Schedule",
     tag: "Field Ops",
     icon: "clock",
@@ -223,9 +221,9 @@ export default function AboutUsPage() {
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const wheelLockRef = useRef(0);
   const lastWheelEventRef = useRef(0);
-  const timelineRef = useRef<ReturnType<
-    typeof playAboutRouteTransition
-  > | null>(null);
+  const timelineRef = useRef<ReturnType<typeof playAboutRouteTransition> | null>(
+    null,
+  );
 
   const visibleRef = useRef(isAboutRoute());
   const busyRef = useRef(false);
@@ -414,6 +412,22 @@ export default function AboutUsPage() {
     });
   }
 
+  function openServicesFromAbout() {
+    if (busyRef.current) return;
+
+    // Close /about cleanly and hand off to /services curtain
+    visibleRef.current = false;
+    setIsOpen(false);
+    setWebsiteInert(false);
+
+    window.dispatchEvent(
+      new CustomEvent(SERVICES_NAVIGATION_EVENT, {
+        cancelable: true,
+        detail: { inputMode: "pointer" },
+      }),
+    );
+  }
+
   function openContactFromAbout() {
     if (busyRef.current) return;
 
@@ -497,10 +511,31 @@ export default function AboutUsPage() {
           <span className="aup-nav-brand">AYUSH PHARMA &amp; ENGINEERING</span>
 
           <div className="aup-nav-end">
-            <span className="aup-nav-active" aria-current="page">
-              <span className="aup-nav-dot" aria-hidden="true" />
-              <span>ABOUT</span>
-            </span>
+            <button
+              type="button"
+              className="aup-kinetic-switch"
+              onClick={openServicesFromAbout}
+              aria-label="Go to Services page"
+            >
+              <span className="aup-kinetic-symbol" aria-hidden="true">
+                <span className="aup-kinetic-dot" />
+                <span className="aup-kinetic-cross">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M5 5L19 19M19 5L5 19"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+              </span>
+
+              <span className="aup-kinetic-mask" aria-hidden="true">
+                <span className="aup-kinetic-primary">ABOUT</span>
+                <span className="aup-kinetic-secondary">SERVICES</span>
+              </span>
+            </button>
           </div>
         </header>
 
@@ -519,9 +554,9 @@ export default function AboutUsPage() {
             <p className="aup-eyebrow">(EST. 2012 · INDIA)</p>
 
             <p className="aup-headline">
-              What happens when experience meets <em>engineering precision</em>{" "}
-              and an uncompromising commitment to quality
-              <span className="aup-headline-dot">?</span>
+              What happens when experience meets{" "}
+              <em>engineering precision</em> and an uncompromising commitment to
+              quality<span className="aup-headline-dot">?</span>
             </p>
           </div>
         </div>
@@ -591,7 +626,9 @@ export default function AboutUsPage() {
                     draggable={false}
                   />
                 </div>
-                <p className="aup-polaroid-caption">Anand Sonawane · Founder</p>
+                <p className="aup-polaroid-caption">
+                  Anand Sonawane · Founder
+                </p>
               </div>
             </div>
 
@@ -613,10 +650,7 @@ export default function AboutUsPage() {
         </div>
 
         {/* Milestone Timeline */}
-        <section
-          className="aup-section aup-section--alt"
-          aria-labelledby="aup-journey-title"
-        >
+        <section className="aup-section aup-section--alt" aria-labelledby="aup-journey-title">
           <div className="aup-section-head">
             <div>
               <p className="aup-eyebrow">(OUR JOURNEY)</p>
@@ -787,7 +821,10 @@ export default function AboutUsPage() {
                             className="aup-hww-visual-grid"
                             aria-hidden="true"
                           />
-                          <span className="aup-hww-sweep" aria-hidden="true" />
+                          <span
+                            className="aup-hww-sweep"
+                            aria-hidden="true"
+                          />
                           <span
                             className="aup-hww-cube aup-hww-cube--1"
                             aria-hidden="true"
@@ -826,7 +863,10 @@ export default function AboutUsPage() {
                             <span className="aup-hww-card-tag">
                               [{card.id}] · {card.tag}
                             </span>
-                            <span className="aup-hww-toggle" aria-hidden="true">
+                            <span
+                              className="aup-hww-toggle"
+                              aria-hidden="true"
+                            >
                               {isExpanded ? "−" : "+"}
                             </span>
                           </div>
@@ -837,7 +877,10 @@ export default function AboutUsPage() {
                 </div>
               </div>
 
-              <div className="aup-hww-progress" aria-label="Slide position">
+              <div
+                className="aup-hww-progress"
+                aria-label="Slide position"
+              >
                 {slideStops.map((stop, idx) => (
                   <button
                     key={stop}
@@ -876,9 +919,7 @@ export default function AboutUsPage() {
             >
               <span className="aup-btn-lime-surface" aria-hidden="true" />
               <span className="aup-btn-lime-label">Let’s Connect</span>
-              <span className="aup-btn-lime-icon" aria-hidden="true">
-                ↗
-              </span>
+              <span className="aup-btn-lime-icon" aria-hidden="true">↗</span>
             </button>
           </div>
         </div>
