@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Soiren";
+  src: url("/fonts/soiren.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* =========================================
    AYUSH PHARMA & ENGINEERING
    ABOUT US PAGE — /about
@@ -617,7 +625,7 @@ html:has(.aup-transition[data-active="true"]) {
   outline-offset: 2px;
 }
 
-/* Horizontal Card Track */
+/* Horizontal 2-Stop GPU Slide Track (zero jump, zero shadow) */
 .aup-hww-track-wrap {
   min-width: 0;
   display: flex;
@@ -625,127 +633,64 @@ html:has(.aup-transition[data-active="true"]) {
   gap: 1.35rem;
 }
 
+.aup-hww-viewport {
+  position: relative;
+  overflow: hidden;
+  padding: 0.25rem 0;
+  touch-action: pan-y;
+}
+
+.aup-hww-viewport:focus-visible {
+  outline: 2px solid var(--aup-venice);
+  outline-offset: 4px;
+  border-radius: 18px;
+}
+
 .aup-hww-track {
   position: relative;
   display: flex;
+  align-items: stretch;
   gap: 1rem;
-  overflow-x: auto;
-  overflow-y: visible;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  padding: 0.25rem clamp(1.25rem, 4.4vw, 4rem) 0.75rem 0.25rem;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  width: max-content;
+  padding-right: clamp(1.25rem, 4.4vw, 4rem);
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
-.aup-hww-track::-webkit-scrollbar {
-  display: none;
-}
-
-.aup-hww-track:focus-visible {
-  outline: 2px solid var(--aup-venice);
-  outline-offset: 4px;
-  border-radius: 16px;
-}
-
+/* Flat editorial card — zero box-shadow, fixed width so slide never jumps */
 .aup-hww-card {
   position: relative;
-  flex: 0 0 clamp(268px, 24vw, 316px);
-  min-height: 410px;
-  padding: 1.5rem 1.4rem 1.45rem;
+  flex: 0 0 clamp(278px, 24.5vw, 326px);
+  height: 446px;
+  padding: 0.65rem 0.65rem 1.25rem;
   border-radius: 18px;
   background: #ffffff;
-  border: 1px solid rgba(226, 232, 238, 0.9);
-  box-shadow: 0 12px 28px -24px rgba(7, 26, 61, 0.22);
+  border: 1px solid #e2e8ee;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 1.5rem;
-  scroll-snap-align: start;
+  justify-content: flex-start;
+  gap: 1rem;
   cursor: pointer;
+  overflow: hidden;
   transition:
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.25s ease,
-    box-shadow 0.3s ease;
+    border-color 0.32s ease,
+    background-color 0.32s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .aup-hww-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(11, 84, 151, 0.28);
-  box-shadow: 0 20px 36px -22px rgba(7, 26, 61, 0.24);
+  transform: translateY(-3px);
+  border-color: rgba(11, 84, 151, 0.38);
 }
 
-.aup-hww-card.is-active {
-  border-color: rgba(11, 84, 151, 0.32);
+.aup-hww-card:focus-visible {
+  outline: 2px solid var(--aup-venice);
+  outline-offset: 3px;
 }
 
-.aup-hww-card-title {
-  margin: 0;
-  font-family: "Surgena", "Space Grotesk", Arial, sans-serif;
-  font-size: 1.22rem;
-  font-weight: 500;
-  line-height: 1.22;
-  letter-spacing: -0.02em;
-  color: var(--aup-ink);
-  white-space: pre-line;
-}
-
-.aup-hww-card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  margin-top: auto;
-}
-
-.aup-hww-dash {
-  width: 20px;
-  height: 1px;
-  background: #c5cdd6;
-}
-
-.aup-hww-card-body p {
-  margin: 0;
-  font-size: 0.82rem;
-  line-height: 1.58;
-  color: #636770;
-}
-
-.aup-hww-icon-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  margin-top: 0.35rem;
-  border-radius: 7px;
-  background: #eef2f6;
-  color: var(--aup-venice);
-  transition:
-    background-color 0.25s ease,
-    color 0.25s ease;
-}
-
-.aup-hww-icon-chip svg,
-.aup-hww-notch-badge svg {
-  width: 15px;
-  height: 15px;
-}
-
-.aup-hww-card:hover .aup-hww-icon-chip,
-.aup-hww-card.is-active .aup-hww-icon-chip {
-  background: rgba(11, 84, 151, 0.12);
-  color: var(--aup-navy);
-}
-
-/* Featured Card 01 — Notched Badge + Ocean Blue Visual Block */
-.aup-hww-card--featured {
-  padding: 0.65rem 0.65rem 1.45rem;
-  justify-content: flex-start;
-  gap: 1.15rem;
-}
-
-.aup-hww-card--featured .aup-hww-card-body {
-  padding: 0 0.75rem;
+.aup-hww-card.is-expanded {
+  border-color: var(--aup-venice);
 }
 
 .aup-hww-notch-badge {
@@ -761,16 +706,24 @@ html:has(.aup-transition[data-active="true"]) {
   border-radius: 0 0 12px 0;
   background: #ffffff;
   color: var(--aup-venice);
+  transition:
+    background-color 0.32s ease,
+    color 0.32s ease;
+}
+
+.aup-hww-notch-badge svg {
+  width: 15px;
+  height: 15px;
 }
 
 .aup-hww-visual {
   position: relative;
-  height: 212px;
+  flex: 0 0 218px;
   border-radius: 13px;
   overflow: hidden;
   display: flex;
   align-items: center;
-  padding: 1.25rem;
+  padding: 1.35rem 1.25rem 1.25rem;
   background:
     radial-gradient(
       ellipse at 100% 0%,
@@ -783,6 +736,73 @@ html:has(.aup-transition[data-active="true"]) {
       transparent 60%
     ),
     linear-gradient(135deg, #071a3d 0%, #0b5497 58%, #1d6fc2 100%);
+  transition: flex-basis 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Condense visual header smoothly inside fixed frame to reveal unique detail */
+.aup-hww-card.is-expanded .aup-hww-visual {
+  flex-basis: 156px;
+}
+
+/* Subtle distinct gradients per card within the Ocean Blue system */
+.aup-hww-card--precision .aup-hww-visual {
+  background:
+    radial-gradient(
+      ellipse at 85% 15%,
+      rgba(22, 166, 182, 0.55) 0%,
+      transparent 56%
+    ),
+    radial-gradient(
+      ellipse at 0% 100%,
+      rgba(7, 26, 61, 0.72) 0%,
+      transparent 60%
+    ),
+    linear-gradient(145deg, #08204a 0%, #0e5ca5 55%, #2383d6 100%);
+}
+
+.aup-hww-card--audit .aup-hww-visual {
+  background:
+    radial-gradient(
+      ellipse at 10% 10%,
+      rgba(115, 217, 194, 0.42) 0%,
+      transparent 54%
+    ),
+    radial-gradient(
+      ellipse at 95% 95%,
+      rgba(22, 166, 182, 0.56) 0%,
+      transparent 58%
+    ),
+    linear-gradient(132deg, #061733 0%, #0b4c8a 52%, #13689e 100%);
+}
+
+.aup-hww-card--execution .aup-hww-visual {
+  background:
+    radial-gradient(
+      ellipse at 100% 85%,
+      rgba(115, 217, 194, 0.52) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 15% 15%,
+      rgba(29, 111, 194, 0.48) 0%,
+      transparent 58%
+    ),
+    linear-gradient(150deg, #071b3e 0%, #0b5497 60%, #15829b 100%);
+}
+
+.aup-hww-card--integrity .aup-hww-visual {
+  background:
+    radial-gradient(
+      ellipse at 90% 10%,
+      rgba(29, 111, 194, 0.52) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 20% 100%,
+      rgba(115, 217, 194, 0.48) 0%,
+      transparent 58%
+    ),
+    linear-gradient(128deg, #091d42 0%, #0f4f8f 54%, #167a9f 100%);
 }
 
 .aup-hww-visual-grid {
@@ -793,6 +813,25 @@ html:has(.aup-transition[data-active="true"]) {
     linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
   background-size: 26px 26px;
   pointer-events: none;
+  transition:
+    opacity 0.42s ease,
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Optional sheen band (used uniquely by Card 02 Precision airflow sweep) */
+.aup-hww-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(115, 217, 194, 0.36) 48%,
+    rgba(255, 255, 255, 0.28) 54%,
+    transparent 76%
+  );
+  transform: translate3d(-120%, 0, 0);
 }
 
 .aup-hww-cube {
@@ -808,6 +847,11 @@ html:has(.aup-transition[data-active="true"]) {
   -webkit-backdrop-filter: blur(4px);
   transform: rotate(-18deg);
   pointer-events: none;
+  transition:
+    translate 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    rotate 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease;
 }
 
 .aup-hww-cube--1 {
@@ -833,18 +877,368 @@ html:has(.aup-transition[data-active="true"]) {
   transform: rotate(24deg);
 }
 
+/* Individual cube compositions per card */
+.aup-hww-card--precision .aup-hww-cube--1 {
+  width: 84px;
+  height: 84px;
+  top: -12px;
+  right: 18px;
+  transform: rotate(14deg);
+}
+
+.aup-hww-card--precision .aup-hww-cube--2 {
+  width: 74px;
+  height: 74px;
+  bottom: 14px;
+  right: -20px;
+  transform: rotate(-22deg);
+}
+
+.aup-hww-card--audit .aup-hww-cube--1 {
+  width: 100px;
+  height: 72px;
+  top: 28px;
+  right: -26px;
+  transform: rotate(-12deg);
+}
+
+.aup-hww-card--audit .aup-hww-cube--2 {
+  width: 60px;
+  height: 60px;
+  bottom: -18px;
+  right: 68px;
+  transform: rotate(28deg);
+}
+
+.aup-hww-card--execution .aup-hww-cube--1 {
+  width: 82px;
+  height: 82px;
+  top: 16px;
+  right: -14px;
+  transform: rotate(26deg);
+}
+
+.aup-hww-card--execution .aup-hww-cube--2 {
+  width: 66px;
+  height: 66px;
+  bottom: -12px;
+  left: 34px;
+  right: auto;
+  transform: rotate(-16deg);
+}
+
+.aup-hww-card--integrity .aup-hww-cube--1 {
+  width: 96px;
+  height: 96px;
+  bottom: -24px;
+  top: auto;
+  right: -18px;
+  transform: rotate(18deg);
+}
+
+.aup-hww-card--integrity .aup-hww-cube--2 {
+  width: 58px;
+  height: 58px;
+  top: 18px;
+  right: 26px;
+  bottom: auto;
+  transform: rotate(-24deg);
+}
+
+/* Soiren display font for every card title (flat, crisp) */
 .aup-hww-visual-text {
   position: relative;
   z-index: 2;
   margin: 1rem 0 0;
-  font-family: "Surgena", "Space Grotesk", Arial, sans-serif;
-  font-size: 1.38rem;
-  font-weight: 500;
-  line-height: 1.16;
-  letter-spacing: -0.02em;
+  font-family: "Soiren", "Surgena", Arial, sans-serif;
+  font-size: 1.4rem;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
   color: #ffffff;
   white-space: pre-line;
-  text-shadow: 0 2px 14px rgba(7, 26, 61, 0.28);
+  transform-origin: left center;
+  transition:
+    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    letter-spacing 0.44s ease;
+}
+
+.aup-hww-card.is-expanded .aup-hww-visual-text {
+  transform: translate3d(0, 6px, 0) scale(0.96);
+}
+
+.aup-hww-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 0.72rem;
+  padding: 0 0.75rem;
+}
+
+.aup-hww-dash {
+  width: 22px;
+  height: 1px;
+  background: #c5cdd6;
+  transform-origin: left center;
+  transition:
+    width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.32s ease;
+}
+
+.aup-hww-card.is-expanded .aup-hww-dash {
+  width: 48px;
+  background: var(--aup-venice);
+}
+
+.aup-hww-card-copy {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.54;
+  color: #636770;
+}
+
+.aup-hww-card:not(.is-expanded) .aup-hww-card-copy {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Base expand drawer */
+.aup-hww-expand-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease;
+}
+
+.aup-hww-card.is-expanded .aup-hww-expand-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.aup-hww-expand-inner {
+  overflow: hidden;
+}
+
+.aup-hww-detail {
+  margin: 0;
+  padding: 0.72rem 0 0.25rem;
+  border-top: 1px solid #e2e8ee;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease;
+}
+
+.aup-hww-detail-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--aup-venice);
+}
+
+.aup-hww-detail-text {
+  margin: 0;
+  font-size: 0.79rem;
+  line-height: 1.48;
+  color: #1f2a3c;
+  font-weight: 500;
+}
+
+/* =========================================
+   UNIQUE EXPAND CHOREOGRAPHY PER CARD
+========================================= */
+
+/* 01 — Clarity: Cubes fan outward + grid softly zooms */
+.aup-hww-card--clarity.is-expanded .aup-hww-visual-grid {
+  transform: scale(1.12);
+  opacity: 0.75;
+}
+.aup-hww-card--clarity.is-expanded .aup-hww-cube--1 {
+  translate: 12px -12px;
+  scale: 1.12;
+}
+.aup-hww-card--clarity.is-expanded .aup-hww-cube--2 {
+  translate: -10px 10px;
+  scale: 0.92;
+}
+.aup-hww-card--clarity.is-expanded .aup-hww-cube--3 {
+  translate: -12px -8px;
+  scale: 1.08;
+}
+.aup-hww-card--clarity .aup-hww-detail {
+  transform: translate3d(0, -10px, 0);
+}
+.aup-hww-card--clarity.is-expanded .aup-hww-detail {
+  transform: translate3d(0, 0, 0);
+}
+
+/* 02 — Precision: Unidirectional laminar sweep + horizontal slide-in */
+.aup-hww-card--precision.is-expanded .aup-hww-sweep {
+  opacity: 1;
+  transform: translate3d(130%, 0, 0);
+  transition:
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
+}
+.aup-hww-card--precision.is-expanded .aup-hww-cube--1 {
+  translate: 18px 0;
+}
+.aup-hww-card--precision.is-expanded .aup-hww-cube--2 {
+  translate: -18px 0;
+}
+.aup-hww-card--precision .aup-hww-detail {
+  transform: translate3d(-16px, 0, 0);
+}
+.aup-hww-card--precision.is-expanded .aup-hww-detail {
+  transform: translate3d(0, 0, 0);
+}
+
+/* 03 — Audit: Dossier left accent rail draws down + sheet rises */
+.aup-hww-card--audit .aup-hww-detail {
+  position: relative;
+  border-top: 0;
+  padding: 0.4rem 0 0.3rem 0.85rem;
+  transform: translate3d(0, 14px, 0);
+}
+.aup-hww-card--audit .aup-hww-detail::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.4rem;
+  bottom: 0.3rem;
+  width: 2px;
+  background: var(--aup-teal);
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+.aup-hww-card--audit.is-expanded .aup-hww-detail {
+  transform: translate3d(0, 0, 0);
+}
+.aup-hww-card--audit.is-expanded .aup-hww-detail::before {
+  transform: scaleY(1);
+}
+.aup-hww-card--audit.is-expanded .aup-hww-cube--1 {
+  translate: -10px -8px;
+  rotate: 8deg;
+}
+.aup-hww-card--audit.is-expanded .aup-hww-cube--2 {
+  translate: 8px 8px;
+  scale: 0.94;
+}
+
+/* 04 — Execution: Metered hairline fill + calibrated square lock */
+.aup-hww-card--execution .aup-hww-detail {
+  position: relative;
+  border-top: 1px solid #e2e8ee;
+  transform: scale(0.95);
+  transform-origin: left top;
+}
+.aup-hww-card--execution .aup-hww-detail::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--aup-venice);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}
+.aup-hww-card--execution.is-expanded .aup-hww-detail {
+  transform: scale(1);
+}
+.aup-hww-card--execution.is-expanded .aup-hww-detail::before {
+  transform: scaleX(1);
+}
+.aup-hww-card--execution.is-expanded .aup-hww-cube--1 {
+  rotate: -26deg;
+  scale: 0.96;
+}
+.aup-hww-card--execution.is-expanded .aup-hww-cube--2 {
+  rotate: 16deg;
+  translate: 14px -8px;
+}
+
+/* 05 — Integrity: Badge inverts to navy + cubes align symmetrically */
+.aup-hww-card--integrity.is-expanded .aup-hww-notch-badge {
+  background: var(--aup-navy);
+  color: #ffffff;
+}
+.aup-hww-card--integrity.is-expanded {
+  background: #fafcff;
+}
+.aup-hww-card--integrity.is-expanded .aup-hww-cube--1 {
+  translate: -14px -10px;
+  rotate: -18deg;
+  scale: 0.9;
+}
+.aup-hww-card--integrity.is-expanded .aup-hww-cube--2 {
+  translate: -8px 10px;
+  rotate: 24deg;
+  scale: 1.06;
+}
+.aup-hww-card--integrity .aup-hww-detail {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+}
+.aup-hww-card--integrity.is-expanded .aup-hww-detail {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.aup-hww-card-foot {
+  margin-top: auto;
+  padding-top: 0.4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.aup-hww-card-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aup-muted);
+  transition: color 0.25s ease;
+}
+
+.aup-hww-card.is-expanded .aup-hww-card-tag {
+  color: var(--aup-venice);
+}
+
+.aup-hww-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #eef2f6;
+  color: var(--aup-navy);
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1;
+  transition:
+    background-color 0.28s ease,
+    color 0.28s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aup-hww-card.is-expanded .aup-hww-toggle {
+  background: var(--aup-navy);
+  color: #ffffff;
+  transform: rotate(180deg);
 }
 
 /* Bottom Progress Segments */
@@ -1139,13 +1533,31 @@ html:has(.aup-transition[data-active="true"]) {
     grid-template-columns: 1fr;
   }
 
+  .aup-hww-viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+  }
+
+  .aup-hww-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .aup-hww-track {
+    transform: none !important;
+    padding-left: 0;
+  }
+
   .aup-hww-card {
-    flex-basis: min(82vw, 300px);
-    min-height: 390px;
+    flex-basis: min(84vw, 316px);
+    height: 438px;
+    scroll-snap-align: start;
   }
 
   .aup-hww-progress {
-    justify-content: flex-start;
+    display: none;
   }
 
   .aup-nav-link--hide-sm {
@@ -1157,15 +1569,23 @@ html:has(.aup-transition[data-active="true"]) {
   .aup-nav-home,
   .aup-hww-pill,
   .aup-hww-arrow,
+  .aup-hww-track,
   .aup-hww-card,
-  .aup-hww-icon-chip,
+  .aup-hww-notch-badge,
+  .aup-hww-visual,
+  .aup-hww-visual-grid,
+  .aup-hww-visual-text,
+  .aup-hww-sweep,
+  .aup-hww-cube,
+  .aup-hww-dash,
+  .aup-hww-expand-panel,
+  .aup-hww-detail,
+  .aup-hww-detail::before,
+  .aup-hww-card-tag,
+  .aup-hww-toggle,
   .aup-hww-segment,
   .aup-btn-ghost,
   .aup-btn-lime {
     transition: none;
-  }
-
-  .aup-hww-track {
-    scroll-behavior: auto;
   }
 }

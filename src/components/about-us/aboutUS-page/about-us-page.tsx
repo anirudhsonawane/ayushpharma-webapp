@@ -3,6 +3,8 @@ import {
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
+  type TouchEvent as ReactTouchEvent,
+  type WheelEvent as ReactWheelEvent,
 } from "react";
 import { createPortal } from "react-dom";
 
@@ -59,38 +61,55 @@ const MILESTONES = [
 const WORK_CARDS = [
   {
     id: "01",
-    featured: true,
+    variant: "clarity",
     graphicLabel: "Engineering\nCleanroom\nClarity",
-    title: "Built for Regulated Pharma",
     body: "Structured cleanroom validation, HD airflow visualisation, and traceable documentation designed to keep sterile operations audit-ready from day one.",
+    detail:
+      "HD smoke studies, Grade A–D airflow mapping & risk-based protocols.",
+    detailLabel: "Core Scope",
+    tag: "Core Focus",
     icon: "shield",
   },
   {
     id: "02",
-    featured: false,
-    title: "First-Air\nPrecision",
+    variant: "precision",
+    graphicLabel: "First-Air\nPrecision",
     body: "Clear verification of unidirectional airflow protecting critical product exposure zones at rest and in dynamic operation.",
+    detail:
+      "Velocity uniformity, HEPA integrity, recovery tests & first-air checks.",
+    detailLabel: "Airflow Flow",
+    tag: "Airflow",
     icon: "wind",
   },
   {
     id: "03",
-    featured: false,
-    title: "Audit-Ready\nDocumentation",
+    variant: "audit",
+    graphicLabel: "Audit-Ready\nDocumentation",
     body: "Traceable protocols, risk assessments, and structured video evidence compiled for smooth regulatory inspections.",
+    detail: "Timestamped video logs, observation summaries & sign-off packs.",
+    detailLabel: "Dossier Pack",
+    tag: "Compliance",
     icon: "doc",
   },
   {
     id: "04",
-    featured: false,
-    title: "Disciplined\nExecution",
+    variant: "execution",
+    graphicLabel: "Disciplined\nExecution",
     body: "On-schedule field testing with calibrated instrumentation and minimal disruption to active manufacturing lines.",
+    detail:
+      "Planned shutdown windows, traceable calibration & zero-rush execution.",
+    detailLabel: "Site Schedule",
+    tag: "Field Ops",
     icon: "clock",
   },
   {
     id: "05",
-    featured: false,
-    title: "Engineering\nIntegrity",
+    variant: "integrity",
+    graphicLabel: "Engineering\nIntegrity",
     body: "Led hands-on by Founder Anand Sonawane with transparent reporting and practical remediation guidance.",
+    detail: "Direct senior review, honest findings & actionable CAPA support.",
+    detailLabel: "Oversight",
+    tag: "Leadership",
     icon: "check",
   },
 ] as const;
@@ -201,7 +220,10 @@ export default function AboutUsPage() {
   const curtainRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const workViewportRef = useRef<HTMLDivElement>(null);
   const workTrackRef = useRef<HTMLDivElement>(null);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const wheelLockRef = useRef(0);
   const timelineRef = useRef<ReturnType<
     typeof playAboutRouteTransition
   > | null>(null);
@@ -210,65 +232,111 @@ export default function AboutUsPage() {
   const busyRef = useRef(false);
 
   const [isOpen, setIsOpen] = useState(isAboutRoute);
-  const [activeSlide, setActiveSlide] = useState(0);
+  const [slidePage, setSlidePage] = useState<0 | 1>(0);
+  const [maxSlideOffset, setMaxSlideOffset] = useState(0);
+  const [expandedId, setExpandedId] = useState<string | null>("01");
 
   useAboutUsPageMotion(pageRef, isOpen);
 
-  function scrollWorkTo(index: number) {
+  // Measure the exact horizontal distance so stop 2 shows the remaining cards cleanly
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const viewport = workViewportRef.current;
     const track = workTrackRef.current;
-    if (!track) return;
+    if (!viewport || !track) return;
 
-    const clamped = Math.max(0, Math.min(index, WORK_CARDS.length - 1));
-    const card = track.children.item(clamped) as HTMLElement | null;
-    if (!card) return;
+    const measure = () => {
+      const nextMax = Math.max(
+        0,
+        Math.ceil(track.scrollWidth - viewport.clientWidth),
+      );
+      setMaxSlideOffset((prev) =>
+        Math.abs(prev - nextMax) > 1 ? nextMax : prev,
+      );
+    };
 
-    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-    const targetLeft = Math.min(Math.max(0, card.offsetLeft - 4), maxScroll);
+    const raf = window.requestAnimationFrame(measure);
+    window.addEventListener("resize", measure);
 
-    setActiveSlide(clamped);
-    track.scrollTo({
-      left: targetLeft,
-      behavior: prefersAboutReducedMotion() ? "auto" : "smooth",
-    });
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(measure);
+      observer.observe(viewport);
+      observer.observe(track);
+    }
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("resize", measure);
+      observer?.disconnect();
+    };
+  }, [isOpen]);
+
+  function goToSlidePage(page: 0 | 1) {
+    setSlidePage(page);
   }
 
-  function handleWorkScroll() {
-    const track = workTrackRef.current;
-    if (!track) return;
+  function handleToggleCard(id: string) {
+    setExpandedId((prev) => (prev === id ? null : id));
+  }
 
-    const maxScroll = track.scrollWidth - track.clientWidth;
-    if (maxScroll <= 2) {
-      setActiveSlide(0);
+  function handleWorkTouchStart(event: ReactTouchEvent<HTMLDivElement>) {
+    if (window.innerWidth <= 680) return;
+    const touch = event.touches[0];
+    if (!touch) return;
+    swipeStartRef.current = { x: touch.clientX, y: touch.clientY };
+  }
+
+  function handleWorkTouchEnd(event: ReactTouchEvent<HTMLDivElement>) {
+    if (window.innerWidth <= 680) return;
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    const touch = event.changedTouches[0];
+    if (!start || !touch) return;
+
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+
+    // Only react to deliberate horizontal swipes; ignore vertical page scroll
+    if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+
+    if (dx < 0) {
+      goToSlidePage(1);
+    } else {
+      goToSlidePage(0);
+    }
+  }
+
+  function handleWorkWheel(event: ReactWheelEvent<HTMLDivElement>) {
+    if (window.innerWidth <= 680) return;
+    // Only handle horizontal trackpad gestures; leave vertical scrolling untouched
+    if (
+      Math.abs(event.deltaX) <= Math.abs(event.deltaY) ||
+      Math.abs(event.deltaX) < 18
+    ) {
       return;
     }
 
-    if (track.scrollLeft >= maxScroll - 8) {
-      setActiveSlide(WORK_CARDS.length - 1);
-      return;
+    const now = Date.now();
+    if (now < wheelLockRef.current) return;
+
+    if (event.deltaX > 18 && slidePage === 0) {
+      wheelLockRef.current = now + 520;
+      goToSlidePage(1);
+    } else if (event.deltaX < -18 && slidePage === 1) {
+      wheelLockRef.current = now + 520;
+      goToSlidePage(0);
     }
-
-    let nearest = 0;
-    let minDist = Number.POSITIVE_INFINITY;
-
-    Array.from(track.children).forEach((child, idx) => {
-      const el = child as HTMLElement;
-      const dist = Math.abs(el.offsetLeft - track.scrollLeft);
-      if (dist < minDist) {
-        minDist = dist;
-        nearest = idx;
-      }
-    });
-
-    setActiveSlide(nearest);
   }
 
   function handleWorkKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
     if (event.key === "ArrowRight") {
       event.preventDefault();
-      scrollWorkTo(activeSlide + 1);
+      goToSlidePage(1);
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
-      scrollWorkTo(activeSlide - 1);
+      goToSlidePage(0);
     }
   }
 
@@ -633,23 +701,23 @@ export default function AboutUsPage() {
                 <div
                   className="aup-hww-arrows"
                   role="group"
-                  aria-label="Scroll How We Work cards"
+                  aria-label="Slide How We Work cards"
                 >
                   <button
                     type="button"
                     className="aup-hww-arrow"
-                    onClick={() => scrollWorkTo(activeSlide - 1)}
-                    disabled={activeSlide === 0}
-                    aria-label="Previous card"
+                    onClick={() => goToSlidePage(0)}
+                    disabled={slidePage === 0}
+                    aria-label="Show first cards"
                   >
                     <span aria-hidden="true">←</span>
                   </button>
                   <button
                     type="button"
                     className="aup-hww-arrow"
-                    onClick={() => scrollWorkTo(activeSlide + 1)}
-                    disabled={activeSlide === WORK_CARDS.length - 1}
-                    aria-label="Next card"
+                    onClick={() => goToSlidePage(1)}
+                    disabled={slidePage === 1 || maxSlideOffset === 0}
+                    aria-label="Show remaining cards"
                   >
                     <span aria-hidden="true">→</span>
                   </button>
@@ -657,80 +725,131 @@ export default function AboutUsPage() {
               </div>
             </aside>
 
-            {/* Right Horizontal Snap Card Track */}
+            {/* Right 2-Stop GPU Slide Track */}
             <div className="aup-hww-track-wrap">
               <div
-                ref={workTrackRef}
-                className="aup-hww-track"
-                onScroll={handleWorkScroll}
+                ref={workViewportRef}
+                className="aup-hww-viewport"
+                onTouchStart={handleWorkTouchStart}
+                onTouchEnd={handleWorkTouchEnd}
+                onWheel={handleWorkWheel}
                 onKeyDown={handleWorkKeyDown}
                 role="region"
                 aria-label="How we work principles"
                 tabIndex={0}
               >
-                {WORK_CARDS.map((card, idx) =>
-                  card.featured ? (
-                    <article
-                      key={card.id}
-                      className={`aup-hww-card aup-hww-card--featured${
-                        activeSlide === idx ? " is-active" : ""
-                      }`}
-                      onClick={() => scrollWorkTo(idx)}
-                    >
-                      <span className="aup-hww-notch-badge" aria-hidden="true">
-                        <WorkCardIcon name={card.icon} />
-                      </span>
+                <div
+                  ref={workTrackRef}
+                  className="aup-hww-track"
+                  style={{
+                    transform: `translate3d(-${slidePage === 1 ? maxSlideOffset : 0}px, 0, 0)`,
+                  }}
+                >
+                  {WORK_CARDS.map((card) => {
+                    const isExpanded = expandedId === card.id;
+                    const cleanTitle = card.graphicLabel.replace(/\n/g, " ");
 
-                      <div className="aup-hww-visual" aria-hidden="true">
-                        <div className="aup-hww-visual-grid" />
-                        <span className="aup-hww-cube aup-hww-cube--1" />
-                        <span className="aup-hww-cube aup-hww-cube--2" />
-                        <span className="aup-hww-cube aup-hww-cube--3" />
-                        <p className="aup-hww-visual-text">
-                          {card.graphicLabel}
-                        </p>
-                      </div>
-
-                      <div className="aup-hww-card-body">
-                        <span className="aup-hww-dash" aria-hidden="true" />
-                        <p>{card.body}</p>
-                      </div>
-                    </article>
-                  ) : (
-                    <article
-                      key={card.id}
-                      className={`aup-hww-card${
-                        activeSlide === idx ? " is-active" : ""
-                      }`}
-                      onClick={() => scrollWorkTo(idx)}
-                    >
-                      <h3 className="aup-hww-card-title">{card.title}</h3>
-
-                      <div className="aup-hww-card-body">
-                        <span className="aup-hww-dash" aria-hidden="true" />
-                        <p>{card.body}</p>
-                        <span className="aup-hww-icon-chip" aria-hidden="true">
+                    return (
+                      <article
+                        key={card.id}
+                        className={`aup-hww-card aup-hww-card--${card.variant}${
+                          isExpanded ? " is-expanded" : ""
+                        }`}
+                        onClick={() => handleToggleCard(card.id)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            handleToggleCard(card.id);
+                          }
+                        }}
+                        role="button"
+                        tabIndex={0}
+                        aria-expanded={isExpanded}
+                        aria-label={`${cleanTitle}${
+                          isExpanded ? " (expanded)" : " — click to expand"
+                        }`}
+                      >
+                        <span
+                          className="aup-hww-notch-badge"
+                          aria-hidden="true"
+                        >
                           <WorkCardIcon name={card.icon} />
                         </span>
-                      </div>
-                    </article>
-                  ),
-                )}
+
+                        <div className="aup-hww-visual">
+                          <div
+                            className="aup-hww-visual-grid"
+                            aria-hidden="true"
+                          />
+                          <span className="aup-hww-sweep" aria-hidden="true" />
+                          <span
+                            className="aup-hww-cube aup-hww-cube--1"
+                            aria-hidden="true"
+                          />
+                          <span
+                            className="aup-hww-cube aup-hww-cube--2"
+                            aria-hidden="true"
+                          />
+                          <span
+                            className="aup-hww-cube aup-hww-cube--3"
+                            aria-hidden="true"
+                          />
+                          <h3 className="aup-hww-visual-text">
+                            {card.graphicLabel}
+                          </h3>
+                        </div>
+
+                        <div className="aup-hww-card-body">
+                          <span className="aup-hww-dash" aria-hidden="true" />
+                          <p className="aup-hww-card-copy">{card.body}</p>
+
+                          <div className="aup-hww-expand-panel">
+                            <div className="aup-hww-expand-inner">
+                              <div className="aup-hww-detail">
+                                <span className="aup-hww-detail-label">
+                                  {card.detailLabel}
+                                </span>
+                                <p className="aup-hww-detail-text">
+                                  {card.detail}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="aup-hww-card-foot">
+                            <span className="aup-hww-card-tag">
+                              [{card.id}] · {card.tag}
+                            </span>
+                            <span className="aup-hww-toggle" aria-hidden="true">
+                              {isExpanded ? "−" : "+"}
+                            </span>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="aup-hww-progress" aria-label="Card progress">
-                {WORK_CARDS.map((card, idx) => (
-                  <button
-                    key={card.id}
-                    type="button"
-                    className={`aup-hww-segment${
-                      activeSlide === idx ? " is-active" : ""
-                    }`}
-                    onClick={() => scrollWorkTo(idx)}
-                    aria-label={`Go to card ${idx + 1}: ${card.title.replace("\n", " ")}`}
-                    aria-current={activeSlide === idx ? "true" : undefined}
-                  />
-                ))}
+              <div className="aup-hww-progress" aria-label="Slide position">
+                <button
+                  type="button"
+                  className={`aup-hww-segment${
+                    slidePage === 0 ? " is-active" : ""
+                  }`}
+                  onClick={() => goToSlidePage(0)}
+                  aria-label="Show starting cards"
+                  aria-current={slidePage === 0 ? "true" : undefined}
+                />
+                <button
+                  type="button"
+                  className={`aup-hww-segment${
+                    slidePage === 1 ? " is-active" : ""
+                  }`}
+                  onClick={() => goToSlidePage(1)}
+                  aria-label="Show remaining cards"
+                  aria-current={slidePage === 1 ? "true" : undefined}
+                />
               </div>
             </div>
           </div>
