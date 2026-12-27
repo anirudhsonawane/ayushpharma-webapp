@@ -371,27 +371,6 @@ export default function ServicesPage() {
           >
             SERVICES
           </h1>
-
-          <div className="svp-hero-aside">
-            <svg
-              className="svp-plus"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M12 4v16M4 12h16"
-                stroke="currentColor"
-                strokeWidth="1.25"
-                strokeLinecap="round"
-              />
-            </svg>
-
-            <div className="svp-hero-meta">
-              <strong>[05 Disciplines]</strong>
-              GxP Validation &amp; Testing
-            </div>
-          </div>
         </div>
 
         {/* Stacked Awwwards Editorial Service Rows */}

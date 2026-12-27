@@ -413,43 +413,6 @@ html:has(.svp-transition[data-active="true"]) .svp-kinetic-symbol {
   outline: none;
 }
 
-.svp-hero-aside {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2.25rem;
-  padding-top: 0.6rem;
-}
-
-.svp-plus {
-  width: 22px;
-  height: 22px;
-  color: var(--svp-muted);
-  transition:
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.25s ease;
-}
-
-.svp-hero:hover .svp-plus {
-  transform: rotate(90deg);
-  color: var(--svp-venice);
-}
-
-.svp-hero-meta {
-  text-align: right;
-  font-size: 0.72rem;
-  line-height: 1.5;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #6b7078;
-}
-
-.svp-hero-meta strong {
-  display: block;
-  color: var(--svp-venice);
-  font-weight: 700;
-}
-
 /* =========================================
    STACKED AWWWARDS SERVICE ROWS
    (Zero card shadow, zero GSAP transform clash)
@@ -868,19 +831,7 @@ html:has(.svp-transition[data-active="true"]) .svp-kinetic-symbol {
 
 @media (max-width: 780px) {
   .svp-hero {
-    flex-direction: column;
     padding-bottom: 2.5rem;
-  }
-
-  .svp-hero-aside {
-    flex-direction: row;
-    align-items: center;
-    width: 100%;
-    padding-top: 0;
-  }
-
-  .svp-hero-meta {
-    text-align: left;
   }
 
   .svp-row-main {
@@ -929,7 +880,6 @@ html:has(.svp-transition[data-active="true"]) .svp-kinetic-symbol {
 
 @media (prefers-reduced-motion: reduce) {
   .svp-nav-home,
-  .svp-plus,
   .svp-expand,
   .svp-enquire,
   .svp-enquire-arrow,

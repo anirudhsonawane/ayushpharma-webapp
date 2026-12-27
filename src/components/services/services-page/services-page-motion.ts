@@ -52,9 +52,7 @@ export function useServicesPageMotion(
           /* ---------------------------------
              01. HERO ENTRANCE (ON OPEN)
           --------------------------------- */
-          const heroTargets = page.querySelectorAll(
-            ".svp-wordmark, .svp-hero-aside",
-          );
+          const heroTargets = page.querySelectorAll(".svp-wordmark");
           if (heroTargets.length) {
             gsap.fromTo(
               heroTargets,
@@ -79,8 +77,9 @@ export function useServicesPageMotion(
             const rule = row.querySelector<HTMLElement>(".svp-row-rule");
             const idx = row.querySelector<HTMLElement>(".svp-idx");
             const title = row.querySelector<HTMLElement>(".svp-title");
-            const microItems =
-              row.querySelectorAll<HTMLElement>(".svp-micro-list li");
+            const microItems = row.querySelectorAll<HTMLElement>(
+              ".svp-micro-list li",
+            );
             const copy = row.querySelector<HTMLElement>(".svp-copy");
             const media = row.querySelector<HTMLElement>(".svp-media");
             const mediaImg = row.querySelector<HTMLElement>(".svp-media-img");
