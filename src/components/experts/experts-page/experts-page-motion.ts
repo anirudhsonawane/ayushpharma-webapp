@@ -47,7 +47,7 @@ export function useExpertsPageMotion(
              01. HERO ENTRANCE (ON OPEN)
           --------------------------------- */
           const heroMeta = page.querySelectorAll(
-            ".exp-intro-row .exp-label, .exp-intro-copy, .exp-year-tag",
+            ".exp-intro-row .exp-label, .exp-intro-copy",
           );
           if (heroMeta.length) {
             gsap.fromTo(

@@ -349,10 +349,6 @@ export default function ExpertsPage() {
               Leading airflow visualisation, cleanroom qualification, and
               audit-ready GxP documentation since 2012.
             </p>
-
-            <span className="exp-year-tag" aria-hidden="true">
-              /26
-            </span>
           </div>
 
           <div className="exp-hero-spread">
@@ -378,7 +374,7 @@ export default function ExpertsPage() {
 
               <div className="exp-facts" aria-label="Founder details">
                 <div className="exp-fact-col">
-                  <p className="exp-fact-label">Disciplines</p>
+                  <p className="exp-fact-label">Expertise in</p>
                   {DISCIPLINES.map((item) => (
                     <p key={item} className="exp-fact-item">
                       {item}
@@ -393,18 +389,17 @@ export default function ExpertsPage() {
                 </div>
 
                 <div className="exp-fact-col">
-                  <p className="exp-fact-label">Availability</p>
+                  <p className="exp-fact-label">Forming</p>
                   <p className="exp-fact-item exp-status">
                     <span className="exp-status-dot" aria-hidden="true" />
-                    <span>Accepting plant audits</span>
+                    <span>Founder at Anirudh Digital Studio</span>
                   </p>
                 </div>
               </div>
             </div>
 
-            <figure className="exp-hero-right">
+            <div className="exp-hero-right">
               <div className="exp-portrait-frame">
-                <div className="exp-portrait-grid" aria-hidden="true" />
                 <img
                   className="exp-portrait-img"
                   src="/assets/images/founder.png"
@@ -414,11 +409,7 @@ export default function ExpertsPage() {
                   draggable={false}
                 />
               </div>
-              <figcaption className="exp-portrait-caption">
-                <span>Founder &amp; Principal</span>
-                <span>Est. 2012</span>
-              </figcaption>
-            </figure>
+            </div>
           </div>
         </section>
 
@@ -461,7 +452,7 @@ export default function ExpertsPage() {
               className="exp-text-link exp-work-all"
               onClick={() => handoffTo(SERVICES_NAVIGATION_EVENT)}
             >
-              <span>All services (05)</span>
+              <span>All services</span>
               <ArrowRight className="exp-text-link-arrow" />
             </button>
           </div>
