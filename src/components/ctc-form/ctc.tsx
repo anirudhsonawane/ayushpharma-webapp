@@ -543,6 +543,13 @@ export default function ContactCTA() {
     visibleRouteRef.current = false;
     document.title = HOME_TITLE;
 
+    /* Ensure any other overlay (/about, /services, /experts) closes cleanly */
+    window.dispatchEvent(
+      new CustomEvent("ayush:route-exchange", {
+        detail: { active: "home" },
+      }),
+    );
+
     /* Reset scroll behind the opaque contact overlay */
 
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -945,11 +952,32 @@ export default function ContactCTA() {
      INTERACTION LOCK
   ======================================= */
 
+  function isOtherOverlayRoute() {
+    const path = window.location.pathname.replace(/\/+$/, "");
+    return path === "/about" || path === "/services" || path === "/experts";
+  }
+
   function lockHomepage(locked: boolean) {
+    const website = document.getElementById("website");
     const root = document.getElementById("root");
 
+    if (locked) {
+      if (root) {
+        root.inert = true;
+      }
+      if (website) {
+        website.inert = true;
+      }
+      return;
+    }
+
+    // Unlock #root always, and unlock #website whenever no other
+    // full-page overlay (/about, /services, /experts) is active.
     if (root) {
-      root.inert = locked;
+      root.inert = false;
+    }
+    if (website && !isOtherOverlayRoute()) {
+      website.inert = false;
     }
   }
 
@@ -1284,11 +1312,11 @@ export default function ContactCTA() {
 
     /* Browser Back and Forward. */
 
-    function handlePopState() {
+    const handlePopState = () => {
       historyPendingRef.current = false;
 
       syncRoute();
-    }
+    };
 
     window.addEventListener(CONTACT_NAVIGATION_EVENT, handleExternalContact);
 
@@ -1350,6 +1378,10 @@ export default function ContactCTA() {
 
       if (root) {
         root.inert = originalInert;
+      }
+      const website = document.getElementById("website");
+      if (website && !isOtherOverlayRoute()) {
+        website.inert = false;
       }
 
       originRef.current = null;

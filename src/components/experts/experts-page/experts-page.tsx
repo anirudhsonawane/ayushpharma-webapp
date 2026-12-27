@@ -151,8 +151,12 @@ function isExpertsRoute() {
 
 function setWebsiteInert(inert: boolean) {
   const website = document.getElementById("website");
+  const root = document.getElementById("root");
   if (website) {
     website.inert = inert;
+  }
+  if (!inert && root) {
+    root.inert = false;
   }
 }
 
