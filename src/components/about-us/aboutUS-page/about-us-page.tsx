@@ -220,7 +220,6 @@ export default function AboutUsPage() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const workViewportRef = useRef<HTMLDivElement>(null);
-  const workTrackRef = useRef<HTMLDivElement>(null);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const wheelLockRef = useRef(0);
   const lastWheelEventRef = useRef(0);
@@ -232,58 +231,43 @@ export default function AboutUsPage() {
   const busyRef = useRef(false);
 
   const [isOpen, setIsOpen] = useState(isAboutRoute);
-  const [slidePage, setSlidePage] = useState<0 | 1>(0);
-  const [maxSlideOffset, setMaxSlideOffset] = useState(0);
+  const [visibleCount, setVisibleCount] = useState<2 | 3>(() =>
+    typeof window !== "undefined" && window.innerWidth <= 1060 ? 2 : 3,
+  );
+  const [slidePage, setSlidePage] = useState(0);
   const [expandedId, setExpandedId] = useState<string | null>("01");
 
-  const slidePageRef = useRef<0 | 1>(0);
-  slidePageRef.current = slidePage;
+  // Exact grid stops:
+  // Desktop (3 visible): [0] -> cards 0,1,2 | [2] -> cards 2,3,4 (2 stops)
+  // Tablet  (2 visible): [0] -> cards 0,1   | [2] -> cards 2,3 | [3] -> cards 3,4
+  const slideStops = visibleCount === 3 ? [0, 2] : [0, 2, 3];
+  const lastPage = slideStops.length - 1;
+  const safeSlidePage = Math.min(slidePage, lastPage);
+  const startIndex = slideStops[safeSlidePage] ?? 0;
+
+  const slideStateRef = useRef({ page: safeSlidePage, lastPage });
+  slideStateRef.current = { page: safeSlidePage, lastPage };
 
   useAboutUsPageMotion(pageRef, isOpen);
 
-  // Measure the exact horizontal distance so stop 2 shows the remaining cards cleanly
+  // Sync grid column count cleanly across desktop & tablet
   useEffect(() => {
-    if (!isOpen) return;
-
-    const viewport = workViewportRef.current;
-    const track = workTrackRef.current;
-    if (!viewport || !track) return;
-
-    const measure = () => {
-      if (window.innerWidth <= 680) {
-        setMaxSlideOffset(0);
-        return;
+    const updateCols = () => {
+      const next: 2 | 3 = window.innerWidth <= 1060 ? 2 : 3;
+      setVisibleCount((prev) => {
+        if (prev === next) return prev;
+        setSlidePage(0);
+        return next;
+      });
+      if (workViewportRef.current && workViewportRef.current.scrollLeft !== 0) {
+        workViewportRef.current.scrollLeft = 0;
       }
-      // Guarantee viewport never drifts horizontally from focus/scroll
-      if (viewport.scrollLeft !== 0) {
-        viewport.scrollLeft = 0;
-      }
-      const nextMax = Math.max(
-        0,
-        Math.ceil(track.scrollWidth - viewport.clientWidth),
-      );
-      setMaxSlideOffset((prev) =>
-        Math.abs(prev - nextMax) > 1 ? nextMax : prev,
-      );
     };
 
-    const raf = window.requestAnimationFrame(measure);
-    window.addEventListener("resize", measure);
-    document.fonts?.ready.then(measure).catch(() => {});
-
-    let observer: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver(measure);
-      observer.observe(viewport);
-      observer.observe(track);
-    }
-
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.removeEventListener("resize", measure);
-      observer?.disconnect();
-    };
-  }, [isOpen]);
+    updateCols();
+    window.addEventListener("resize", updateCols);
+    return () => window.removeEventListener("resize", updateCols);
+  }, []);
 
   // Native non-passive wheel listener blocks Safari Back/Forward history swipe & momentum bounce
   useEffect(() => {
@@ -297,26 +281,24 @@ export default function AboutUsPage() {
       const absX = Math.abs(event.deltaX);
       const absY = Math.abs(event.deltaY);
 
-      // Ignore vertical page scrolling completely
       if (absX <= absY || absX < 4) return;
 
-      // Always prevent Safari/Chrome horizontal overscroll Back/Forward navigation
       event.preventDefault();
 
       const now = Date.now();
       const gapSinceLast = now - lastWheelEventRef.current;
       lastWheelEventRef.current = now;
 
-      // Ignore tail momentum from an already-handled gesture
       if (now < wheelLockRef.current && gapSinceLast < 140) return;
       if (absX < 18) return;
 
-      if (event.deltaX > 0 && slidePageRef.current === 0) {
+      const { page, lastPage: maxPage } = slideStateRef.current;
+      if (event.deltaX > 0 && page < maxPage) {
         wheelLockRef.current = now + 700;
-        setSlidePage(1);
-      } else if (event.deltaX < 0 && slidePageRef.current === 1) {
+        setSlidePage(page + 1);
+      } else if (event.deltaX < 0 && page > 0) {
         wheelLockRef.current = now + 700;
-        setSlidePage(0);
+        setSlidePage(page - 1);
       }
     };
 
@@ -324,15 +306,14 @@ export default function AboutUsPage() {
     return () => viewport.removeEventListener("wheel", onWheel);
   }, [isOpen]);
 
-  function goToSlidePage(page: 0 | 1) {
+  function goToSlidePage(page: number) {
     if (workViewportRef.current && workViewportRef.current.scrollLeft !== 0) {
       workViewportRef.current.scrollLeft = 0;
     }
-    setSlidePage(page);
+    setSlidePage(Math.max(0, Math.min(page, lastPage)));
   }
 
   function handleToggleCard(id: string) {
-    // Ensure viewport never auto-scrolls horizontally when a card receives focus
     if (workViewportRef.current && workViewportRef.current.scrollLeft !== 0) {
       workViewportRef.current.scrollLeft = 0;
     }
@@ -356,23 +337,22 @@ export default function AboutUsPage() {
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
 
-    // Only react to deliberate horizontal swipes; ignore vertical page scroll
     if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
 
     if (dx < 0) {
-      goToSlidePage(1);
+      goToSlidePage(safeSlidePage + 1);
     } else {
-      goToSlidePage(0);
+      goToSlidePage(safeSlidePage - 1);
     }
   }
 
   function handleWorkKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
     if (event.key === "ArrowRight") {
       event.preventDefault();
-      goToSlidePage(1);
+      goToSlidePage(safeSlidePage + 1);
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
-      goToSlidePage(0);
+      goToSlidePage(safeSlidePage - 1);
     }
   }
 
@@ -742,17 +722,17 @@ export default function AboutUsPage() {
                   <button
                     type="button"
                     className="aup-hww-arrow"
-                    onClick={() => goToSlidePage(0)}
-                    disabled={slidePage === 0}
-                    aria-label="Show first cards"
+                    onClick={() => goToSlidePage(safeSlidePage - 1)}
+                    disabled={safeSlidePage === 0}
+                    aria-label="Show previous cards"
                   >
                     <span aria-hidden="true">←</span>
                   </button>
                   <button
                     type="button"
                     className="aup-hww-arrow"
-                    onClick={() => goToSlidePage(1)}
-                    disabled={slidePage === 1 || maxSlideOffset === 0}
+                    onClick={() => goToSlidePage(safeSlidePage + 1)}
+                    disabled={safeSlidePage === lastPage}
                     aria-label="Show remaining cards"
                   >
                     <span aria-hidden="true">→</span>
@@ -761,7 +741,7 @@ export default function AboutUsPage() {
               </div>
             </aside>
 
-            {/* Right 2-Stop GPU Slide Track */}
+            {/* Right Exact Grid Slide Track */}
             <div className="aup-hww-track-wrap">
               <div
                 ref={workViewportRef}
@@ -774,10 +754,9 @@ export default function AboutUsPage() {
                 tabIndex={0}
               >
                 <div
-                  ref={workTrackRef}
                   className="aup-hww-track"
                   style={{
-                    transform: `translate3d(-${slidePage === 1 ? maxSlideOffset : 0}px, 0, 0)`,
+                    transform: `translate3d(calc(-${startIndex} * ((100% + var(--hww-gap)) / var(--hww-cols))), 0, 0)`,
                   }}
                 >
                   {WORK_CARDS.map((card) => {
@@ -871,24 +850,22 @@ export default function AboutUsPage() {
               </div>
 
               <div className="aup-hww-progress" aria-label="Slide position">
-                <button
-                  type="button"
-                  className={`aup-hww-segment${
-                    slidePage === 0 ? " is-active" : ""
-                  }`}
-                  onClick={() => goToSlidePage(0)}
-                  aria-label="Show starting cards"
-                  aria-current={slidePage === 0 ? "true" : undefined}
-                />
-                <button
-                  type="button"
-                  className={`aup-hww-segment${
-                    slidePage === 1 ? " is-active" : ""
-                  }`}
-                  onClick={() => goToSlidePage(1)}
-                  aria-label="Show remaining cards"
-                  aria-current={slidePage === 1 ? "true" : undefined}
-                />
+                {slideStops.map((stop, idx) => (
+                  <button
+                    key={stop}
+                    type="button"
+                    className={`aup-hww-segment${
+                      safeSlidePage === idx ? " is-active" : ""
+                    }`}
+                    onClick={() => goToSlidePage(idx)}
+                    aria-label={
+                      idx === 0
+                        ? "Show starting cards"
+                        : `Show cards ${stop + 1} to ${stop + visibleCount}`
+                    }
+                    aria-current={safeSlidePage === idx ? "true" : undefined}
+                  />
+                ))}
               </div>
             </div>
           </div>
