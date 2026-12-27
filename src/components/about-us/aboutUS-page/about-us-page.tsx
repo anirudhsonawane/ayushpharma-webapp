@@ -1,4 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { createPortal } from "react-dom";
 
 import {
@@ -51,35 +56,129 @@ const MILESTONES = [
   },
 ];
 
-const PILLARS = [
+const WORK_CARDS = [
   {
     id: "01",
-    title: "First-Air Precision",
-    body: "Clear verification of unidirectional airflow protecting critical product exposure zones at rest and in operation.",
+    featured: true,
+    graphicLabel: "Engineering\nCleanroom\nClarity",
+    title: "Built for Regulated Pharma",
+    body: "Structured cleanroom validation, HD airflow visualisation, and traceable documentation designed to keep sterile operations audit-ready from day one.",
+    icon: "shield",
   },
   {
     id: "02",
-    title: "Audit-Ready Documentation",
-    body: "Traceable protocols, risk assessments, and structured video reports built for smooth regulatory inspections.",
+    featured: false,
+    title: "First-Air\nPrecision",
+    body: "Clear verification of unidirectional airflow protecting critical product exposure zones at rest and in dynamic operation.",
+    icon: "wind",
   },
   {
     id: "03",
-    title: "Disciplined Execution",
-    body: "On-schedule field testing with calibrated instrumentation and minimal disruption to active manufacturing.",
+    featured: false,
+    title: "Audit-Ready\nDocumentation",
+    body: "Traceable protocols, risk assessments, and structured video evidence compiled for smooth regulatory inspections.",
+    icon: "doc",
   },
   {
     id: "04",
-    title: "Engineering Integrity",
-    body: "Led hands-on by Founder Anand Sonawane with transparent reporting and practical remediation guidance.",
+    featured: false,
+    title: "Disciplined\nExecution",
+    body: "On-schedule field testing with calibrated instrumentation and minimal disruption to active manufacturing lines.",
+    icon: "clock",
   },
-];
+  {
+    id: "05",
+    featured: false,
+    title: "Engineering\nIntegrity",
+    body: "Led hands-on by Founder Anand Sonawane with transparent reporting and practical remediation guidance.",
+    icon: "check",
+  },
+] as const;
 
-const STANDARDS = [
-  "ISO 14644-3",
-  "EU GMP Annex 1",
-  "US FDA Guidance",
-  "WHO GMP",
-];
+type WorkIconName = (typeof WORK_CARDS)[number]["icon"];
+
+function WorkCardIcon({ name }: { name: WorkIconName }) {
+  switch (name) {
+    case "wind":
+      return (
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path
+            d="M2.5 7.5h10.2a2.1 2.1 0 1 0-1.9-3M2.5 10.5h12.6a2.3 2.3 0 1 1-2.1 3.3M2.5 13.5h5.2a1.8 1.8 0 1 1-1.6 2.6"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case "doc":
+      return (
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path
+            d="M6 3.5h5.5L15 7v9.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M11.5 3.5V7H15M7.5 10.5h5M7.5 13.5h3.5"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case "clock":
+      return (
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle
+            cx="10"
+            cy="10"
+            r="6.75"
+            stroke="currentColor"
+            strokeWidth="1.4"
+          />
+          <path
+            d="M10 6.2v4l2.7 1.7"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case "check":
+      return (
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path
+            d="M10 2.75 15.8 5v4.6c0 3.7-2.45 6.35-5.8 7.65-3.35-1.3-5.8-3.95-5.8-7.65V5L10 2.75Z"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="m7.4 10.1 1.75 1.75 3.65-3.7"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path
+            d="M10 3.2 15.5 6.3v7.4L10 16.8l-5.5-3.1V6.3L10 3.2Z"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <circle cx="10" cy="10" r="1.8" fill="currentColor" />
+        </svg>
+      );
+  }
+}
 
 const INK_STATEMENT_WORDS =
   "Precision is more than a process. Since 2012, we engineer inspection-ready cleanrooms and airflow clarity for India’s regulated pharmaceutical facilities.".split(
@@ -102,6 +201,7 @@ export default function AboutUsPage() {
   const curtainRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const workTrackRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<ReturnType<
     typeof playAboutRouteTransition
   > | null>(null);
@@ -110,8 +210,67 @@ export default function AboutUsPage() {
   const busyRef = useRef(false);
 
   const [isOpen, setIsOpen] = useState(isAboutRoute);
+  const [activeSlide, setActiveSlide] = useState(0);
 
   useAboutUsPageMotion(pageRef, isOpen);
+
+  function scrollWorkTo(index: number) {
+    const track = workTrackRef.current;
+    if (!track) return;
+
+    const clamped = Math.max(0, Math.min(index, WORK_CARDS.length - 1));
+    const card = track.children.item(clamped) as HTMLElement | null;
+    if (!card) return;
+
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const targetLeft = Math.min(Math.max(0, card.offsetLeft - 4), maxScroll);
+
+    setActiveSlide(clamped);
+    track.scrollTo({
+      left: targetLeft,
+      behavior: prefersAboutReducedMotion() ? "auto" : "smooth",
+    });
+  }
+
+  function handleWorkScroll() {
+    const track = workTrackRef.current;
+    if (!track) return;
+
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    if (maxScroll <= 2) {
+      setActiveSlide(0);
+      return;
+    }
+
+    if (track.scrollLeft >= maxScroll - 8) {
+      setActiveSlide(WORK_CARDS.length - 1);
+      return;
+    }
+
+    let nearest = 0;
+    let minDist = Number.POSITIVE_INFINITY;
+
+    Array.from(track.children).forEach((child, idx) => {
+      const el = child as HTMLElement;
+      const dist = Math.abs(el.offsetLeft - track.scrollLeft);
+      if (dist < minDist) {
+        minDist = dist;
+        nearest = idx;
+      }
+    });
+
+    setActiveSlide(nearest);
+  }
+
+  function handleWorkKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      scrollWorkTo(activeSlide + 1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      scrollWorkTo(activeSlide - 1);
+    }
+  }
 
   function transitionTo(destination: AboutDestination, pushHistory = true) {
     if (busyRef.current) return;
@@ -174,6 +333,7 @@ export default function AboutUsPage() {
   function openContactFromAbout() {
     if (busyRef.current) return;
 
+    // Close /about cleanly and hand off to existing Contact curtain
     visibleRef.current = false;
     setIsOpen(false);
     setWebsiteInert(false);
@@ -186,6 +346,7 @@ export default function AboutUsPage() {
     );
   }
 
+  // Initial direct /about load & popstate sync
   useEffect(() => {
     if (isAboutRoute()) {
       setWebsiteInert(true);
@@ -239,6 +400,7 @@ export default function AboutUsPage() {
         aria-label="About Ayush Pharma and Engineering"
         hidden={!isOpen}
       >
+        {/* Sticky Editorial Nav */}
         <header className="aup-nav">
           <button
             type="button"
@@ -283,6 +445,7 @@ export default function AboutUsPage() {
           </nav>
         </header>
 
+        {/* Hero Band */}
         <div className="aup-hero">
           <h1
             ref={headingRef}
@@ -304,6 +467,7 @@ export default function AboutUsPage() {
           </div>
         </div>
 
+        {/* Story & Layered Founder Portrait */}
         <section className="aup-ink-band" aria-label="Our commitment">
           <p className="aup-eyebrow">(OUR COMMITMENT)</p>
           <p className="aup-ink-statement">
@@ -389,6 +553,7 @@ export default function AboutUsPage() {
           </figure>
         </div>
 
+        {/* Milestone Timeline */}
         <section
           className="aup-section aup-section--alt"
           aria-labelledby="aup-journey-title"
@@ -413,48 +578,165 @@ export default function AboutUsPage() {
           </div>
         </section>
 
-        <section className="aup-section" aria-labelledby="aup-standards-title">
-          <div className="aup-section-head">
-            <div>
-              <p className="aup-eyebrow">(HOW WE WORK)</p>
-              <h2 id="aup-standards-title" className="aup-section-title">
-                Built around global GMP compliance.
-              </h2>
-            </div>
-          </div>
-
-          <div className="aup-pillars">
-            {PILLARS.map((pillar) => (
-              <article key={pillar.id} className="aup-pillar">
-                <span className="aup-pillar-index">[{pillar.id}]</span>
-                <h3>{pillar.title}</h3>
-                <p>{pillar.body}</p>
-              </article>
-            ))}
-          </div>
-
-          <div
-            className="aup-standards"
-            aria-label="Standards and certifications"
+        {/* How We Work — Interactive Editorial Carousel */}
+        <section
+          className="aup-section aup-hww"
+          aria-labelledby="aup-hww-title"
+        >
+          <svg
+            className="aup-hww-rings"
+            viewBox="0 0 420 420"
+            fill="none"
+            aria-hidden="true"
           >
-            {STANDARDS.map((std) => (
-              <span key={std} className="aup-chip">
-                {std}
-              </span>
+            {Array.from({ length: 14 }).map((_, i) => (
+              <circle
+                key={i}
+                cx="280"
+                cy="180"
+                r={52 + i * 11}
+                stroke="currentColor"
+                strokeWidth="0.7"
+                strokeDasharray="2 5"
+              />
             ))}
+          </svg>
 
-            <a
-              href="/assets/images/iso-certificate.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="aup-cert-link"
-            >
-              <span>View ISO Certificate</span>
-              <span aria-hidden="true">↗</span>
-            </a>
+          <div className="aup-hww-head">
+            <h2 id="aup-hww-title" className="aup-hww-title">
+              How We Work
+              <span className="aup-hww-title-arrow" aria-hidden="true">
+                ↴
+              </span>
+            </h2>
+          </div>
+
+          <div className="aup-hww-layout">
+            {/* Left Fixed Rail */}
+            <aside className="aup-hww-rail">
+              <a
+                href="/assets/images/iso-certificate.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="aup-hww-pill"
+              >
+                <span>ISO Certificate</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+
+              <div className="aup-hww-rail-bottom">
+                <p className="aup-hww-caption">
+                  Validation, testing, and documentation built for inspection
+                  readiness.
+                </p>
+
+                <div
+                  className="aup-hww-arrows"
+                  role="group"
+                  aria-label="Scroll How We Work cards"
+                >
+                  <button
+                    type="button"
+                    className="aup-hww-arrow"
+                    onClick={() => scrollWorkTo(activeSlide - 1)}
+                    disabled={activeSlide === 0}
+                    aria-label="Previous card"
+                  >
+                    <span aria-hidden="true">←</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="aup-hww-arrow"
+                    onClick={() => scrollWorkTo(activeSlide + 1)}
+                    disabled={activeSlide === WORK_CARDS.length - 1}
+                    aria-label="Next card"
+                  >
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+              </div>
+            </aside>
+
+            {/* Right Horizontal Snap Card Track */}
+            <div className="aup-hww-track-wrap">
+              <div
+                ref={workTrackRef}
+                className="aup-hww-track"
+                onScroll={handleWorkScroll}
+                onKeyDown={handleWorkKeyDown}
+                role="region"
+                aria-label="How we work principles"
+                tabIndex={0}
+              >
+                {WORK_CARDS.map((card, idx) =>
+                  card.featured ? (
+                    <article
+                      key={card.id}
+                      className={`aup-hww-card aup-hww-card--featured${
+                        activeSlide === idx ? " is-active" : ""
+                      }`}
+                      onClick={() => scrollWorkTo(idx)}
+                    >
+                      <span className="aup-hww-notch-badge" aria-hidden="true">
+                        <WorkCardIcon name={card.icon} />
+                      </span>
+
+                      <div className="aup-hww-visual" aria-hidden="true">
+                        <div className="aup-hww-visual-grid" />
+                        <span className="aup-hww-cube aup-hww-cube--1" />
+                        <span className="aup-hww-cube aup-hww-cube--2" />
+                        <span className="aup-hww-cube aup-hww-cube--3" />
+                        <p className="aup-hww-visual-text">
+                          {card.graphicLabel}
+                        </p>
+                      </div>
+
+                      <div className="aup-hww-card-body">
+                        <span className="aup-hww-dash" aria-hidden="true" />
+                        <p>{card.body}</p>
+                      </div>
+                    </article>
+                  ) : (
+                    <article
+                      key={card.id}
+                      className={`aup-hww-card${
+                        activeSlide === idx ? " is-active" : ""
+                      }`}
+                      onClick={() => scrollWorkTo(idx)}
+                    >
+                      <h3 className="aup-hww-card-title">{card.title}</h3>
+
+                      <div className="aup-hww-card-body">
+                        <span className="aup-hww-dash" aria-hidden="true" />
+                        <p>{card.body}</p>
+                        <span className="aup-hww-icon-chip" aria-hidden="true">
+                          <WorkCardIcon name={card.icon} />
+                        </span>
+                      </div>
+                    </article>
+                  ),
+                )}
+              </div>
+
+              <div className="aup-hww-progress" aria-label="Card progress">
+                {WORK_CARDS.map((card, idx) => (
+                  <button
+                    key={card.id}
+                    type="button"
+                    className={`aup-hww-segment${
+                      activeSlide === idx ? " is-active" : ""
+                    }`}
+                    onClick={() => scrollWorkTo(idx)}
+                    aria-label={`Go to card ${idx + 1}: ${card.title.replace("\n", " ")}`}
+                    aria-current={activeSlide === idx ? "true" : undefined}
+                  />
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
+        {/* Bottom CTA Band */}
         <div className="aup-cta-band">
           <div>
             <p className="aup-cta-eyebrow">Next Step</p>
@@ -484,6 +766,7 @@ export default function AboutUsPage() {
         </div>
       </section>
 
+      {/* Option 1 — Editorial Curtain Overlay */}
       <div
         ref={curtainRef}
         className="aup-transition"

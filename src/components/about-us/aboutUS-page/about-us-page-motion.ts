@@ -8,11 +8,11 @@ gsap.registerPlugin(ScrollTrigger);
    AYUSH PHARMA & ENGINEERING
 
    ABOUT US PAGE — GPU SCROLL CHOREOGRAPHY
-   - Scrubbed Word-by-Word Ink Fill (.aup-ink-band)
+   - Scrubbed Word-by-Word Ink Fill (.aup-ink-word)
    - Hero Staggered Entrance
    - Story & Stat Card Reveals
    - Layered Founder Polaroid Counter-Parallax
-   - Milestone Timeline, Pillars, Standards & CTA
+   - Milestone Timeline, How We Work Carousel & CTA
 
    Scoped strictly to the .aup-page scroller.
    Transforms, opacity & color only (zero layout shift).
@@ -43,11 +43,15 @@ export function useAboutUsPageMotion(
     let raf2 = 0;
     let ctx: gsap.Context | null = null;
 
+    // Wait two paint frames so hidden->visible geometry settles accurately
     raf1 = requestAnimationFrame(() => {
       raf2 = requestAnimationFrame(() => {
         if (disposed || !page.isConnected) return;
 
         ctx = gsap.context(() => {
+          /* ---------------------------------
+             01. HERO ENTRANCE (ON OPEN)
+          --------------------------------- */
           const heroTargets = page.querySelectorAll(
             ".aup-wordmark, .aup-hero-grid .aup-eyebrow, .aup-headline",
           );
@@ -66,6 +70,9 @@ export function useAboutUsPageMotion(
             );
           }
 
+          /* ---------------------------------
+             03. SCRUBBED WORD-BY-WORD INK FILL
+          --------------------------------- */
           const inkSection = page.querySelector<HTMLElement>(".aup-ink-band");
           const inkWords = page.querySelectorAll<HTMLElement>(".aup-ink-word");
           if (inkSection && inkWords.length) {
@@ -87,6 +94,9 @@ export function useAboutUsPageMotion(
             );
           }
 
+          /* ---------------------------------
+             04. STORY PARAGRAPHS + STATS
+          --------------------------------- */
           const copyItems = page.querySelectorAll(".aup-copy > p");
           if (copyItems.length) {
             gsap.from(copyItems, {
@@ -124,6 +134,9 @@ export function useAboutUsPageMotion(
             });
           }
 
+          /* ---------------------------------
+             05. LAYERED POLAROID PARALLAX
+          --------------------------------- */
           const backingPaper = page.querySelector<HTMLElement>(
             ".aup-portrait-paper",
           );
@@ -185,6 +198,9 @@ export function useAboutUsPageMotion(
             });
           }
 
+          /* ---------------------------------
+             06. MILESTONE TIMELINE (2012-2026)
+          --------------------------------- */
           const milestones = page.querySelectorAll(".aup-milestone");
           if (milestones.length) {
             gsap.from(milestones, {
@@ -203,43 +219,49 @@ export function useAboutUsPageMotion(
             });
           }
 
-          const pillars = page.querySelectorAll(".aup-pillar");
-          if (pillars.length) {
-            gsap.from(pillars, {
-              y: 28,
+          /* ---------------------------------
+             07. HOW WE WORK CAROUSEL
+          --------------------------------- */
+          const hwwHead = page.querySelector(".aup-hww-head");
+          const hwwRail = page.querySelector(".aup-hww-rail");
+          if (hwwHead || hwwRail) {
+            gsap.from([hwwHead, hwwRail].filter(Boolean), {
+              y: 26,
               opacity: 0,
-              duration: 0.62,
+              duration: 0.65,
               stagger: 0.09,
               ease: "power3.out",
               clearProps: "transform,opacity",
               scrollTrigger: {
                 scroller: page,
-                trigger: ".aup-pillars",
+                trigger: ".aup-hww",
                 start: "top 82%",
                 once: true,
               },
             });
           }
 
-          const chips = page.querySelectorAll(".aup-chip, .aup-cert-link");
-          if (chips.length) {
-            gsap.from(chips, {
-              y: 16,
+          const hwwCards = page.querySelectorAll(".aup-hww-card");
+          if (hwwCards.length) {
+            gsap.from(hwwCards, {
+              y: 34,
               opacity: 0,
-              scale: 0.94,
-              duration: 0.5,
-              stagger: 0.06,
-              ease: "power2.out",
+              duration: 0.68,
+              stagger: 0.08,
+              ease: "power3.out",
               clearProps: "transform,opacity",
               scrollTrigger: {
                 scroller: page,
-                trigger: ".aup-standards",
-                start: "top 88%",
+                trigger: ".aup-hww-track",
+                start: "top 84%",
                 once: true,
               },
             });
           }
 
+          /* ---------------------------------
+             08. BOTTOM CTA BAND
+          --------------------------------- */
           const ctaBand = page.querySelector(".aup-cta-band");
           if (ctaBand) {
             gsap.from(ctaBand.children, {
