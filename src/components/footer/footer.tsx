@@ -16,9 +16,11 @@ const EMAIL = "info@ayushpharmaeng.com";
 
 const CONTACT_ROUTE = "/contact";
 const ABOUT_ROUTE = "/about";
+const SERVICES_ROUTE = "/services";
 
 const CONTACT_NAVIGATION_EVENT = "ayush:open-contact";
 const ABOUT_NAVIGATION_EVENT = "ayush:open-about";
+const SERVICES_NAVIGATION_EVENT = "ayush:open-services";
 
 const PHONES = [
   {
@@ -46,7 +48,7 @@ const NAVIGATION = [
   },
   {
     label: "Services",
-    href: "#services",
+    href: SERVICES_ROUTE,
   },
   {
     label: "Our Experts",
@@ -59,7 +61,7 @@ const NAVIGATION = [
 ];
 
 /* =========================================
-   SHARED PAGE TRANSITION DISPATCHER
+   SHARED CONTACT PAGE TRANSITION
 ========================================= */
 
 function dispatchRouteEvent(
@@ -96,6 +98,10 @@ function handleContactNavigation(event: MouseEvent<HTMLAnchorElement>) {
 
 function handleAboutNavigation(event: MouseEvent<HTMLAnchorElement>) {
   dispatchRouteEvent(event, ABOUT_NAVIGATION_EVENT);
+}
+
+function handleServicesNavigation(event: MouseEvent<HTMLAnchorElement>) {
+  dispatchRouteEvent(event, SERVICES_NAVIGATION_EVENT);
 }
 
 /* =========================================
@@ -237,7 +243,9 @@ export default function Footer() {
                     ? handleContactNavigation
                     : item.href === ABOUT_ROUTE
                       ? handleAboutNavigation
-                      : undefined
+                      : item.href === SERVICES_ROUTE
+                        ? handleServicesNavigation
+                        : undefined
                 }
               >
                 {item.label}

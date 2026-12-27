@@ -1,0 +1,713 @@
+@font-face {
+  font-family: "Soiren";
+  src: url("/fonts/soiren.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+   SERVICES PAGE — /services
+   Awwwards Editorial Layout + Ocean Blue System
+========================================= */
+
+html:has(.svp-page:not([hidden])),
+html:has(.svp-transition[data-active="true"]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* =========================================
+   FULL-PAGE OVERLAY
+========================================= */
+
+.svp-page {
+  --svp-navy: #071a3d;
+  --svp-venice: #0b5497;
+  --svp-teal: #16a6b6;
+  --svp-mint: #73d9c2;
+  --svp-lime: #dfff40;
+  --svp-bg: #f5f5f3;
+  --svp-white: #ffffff;
+  --svp-ink: #121215;
+  --svp-body: #1e2026;
+  --svp-muted: #7c828c;
+  --svp-divider: #cfd5dc;
+
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  width: 100%;
+  height: 100svh;
+  overflow-y: auto;
+  overflow-x: clip;
+  overscroll-behavior-x: contain;
+  background: var(--svp-bg);
+  color: var(--svp-ink);
+  font-family: "Inter", Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-overflow-scrolling: touch;
+}
+
+.svp-page[hidden] {
+  display: none !important;
+}
+
+.svp-page *,
+.svp-page *::before,
+.svp-page *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   STICKY EDITORIAL NAVBAR
+========================================= */
+
+.svp-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.15rem clamp(1.25rem, 4.4vw, 4rem);
+  background: rgba(245, 245, 243, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #d8dde2;
+}
+
+.svp-nav-home {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--svp-venice);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+.svp-nav-home:hover {
+  opacity: 0.7;
+  transform: translateX(-3px);
+}
+
+.svp-nav-brand {
+  justify-self: center;
+  color: var(--svp-ink);
+  font-family: "Surgena", "Space Grotesk", Arial, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.svp-nav-links {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.svp-nav-active {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--svp-venice);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.svp-nav-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--svp-venice);
+}
+
+.svp-nav-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--svp-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.svp-nav-link:hover {
+  color: var(--svp-venice);
+}
+
+/* =========================================
+   MONUMENTAL SERVICES HERO
+========================================= */
+
+.svp-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2rem;
+  padding: clamp(2rem, 4.5vw, 4.25rem) clamp(1.25rem, 4.4vw, 4rem)
+    clamp(3rem, 6.5vw, 6rem);
+  background: var(--svp-bg);
+}
+
+.svp-wordmark {
+  margin: 0;
+  font-family: "Soiren", "Surgena", Arial, sans-serif;
+  font-size: clamp(3.8rem, 15vw, 13.8rem);
+  font-weight: 400;
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+  color: var(--svp-ink);
+  text-transform: uppercase;
+}
+
+.svp-wordmark:focus,
+.svp-wordmark:focus-visible {
+  outline: none;
+}
+
+.svp-hero-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2.25rem;
+  padding-top: 0.6rem;
+}
+
+.svp-reticle {
+  width: 22px;
+  height: 22px;
+  color: var(--svp-muted);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.svp-hero:hover .svp-reticle {
+  transform: rotate(90deg);
+}
+
+.svp-hero-meta {
+  text-align: right;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6b7078;
+}
+
+.svp-hero-meta strong {
+  display: block;
+  color: var(--svp-venice);
+  font-weight: 700;
+}
+
+/* =========================================
+   STACKED AWWWARDS SERVICE ROWS
+   (Zero card shadow, zero GSAP transform clash)
+========================================= */
+
+.svp-rows {
+  background: var(--svp-bg);
+}
+
+.svp-row {
+  position: relative;
+  background: var(--svp-bg);
+  transition: background-color 0.28s ease;
+}
+
+.svp-row:last-child {
+  border-bottom: 1px solid var(--svp-divider);
+}
+
+.svp-row:hover,
+.svp-row.is-open {
+  background: var(--svp-white);
+}
+
+/* Drawn top hairline rule animated by GSAP scaleX */
+.svp-row-rule {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--svp-divider);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.svp-row-main {
+  width: 100%;
+  display: grid;
+  grid-template-columns:
+    46px
+    minmax(190px, 1.3fr)
+    minmax(150px, 0.9fr)
+    minmax(210px, 1.4fr)
+    clamp(210px, 22vw, 330px);
+  gap: 1rem clamp(1.1rem, 2.4vw, 2.25rem);
+  align-items: start;
+  padding: clamp(1.35rem, 2.5vw, 2rem) 0 clamp(1.35rem, 2.5vw, 2rem)
+    clamp(1.25rem, 4.4vw, 4rem);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.svp-row-main:focus-visible {
+  outline: 2px solid var(--svp-venice);
+  outline-offset: -2px;
+}
+
+/* Col 1: Index */
+.svp-idx {
+  padding-top: 0.35rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--svp-ink);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.22s ease;
+}
+
+.svp-row:hover .svp-idx,
+.svp-row.is-open .svp-idx {
+  color: var(--svp-venice);
+}
+
+/* Col 2: Masked High-Contrast Serif Title */
+.svp-title-mask {
+  overflow: hidden;
+  padding-bottom: 0.14em;
+}
+
+.svp-title {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.85rem, 3.1vw, 2.85rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  color: var(--svp-ink);
+  transition: color 0.25s ease;
+}
+
+.svp-row:hover .svp-title,
+.svp-row.is-open .svp-title {
+  color: var(--svp-navy);
+}
+
+/* Col 3: Venice Blue Micro Deliverable List */
+.svp-micro-list {
+  list-style: none;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--svp-venice);
+}
+
+/* Col 4: Concise Copy Paragraph */
+.svp-copy {
+  margin: 0.2rem 0 0;
+  max-width: 34ch;
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.48;
+  letter-spacing: -0.01em;
+  color: var(--svp-body);
+}
+
+/* Col 5: Flush-Right Real WebP Image Frame */
+.svp-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: linear-gradient(135deg, #071a3d 0%, #0b5497 100%);
+}
+
+.svp-media-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  will-change: transform;
+}
+
+/* Subtle hover brightness polish without fighting GSAP parallax transform */
+.svp-row:hover .svp-media-img {
+  filter: contrast(1.04) saturate(1.06);
+}
+
+/* Expandable Detail Bar */
+.svp-expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease;
+}
+
+.svp-row.is-open .svp-expand {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.svp-expand-inner {
+  overflow: hidden;
+}
+
+.svp-expand-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 clamp(1.25rem, 4.4vw, 4rem) 1.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px dashed var(--svp-divider);
+}
+
+.svp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.svp-tag {
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  background: #eef3f8;
+  color: var(--svp-navy);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.svp-enquire {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--svp-ink);
+  background: transparent;
+  color: var(--svp-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease;
+}
+
+.svp-enquire:hover {
+  background: var(--svp-navy);
+  border-color: var(--svp-navy);
+  color: var(--svp-white);
+}
+
+.svp-enquire:focus-visible {
+  outline: 2px solid var(--svp-venice);
+  outline-offset: 2px;
+}
+
+.svp-enquire-arrow {
+  width: 11px;
+  height: 11px;
+  flex: 0 0 auto;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.svp-enquire:hover .svp-enquire-arrow {
+  transform: translate(1.5px, -1.5px);
+}
+
+/* =========================================
+   BOTTOM CTA BAND (Matches Home Let's Connect Sweep)
+========================================= */
+
+.svp-cta-band {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.75rem;
+  padding: clamp(3.5rem, 6vw, 5.25rem) clamp(1.25rem, 4.4vw, 4rem);
+  background:
+    radial-gradient(
+      ellipse at 100% 100%,
+      rgba(115, 217, 194, 0.55) 0%,
+      rgba(22, 166, 182, 0.45) 28%,
+      transparent 62%
+    ),
+    linear-gradient(135deg, #071a3d 0%, #0b5497 58%, #174ea6 100%);
+  color: var(--svp-white);
+}
+
+.svp-cta-eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.svp-cta-title {
+  margin: 0.5rem 0 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.75rem, 3.2vw, 2.65rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.svp-btn-lime {
+  --connect-background: #dfff40;
+  --connect-hover: #ffffff;
+  --connect-foreground: #080808;
+  --connect-enter-duration: 1.1s;
+  --connect-exit-duration: 1s;
+  --connect-enter-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --connect-exit-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.85rem 1.55rem;
+  border-radius: 999px;
+  border: 0;
+  background: var(--connect-background);
+  color: var(--connect-foreground);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  appearance: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.svp-btn-lime-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--connect-hover);
+  transform: translate3d(-101%, 0, 0);
+  transition: transform var(--connect-exit-duration) var(--connect-exit-ease);
+  pointer-events: none;
+}
+
+.svp-btn-lime-label,
+.svp-btn-lime-icon {
+  position: relative;
+  z-index: 2;
+  color: var(--connect-foreground);
+  pointer-events: none;
+}
+
+.svp-btn-lime-icon {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .svp-btn-lime:hover .svp-btn-lime-surface {
+    transform: translate3d(0, 0, 0);
+    transition-duration: var(--connect-enter-duration);
+    transition-timing-function: var(--connect-enter-ease);
+  }
+}
+
+.svp-btn-lime:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 5px;
+}
+
+.svp-btn-lime:focus-visible .svp-btn-lime-surface {
+  transform: translate3d(0, 0, 0);
+  transition-duration: var(--connect-enter-duration);
+  transition-timing-function: var(--connect-enter-ease);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .svp-btn-lime:active .svp-btn-lime-surface {
+    transform: translate3d(0, 0, 0);
+    transition-duration: 0.15s;
+  }
+}
+
+/* =========================================
+   MINIMAL OCEAN BLUE CURTAIN TRANSITION
+========================================= */
+
+.svp-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(1.5rem, 3.5vw, 2.75rem) clamp(1.25rem, 4.4vw, 4rem);
+  background:
+    radial-gradient(
+      ellipse at 100% 100%,
+      rgba(115, 217, 194, 0.68) 0%,
+      rgba(22, 166, 182, 0.68) 20%,
+      transparent 60%
+    ),
+    linear-gradient(135deg, #071a3d 0%, #0b5497 52%, #174ea6 100%);
+  color: #ffffff;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  clip-path: inset(100% 0% 0% 0%);
+  overflow: hidden;
+}
+
+.svp-transition[data-active="true"] {
+  pointer-events: auto;
+  will-change: clip-path;
+}
+
+.svp-transition-mask {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  min-height: clamp(6rem, 22vw, 18rem);
+}
+
+.svp-transition-word {
+  display: none;
+  font-family: "Soiren", "Surgena", Arial, sans-serif;
+  font-size: clamp(3.8rem, 16vw, 14.5rem);
+  font-weight: 400;
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+  color: #ffffff;
+  will-change: transform;
+}
+
+.svp-transition[data-destination="services"]
+  .svp-transition-word[data-services-word="services"],
+.svp-transition[data-destination="home"]
+  .svp-transition-word[data-services-word="home"] {
+  display: block;
+}
+
+/* =========================================
+   RESPONSIVE & REDUCED MOTION
+========================================= */
+
+@media (max-width: 1120px) {
+  .svp-row-main {
+    grid-template-columns: 38px minmax(160px, 1.15fr) minmax(0, 1.25fr) 230px;
+  }
+
+  .svp-micro-list {
+    display: none;
+  }
+}
+
+@media (max-width: 780px) {
+  .svp-hero {
+    flex-direction: column;
+    padding-bottom: 2.5rem;
+  }
+
+  .svp-hero-aside {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .svp-hero-meta {
+    text-align: left;
+  }
+
+  .svp-row-main {
+    grid-template-columns: 32px 1fr;
+    padding: 1.4rem 1.25rem;
+  }
+
+  .svp-micro-list {
+    display: flex;
+    grid-column: 2;
+  }
+
+  .svp-copy,
+  .svp-media {
+    grid-column: 2;
+  }
+
+  .svp-expand-bar {
+    margin: 0 1.25rem 1.25rem;
+  }
+}
+
+@media (max-width: 680px) {
+  .svp-nav {
+    grid-template-columns: auto 1fr;
+  }
+
+  .svp-nav-brand {
+    display: none;
+  }
+
+  .svp-nav-link--hide-sm {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svp-nav-home,
+  .svp-reticle,
+  .svp-expand,
+  .svp-enquire,
+  .svp-enquire-arrow,
+  .svp-btn-lime-surface {
+    transition: none;
+  }
+}

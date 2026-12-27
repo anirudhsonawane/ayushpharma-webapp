@@ -121,9 +121,11 @@ export function LandingMenu({ navigation }: LandingMenuProps) {
                 const eventName =
                   item.href === "/about"
                     ? "ayush:open-about"
-                    : item.href === "/contact"
-                      ? "ayush:open-contact"
-                      : null;
+                    : item.href === "/services"
+                      ? "ayush:open-services"
+                      : item.href === "/contact"
+                        ? "ayush:open-contact"
+                        : null;
                 if (!eventName) return;
                 const req = new CustomEvent(eventName, {
                   cancelable: true,

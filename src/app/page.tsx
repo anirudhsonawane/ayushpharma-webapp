@@ -6,6 +6,7 @@ import TrustedClients from "../components/trustedClients/trustedClients";
 import Footer from "../components/footer/footer";
 import CustomCursor from "../components/custom-cursor/custom-cursor";
 import AboutUsPage from "../components/about-us/aboutUS-page/about-us-page";
+import ServicesPage from "../components/services/services-page/services-page";
 
 /* =========================================
    AYUSH PHARMA & ENGINEERING
@@ -61,9 +62,14 @@ export default function Home() {
       <CustomCursor />
 
       {/* ===================================
-          ABOUT US PAGE
+          FULL ABOUT US PAGE (/about)
       =================================== */}
       <AboutUsPage />
+
+      {/* ===================================
+          FULL SERVICES PAGE (/services)
+      =================================== */}
+      <ServicesPage />
     </>
   );
 }

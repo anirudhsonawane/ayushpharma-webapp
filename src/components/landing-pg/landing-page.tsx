@@ -36,7 +36,7 @@ const navigation = [
   },
   {
     label: "services",
-    href: "#services",
+    href: "/services",
   },
   {
     label: "our experts",
@@ -66,9 +66,11 @@ function handleRouteClick(
   const eventName =
     href === "/about"
       ? "ayush:open-about"
-      : href === "/contact"
-        ? "ayush:open-contact"
-        : null;
+      : href === "/services"
+        ? "ayush:open-services"
+        : href === "/contact"
+          ? "ayush:open-contact"
+          : null;
 
   if (!eventName) return;
 

@@ -32,6 +32,7 @@ const HOME_TITLE = "Ayush Pharma & Engineering";
 const ABOUT_TITLE = "About Us | Ayush Pharma & Engineering";
 
 export const ABOUT_NAVIGATION_EVENT = "ayush:open-about";
+const SERVICES_NAVIGATION_EVENT = "ayush:open-services";
 const CONTACT_NAVIGATION_EVENT = "ayush:open-contact";
 
 const MILESTONES = [
@@ -414,6 +415,21 @@ export default function AboutUsPage() {
     });
   }
 
+  function openServicesFromAbout() {
+    if (busyRef.current) return;
+
+    visibleRef.current = false;
+    setIsOpen(false);
+    setWebsiteInert(false);
+
+    window.dispatchEvent(
+      new CustomEvent(SERVICES_NAVIGATION_EVENT, {
+        cancelable: true,
+        detail: { inputMode: "pointer" },
+      }),
+    );
+  }
+
   function openContactFromAbout() {
     if (busyRef.current) return;
 
@@ -503,21 +519,13 @@ export default function AboutUsPage() {
               <span>ABOUT</span>
             </span>
 
-            <a
-              href="/#services"
+            <button
+              type="button"
               className="aup-nav-link aup-nav-link--hide-sm"
-              onClick={(event) => {
-                event.preventDefault();
-                transitionTo("home", true);
-                window.setTimeout(() => {
-                  document
-                    .getElementById("services")
-                    ?.scrollIntoView({ behavior: "smooth" });
-                }, 620);
-              }}
+              onClick={openServicesFromAbout}
             >
               SERVICES
-            </a>
+            </button>
 
             <button
               type="button"
