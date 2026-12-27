@@ -1,0 +1,26 @@
+{
+  "name": "Ayush Pharma & Engineering",
+  "short_name": "Ayush Pharma",
+  "description": "Airflow visualisation, aseptic process simulation, cleanroom validation, airflow testing, and GxP consultancy since 2012.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#071a3d",
+  "theme_color": "#071a3d",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/ap-favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
