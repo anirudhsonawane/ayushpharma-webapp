@@ -26,7 +26,6 @@ const HOME_TITLE = "Ayush Pharma & Engineering";
 const SERVICES_TITLE = "Services | Ayush Pharma & Engineering";
 
 export const SERVICES_NAVIGATION_EVENT = "ayush:open-services";
-const ABOUT_NAVIGATION_EVENT = "ayush:open-about";
 const CONTACT_NAVIGATION_EVENT = "ayush:open-contact";
 
 const SERVICE_ITEMS = [
@@ -275,41 +274,24 @@ export default function ServicesPage() {
         aria-label="Services at Ayush Pharma and Engineering"
         hidden={!isOpen}
       >
-        {/* Sticky Editorial Navbar */}
+        {/* Minimal Header (matches Contact Us page) */}
         <header className="svp-nav">
           <button
             type="button"
             className="svp-nav-home"
             onClick={() => transitionTo("home", true)}
           >
-            <span aria-hidden="true">←</span>
-            <span>HOME</span>
+            HOME
           </button>
 
           <span className="svp-nav-brand">AYUSH PHARMA &amp; ENGINEERING</span>
 
-          <nav className="svp-nav-links" aria-label="Services page navigation">
-            <button
-              type="button"
-              className="svp-nav-link svp-nav-link--hide-sm"
-              onClick={() => handoffTo(ABOUT_NAVIGATION_EVENT)}
-            >
-              ABOUT
-            </button>
-
+          <div className="svp-nav-end">
             <span className="svp-nav-active" aria-current="page">
               <span className="svp-nav-dot" aria-hidden="true" />
               <span>SERVICES</span>
             </span>
-
-            <button
-              type="button"
-              className="svp-nav-link"
-              onClick={() => handoffTo(CONTACT_NAVIGATION_EVENT)}
-            >
-              CONTACT
-            </button>
-          </nav>
+          </div>
         </header>
 
         {/* Monumental SERVICES Header */}

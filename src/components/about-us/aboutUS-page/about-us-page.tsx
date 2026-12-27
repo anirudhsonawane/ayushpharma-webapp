@@ -32,7 +32,6 @@ const HOME_TITLE = "Ayush Pharma & Engineering";
 const ABOUT_TITLE = "About Us | Ayush Pharma & Engineering";
 
 export const ABOUT_NAVIGATION_EVENT = "ayush:open-about";
-const SERVICES_NAVIGATION_EVENT = "ayush:open-services";
 const CONTACT_NAVIGATION_EVENT = "ayush:open-contact";
 
 const MILESTONES = [
@@ -415,21 +414,6 @@ export default function AboutUsPage() {
     });
   }
 
-  function openServicesFromAbout() {
-    if (busyRef.current) return;
-
-    visibleRef.current = false;
-    setIsOpen(false);
-    setWebsiteInert(false);
-
-    window.dispatchEvent(
-      new CustomEvent(SERVICES_NAVIGATION_EVENT, {
-        cancelable: true,
-        detail: { inputMode: "pointer" },
-      }),
-    );
-  }
-
   function openContactFromAbout() {
     if (busyRef.current) return;
 
@@ -500,41 +484,24 @@ export default function AboutUsPage() {
         aria-label="About Ayush Pharma and Engineering"
         hidden={!isOpen}
       >
-        {/* Sticky Editorial Nav */}
+        {/* Minimal Header (matches Contact Us page) */}
         <header className="aup-nav">
           <button
             type="button"
             className="aup-nav-home"
             onClick={() => transitionTo("home", true)}
           >
-            <span aria-hidden="true">←</span>
-            <span>HOME</span>
+            HOME
           </button>
 
           <span className="aup-nav-brand">AYUSH PHARMA &amp; ENGINEERING</span>
 
-          <nav className="aup-nav-links" aria-label="About page navigation">
+          <div className="aup-nav-end">
             <span className="aup-nav-active" aria-current="page">
               <span className="aup-nav-dot" aria-hidden="true" />
               <span>ABOUT</span>
             </span>
-
-            <button
-              type="button"
-              className="aup-nav-link aup-nav-link--hide-sm"
-              onClick={openServicesFromAbout}
-            >
-              SERVICES
-            </button>
-
-            <button
-              type="button"
-              className="aup-nav-link"
-              onClick={openContactFromAbout}
-            >
-              CONTACT
-            </button>
-          </nav>
+          </div>
         </header>
 
         {/* Hero Band */}
