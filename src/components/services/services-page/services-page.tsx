@@ -164,6 +164,14 @@ export default function ServicesPage() {
       setWebsiteInert(wantOpen);
       document.title = targetTitle;
 
+      if (wantOpen) {
+        window.dispatchEvent(
+          new CustomEvent("ayush:route-exchange", {
+            detail: { active: "services" },
+          }),
+        );
+      }
+
       if (pushHistory) {
         window.history.pushState(
           { ...(window.history.state ?? {}), __ayushServices: wantOpen },
@@ -214,10 +222,8 @@ export default function ServicesPage() {
   function handoffTo(eventName: string) {
     if (busyRef.current) return;
 
-    visibleRef.current = false;
-    setIsOpen(false);
-    setWebsiteInert(false);
-
+    // Keep /services mounted behind the incoming curtain
+    // so the Home screen never flashes during the wipe.
     window.dispatchEvent(
       new CustomEvent(eventName, {
         cancelable: true,
@@ -254,12 +260,22 @@ export default function ServicesPage() {
       }
     };
 
+    const handleRouteExchange = (event: Event) => {
+      const custom = event as CustomEvent<{ active?: string }>;
+      if (custom.detail?.active !== "services" && visibleRef.current) {
+        visibleRef.current = false;
+        setIsOpen(false);
+      }
+    };
+
     window.addEventListener(SERVICES_NAVIGATION_EVENT, handleOpenEvent);
+    window.addEventListener("ayush:route-exchange", handleRouteExchange);
     window.addEventListener("popstate", handlePopState);
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
       window.removeEventListener(SERVICES_NAVIGATION_EVENT, handleOpenEvent);
+      window.removeEventListener("ayush:route-exchange", handleRouteExchange);
       window.removeEventListener("popstate", handlePopState);
       window.removeEventListener("keydown", handleKeyDown);
       timelineRef.current?.kill();

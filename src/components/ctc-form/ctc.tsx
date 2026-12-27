@@ -1012,6 +1012,14 @@ export default function ContactCTA() {
 
     document.title = contact ? CONTACT_TITLE : HOME_TITLE;
 
+    if (contact) {
+      window.dispatchEvent(
+        new CustomEvent("ayush:route-exchange", {
+          detail: { active: "contact" },
+        }),
+      );
+    }
+
     if (contact && panelRef.current) {
       panelRef.current.scrollTop = 0;
     }

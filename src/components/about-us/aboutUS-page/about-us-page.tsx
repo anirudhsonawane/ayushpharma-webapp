@@ -369,6 +369,14 @@ export default function AboutUsPage() {
       setWebsiteInert(wantOpen);
       document.title = targetTitle;
 
+      if (wantOpen) {
+        window.dispatchEvent(
+          new CustomEvent("ayush:route-exchange", {
+            detail: { active: "about" },
+          }),
+        );
+      }
+
       if (pushHistory) {
         window.history.pushState(
           { ...(window.history.state ?? {}), __ayushAbout: wantOpen },
@@ -415,11 +423,8 @@ export default function AboutUsPage() {
   function openServicesFromAbout() {
     if (busyRef.current) return;
 
-    // Close /about cleanly and hand off to /services curtain
-    visibleRef.current = false;
-    setIsOpen(false);
-    setWebsiteInert(false);
-
+    // Keep /about mounted behind the incoming /services curtain
+    // so the Home screen never flashes during the wipe.
     window.dispatchEvent(
       new CustomEvent(SERVICES_NAVIGATION_EVENT, {
         cancelable: true,
@@ -431,11 +436,8 @@ export default function AboutUsPage() {
   function openContactFromAbout() {
     if (busyRef.current) return;
 
-    // Close /about cleanly and hand off to existing Contact curtain
-    visibleRef.current = false;
-    setIsOpen(false);
-    setWebsiteInert(false);
-
+    // Keep /about mounted behind the incoming /contact curtain
+    // so the Home screen never flashes during the wipe.
     window.dispatchEvent(
       new CustomEvent(CONTACT_NAVIGATION_EVENT, {
         cancelable: true,
@@ -473,12 +475,22 @@ export default function AboutUsPage() {
       }
     };
 
+    const handleRouteExchange = (event: Event) => {
+      const custom = event as CustomEvent<{ active?: string }>;
+      if (custom.detail?.active !== "about" && visibleRef.current) {
+        visibleRef.current = false;
+        setIsOpen(false);
+      }
+    };
+
     window.addEventListener(ABOUT_NAVIGATION_EVENT, handleOpenEvent);
+    window.addEventListener("ayush:route-exchange", handleRouteExchange);
     window.addEventListener("popstate", handlePopState);
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
       window.removeEventListener(ABOUT_NAVIGATION_EVENT, handleOpenEvent);
+      window.removeEventListener("ayush:route-exchange", handleRouteExchange);
       window.removeEventListener("popstate", handlePopState);
       window.removeEventListener("keydown", handleKeyDown);
       timelineRef.current?.kill();

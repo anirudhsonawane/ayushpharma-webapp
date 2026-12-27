@@ -187,6 +187,14 @@ export default function ExpertsPage() {
       setWebsiteInert(wantOpen);
       document.title = targetTitle;
 
+      if (wantOpen) {
+        window.dispatchEvent(
+          new CustomEvent("ayush:route-exchange", {
+            detail: { active: "experts" },
+          }),
+        );
+      }
+
       if (pushHistory) {
         window.history.pushState(
           { ...(window.history.state ?? {}), __ayushExperts: wantOpen },
@@ -233,10 +241,8 @@ export default function ExpertsPage() {
   function handoffTo(eventName: string) {
     if (busyRef.current) return;
 
-    visibleRef.current = false;
-    setIsOpen(false);
-    setWebsiteInert(false);
-
+    // Keep /experts mounted behind the incoming curtain
+    // so the Home screen never flashes during the wipe.
     window.dispatchEvent(
       new CustomEvent(eventName, {
         cancelable: true,
@@ -273,12 +279,22 @@ export default function ExpertsPage() {
       }
     };
 
+    const handleRouteExchange = (event: Event) => {
+      const custom = event as CustomEvent<{ active?: string }>;
+      if (custom.detail?.active !== "experts" && visibleRef.current) {
+        visibleRef.current = false;
+        setIsOpen(false);
+      }
+    };
+
     window.addEventListener(EXPERTS_NAVIGATION_EVENT, handleOpenEvent);
+    window.addEventListener("ayush:route-exchange", handleRouteExchange);
     window.addEventListener("popstate", handlePopState);
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
       window.removeEventListener(EXPERTS_NAVIGATION_EVENT, handleOpenEvent);
+      window.removeEventListener("ayush:route-exchange", handleRouteExchange);
       window.removeEventListener("popstate", handlePopState);
       window.removeEventListener("keydown", handleKeyDown);
       timelineRef.current?.kill();
