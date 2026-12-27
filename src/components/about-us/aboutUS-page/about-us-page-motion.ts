@@ -9,7 +9,6 @@ gsap.registerPlugin(ScrollTrigger);
 
    ABOUT US PAGE — GPU SCROLL CHOREOGRAPHY
    - Scrubbed Word-by-Word Ink Fill (.aup-ink-band)
-   - Top Reading Progress Bar (.aup-progress-bar)
    - Hero Staggered Entrance
    - Story & Stat Card Reveals
    - Layered Founder Polaroid Counter-Parallax
@@ -44,15 +43,11 @@ export function useAboutUsPageMotion(
     let raf2 = 0;
     let ctx: gsap.Context | null = null;
 
-    // Wait two paint frames so hidden->visible geometry settles accurately
     raf1 = requestAnimationFrame(() => {
       raf2 = requestAnimationFrame(() => {
         if (disposed || !page.isConnected) return;
 
         ctx = gsap.context(() => {
-          /* ---------------------------------
-             02. HERO ENTRANCE (ON OPEN)
-          --------------------------------- */
           const heroTargets = page.querySelectorAll(
             ".aup-wordmark, .aup-hero-grid .aup-eyebrow, .aup-headline",
           );
@@ -71,9 +66,6 @@ export function useAboutUsPageMotion(
             );
           }
 
-          /* ---------------------------------
-             03. SCRUBBED WORD-BY-WORD INK FILL
-          --------------------------------- */
           const inkSection = page.querySelector<HTMLElement>(".aup-ink-band");
           const inkWords = page.querySelectorAll<HTMLElement>(".aup-ink-word");
           if (inkSection && inkWords.length) {
@@ -95,9 +87,6 @@ export function useAboutUsPageMotion(
             );
           }
 
-          /* ---------------------------------
-             04. STORY PARAGRAPHS + STATS
-          --------------------------------- */
           const copyItems = page.querySelectorAll(".aup-copy > p");
           if (copyItems.length) {
             gsap.from(copyItems, {
@@ -135,9 +124,6 @@ export function useAboutUsPageMotion(
             });
           }
 
-          /* ---------------------------------
-             05. LAYERED POLAROID PARALLAX
-          --------------------------------- */
           const backingPaper = page.querySelector<HTMLElement>(
             ".aup-portrait-paper",
           );
@@ -199,9 +185,6 @@ export function useAboutUsPageMotion(
             });
           }
 
-          /* ---------------------------------
-             06. MILESTONE TIMELINE (2012-2026)
-          --------------------------------- */
           const milestones = page.querySelectorAll(".aup-milestone");
           if (milestones.length) {
             gsap.from(milestones, {
@@ -220,9 +203,6 @@ export function useAboutUsPageMotion(
             });
           }
 
-          /* ---------------------------------
-             07. PILLARS & COMPLIANCE CHIPS
-          --------------------------------- */
           const pillars = page.querySelectorAll(".aup-pillar");
           if (pillars.length) {
             gsap.from(pillars, {
@@ -260,9 +240,6 @@ export function useAboutUsPageMotion(
             });
           }
 
-          /* ---------------------------------
-             08. BOTTOM CTA BAND
-          --------------------------------- */
           const ctaBand = page.querySelector(".aup-cta-band");
           if (ctaBand) {
             gsap.from(ctaBand.children, {

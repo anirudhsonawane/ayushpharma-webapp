@@ -314,44 +314,6 @@ function useMonumentalTypography(page: HTMLElement | null, active: boolean) {
 }
 
 /* =========================================
-   TRANSITION BRAND HEADER
-
-   The AP logo remains exclusive to
-   the route transition curtain.
-========================================= */
-
-function TransitionBrand() {
-  return (
-    <div className="ctc-curtain-header" aria-hidden="true">
-      <div className="ctc-curtain-brand">
-        <img
-          src="/assets/brand/ap-white.png"
-          alt=""
-          className="ctc-curtain-logo"
-          draggable={false}
-        />
-
-        <span className="ctc-curtain-brand-divider" />
-
-        <div className="ctc-curtain-wordmark">
-          <span className="ctc-curtain-brand-name">Ayush</span>
-
-          <span className="ctc-curtain-brand-subtitle">
-            Pharma &amp; Engineering
-          </span>
-        </div>
-      </div>
-
-      <div className="ctc-curtain-status">
-        <span className="ctc-curtain-status-dot" />
-
-        <span>TRANSITION</span>
-      </div>
-    </div>
-  );
-}
-
-/* =========================================
    TRANSITION DESTINATION WORD
 ========================================= */
 
@@ -1821,8 +1783,6 @@ export default function ContactCTA() {
             tabIndex={-1}
             aria-label="Page transition"
           >
-            <TransitionBrand />
-
             <div className="ctc-transition-content">
               <div className="ctc-transition-mask">
                 <TransitionWord destination="contact" text="CONTACT" />

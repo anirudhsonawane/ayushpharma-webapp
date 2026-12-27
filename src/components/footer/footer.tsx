@@ -15,8 +15,10 @@ import "./footerStyle.css";
 const EMAIL = "info@ayushpharmaeng.com";
 
 const CONTACT_ROUTE = "/contact";
+const ABOUT_ROUTE = "/about";
 
 const CONTACT_NAVIGATION_EVENT = "ayush:open-contact";
+const ABOUT_NAVIGATION_EVENT = "ayush:open-about";
 
 const PHONES = [
   {
@@ -40,7 +42,7 @@ const NAVIGATION = [
   },
   {
     label: "About",
-    href: "#about",
+    href: ABOUT_ROUTE,
   },
   {
     label: "Services",
@@ -57,10 +59,13 @@ const NAVIGATION = [
 ];
 
 /* =========================================
-   SHARED CONTACT PAGE TRANSITION
+   SHARED PAGE TRANSITION DISPATCHER
 ========================================= */
 
-function handleContactNavigation(event: MouseEvent<HTMLAnchorElement>) {
+function dispatchRouteEvent(
+  event: MouseEvent<HTMLAnchorElement>,
+  eventName: string,
+) {
   if (
     event.defaultPrevented ||
     event.button !== 0 ||
@@ -72,25 +77,25 @@ function handleContactNavigation(event: MouseEvent<HTMLAnchorElement>) {
     return;
   }
 
-  const request = new CustomEvent(
-    CONTACT_NAVIGATION_EVENT,
-
-    {
-      cancelable: true,
-
-      detail: {
-        trigger: event.currentTarget,
-
-        inputMode: event.detail === 0 ? "keyboard" : "pointer",
-      },
+  const request = new CustomEvent(eventName, {
+    cancelable: true,
+    detail: {
+      trigger: event.currentTarget,
+      inputMode: event.detail === 0 ? "keyboard" : "pointer",
     },
-  );
+  });
 
-  const shouldNavigateNormally = window.dispatchEvent(request);
-
-  if (!shouldNavigateNormally) {
+  if (!window.dispatchEvent(request)) {
     event.preventDefault();
   }
+}
+
+function handleContactNavigation(event: MouseEvent<HTMLAnchorElement>) {
+  dispatchRouteEvent(event, CONTACT_NAVIGATION_EVENT);
+}
+
+function handleAboutNavigation(event: MouseEvent<HTMLAnchorElement>) {
+  dispatchRouteEvent(event, ABOUT_NAVIGATION_EVENT);
 }
 
 /* =========================================
@@ -230,7 +235,9 @@ export default function Footer() {
                 onClick={
                   item.href === CONTACT_ROUTE
                     ? handleContactNavigation
-                    : undefined
+                    : item.href === ABOUT_ROUTE
+                      ? handleAboutNavigation
+                      : undefined
                 }
               >
                 {item.label}

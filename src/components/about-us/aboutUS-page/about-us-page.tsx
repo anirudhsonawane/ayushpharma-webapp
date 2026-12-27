@@ -174,7 +174,6 @@ export default function AboutUsPage() {
   function openContactFromAbout() {
     if (busyRef.current) return;
 
-    // Close /about cleanly and hand off to existing Contact curtain
     visibleRef.current = false;
     setIsOpen(false);
     setWebsiteInert(false);
@@ -187,7 +186,6 @@ export default function AboutUsPage() {
     );
   }
 
-  // Initial direct /about load & popstate sync
   useEffect(() => {
     if (isAboutRoute()) {
       setWebsiteInert(true);
@@ -241,7 +239,6 @@ export default function AboutUsPage() {
         aria-label="About Ayush Pharma and Engineering"
         hidden={!isOpen}
       >
-        {/* Sticky Editorial Nav */}
         <header className="aup-nav">
           <button
             type="button"
@@ -286,7 +283,6 @@ export default function AboutUsPage() {
           </nav>
         </header>
 
-        {/* Hero Band */}
         <div className="aup-hero">
           <h1
             ref={headingRef}
@@ -308,7 +304,6 @@ export default function AboutUsPage() {
           </div>
         </div>
 
-        {/* Scrubbed Word-by-Word Ink Fill Statement */}
         <section className="aup-ink-band" aria-label="Our commitment">
           <p className="aup-eyebrow">(OUR COMMITMENT)</p>
           <p className="aup-ink-statement">
@@ -320,7 +315,6 @@ export default function AboutUsPage() {
           </p>
         </section>
 
-        {/* Story & Layered Founder Portrait */}
         <div className="aup-story">
           <div className="aup-copy">
             <p className="aup-copy-lead">Precision is more than a process.</p>
@@ -395,7 +389,6 @@ export default function AboutUsPage() {
           </figure>
         </div>
 
-        {/* Milestone Timeline */}
         <section
           className="aup-section aup-section--alt"
           aria-labelledby="aup-journey-title"
@@ -420,7 +413,6 @@ export default function AboutUsPage() {
           </div>
         </section>
 
-        {/* Pillars & Standards */}
         <section className="aup-section" aria-labelledby="aup-standards-title">
           <div className="aup-section-head">
             <div>
@@ -463,7 +455,6 @@ export default function AboutUsPage() {
           </div>
         </section>
 
-        {/* Bottom CTA Band */}
         <div className="aup-cta-band">
           <div>
             <p className="aup-cta-eyebrow">Next Step</p>
@@ -493,34 +484,12 @@ export default function AboutUsPage() {
         </div>
       </section>
 
-      {/* Option 1 — Editorial Curtain Overlay */}
       <div
         ref={curtainRef}
         className="aup-transition"
         data-destination="about"
         aria-hidden="true"
       >
-        <div className="aup-curtain-header">
-          <div className="aup-curtain-brand">
-            <img
-              src="/assets/brand/ap-white.svg"
-              alt=""
-              className="aup-curtain-logo"
-              draggable={false}
-            />
-            <span className="aup-curtain-divider" />
-            <div className="aup-curtain-wordmark">
-              <span className="aup-curtain-name">Ayush</span>
-              <span className="aup-curtain-sub">Pharma &amp; Engineering</span>
-            </div>
-          </div>
-
-          <div className="aup-curtain-status">
-            <span className="aup-curtain-dot" />
-            <span>TRANSITION</span>
-          </div>
-        </div>
-
         <div className="aup-transition-mask">
           <span className="aup-transition-word" data-about-word="about">
             ABOUT
