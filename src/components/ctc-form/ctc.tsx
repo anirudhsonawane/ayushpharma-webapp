@@ -406,6 +406,8 @@ export default function ContactCTA() {
 
   const followRafRef = useRef<number | null>(null);
 
+  const submittingRef = useRef(false);
+
   const [isOpen, setIsOpen] = useState(isContactRoute);
 
   const [pageElement, setPageElement] = useState<HTMLElement | null>(null);
@@ -415,6 +417,10 @@ export default function ContactCTA() {
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
 
   const [privacyOpen, setPrivacyOpen] = useState(false);
+
+  const [websiteField, setWebsiteField] = useState("");
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [status, setStatus] = useState("");
 
@@ -799,6 +805,7 @@ export default function ContactCTA() {
     if (clearForm) {
       setMessage("");
       setAcceptedPrivacy(false);
+      setWebsiteField("");
       setStatus("");
     }
   }
@@ -1353,16 +1360,19 @@ export default function ContactCTA() {
      LETTER SUBMISSION
 
      Validates message, email and privacy.
-     Plays tilt → launch → thank-you stage.
-
-     Next step: wire real message delivery
-     (e.g. Vercel /api/contact endpoint).
+     Delivers via Vercel /api/contact (Resend).
+     Plays tilt → launch → thank-you stage
+     only after the server confirms delivery.
   ======================================= */
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (sendStageRef.current !== "idle" || introReplayActiveRef.current) {
+    if (
+      sendStageRef.current !== "idle" ||
+      introReplayActiveRef.current ||
+      submittingRef.current
+    ) {
       return;
     }
 
@@ -1376,19 +1386,46 @@ export default function ContactCTA() {
       return;
     }
 
-    startSendAnimation();
+    submittingRef.current = true;
+    setIsSubmitting(true);
+    setStatus("Sending your message…");
 
-    /*
-     * Mailto is temporarily paused so the OS email client
-     * doesn't steal focus during the send animation preview.
-     * In the next step, replace this with your backend delivery call.
-     */
-    // const subject = "Project enquiry — Ayush Pharma & Engineering";
-    // const body = ["Dear Ayush Pharma & Engineering,", "", enquiry].join("\n");
-    // window.location.href =
-    //   `mailto:${CONTACT_EMAIL}` +
-    //   `?subject=${encodeURIComponent(subject)}` +
-    //   `&body=${encodeURIComponent(body)}`;
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          message: enquiry,
+          acceptedPrivacy,
+          website: websiteField,
+        }),
+      });
+
+      const payload = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+
+      if (!response.ok || !payload.ok) {
+        setStatus(
+          payload.error ||
+            `Could not send right now. Please email ${CONTACT_EMAIL} directly.`,
+        );
+        return;
+      }
+
+      setStatus("");
+      startSendAnimation();
+    } catch {
+      setStatus(
+        `Network error — please try again or email ${CONTACT_EMAIL} directly.`,
+      );
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -1544,6 +1581,25 @@ export default function ContactCTA() {
                     noValidate
                   >
                     <div className="ctc-letter-content">
+                      {/* Honeypot anti-spam field (hidden from real users) */}
+                      <input
+                        type="text"
+                        name="website"
+                        value={websiteField}
+                        onChange={(event) => setWebsiteField(event.target.value)}
+                        tabIndex={-1}
+                        autoComplete="off"
+                        aria-hidden="true"
+                        style={{
+                          position: "absolute",
+                          left: "-9999px",
+                          width: "1px",
+                          height: "1px",
+                          opacity: 0,
+                          pointerEvents: "none",
+                        }}
+                      />
+
                       <h2
                         ref={headingRef}
                         tabIndex={-1}
@@ -1657,17 +1713,20 @@ export default function ContactCTA() {
                           id="ctc-privacy-notice"
                           hidden={!privacyOpen}
                         >
-                          Your enquiry opens in your email application. Review
-                          the information before sending it to Ayush Pharma
-                          &amp; Engineering. Please avoid including confidential
-                          or sensitive information.
+                          Your enquiry is sent securely to Ayush Pharma &amp;
+                          Engineering solely to respond to your request. Please
+                          avoid including confidential or sensitive information.
                         </div>
                       </div>
 
                       {/* SEND EMAIL */}
 
-                      <button type="submit" className="ctc-letter-submit">
-                        <span>SEND EMAIL</span>
+                      <button
+                        type="submit"
+                        className="ctc-letter-submit"
+                        disabled={isSubmitting}
+                      >
+                        <span>{isSubmitting ? "SENDING…" : "SEND EMAIL"}</span>
                       </button>
                     </div>
 
