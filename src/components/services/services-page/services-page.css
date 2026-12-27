@@ -93,9 +93,7 @@ html:has(.svp-transition[data-active="true"]) {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
-  transition:
-    opacity 0.25s ease,
-    transform 0.25s ease;
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
 .svp-nav-home:hover {
@@ -166,8 +164,7 @@ html:has(.svp-transition[data-active="true"]) {
   justify-content: space-between;
   align-items: flex-start;
   gap: 2rem;
-  padding: clamp(2rem, 4.5vw, 4.25rem) clamp(1.25rem, 4.4vw, 4rem)
-    clamp(3rem, 6.5vw, 6rem);
+  padding: clamp(2rem, 4.5vw, 4.25rem) clamp(1.25rem, 4.4vw, 4rem) clamp(3rem, 6.5vw, 6rem);
   background: var(--svp-bg);
 }
 
@@ -195,15 +192,18 @@ html:has(.svp-transition[data-active="true"]) {
   padding-top: 0.6rem;
 }
 
-.svp-reticle {
+.svp-plus {
   width: 22px;
   height: 22px;
   color: var(--svp-muted);
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.25s ease;
 }
 
-.svp-hero:hover .svp-reticle {
+.svp-hero:hover .svp-plus {
   transform: rotate(90deg);
+  color: var(--svp-venice);
 }
 
 .svp-hero-meta {
@@ -268,8 +268,7 @@ html:has(.svp-transition[data-active="true"]) {
     clamp(210px, 22vw, 330px);
   gap: 1rem clamp(1.1rem, 2.4vw, 2.25rem);
   align-items: start;
-  padding: clamp(1.35rem, 2.5vw, 2rem) 0 clamp(1.35rem, 2.5vw, 2rem)
-    clamp(1.25rem, 4.4vw, 4rem);
+  padding: clamp(1.35rem, 2.5vw, 2rem) 0 clamp(1.35rem, 2.5vw, 2rem) clamp(1.25rem, 4.4vw, 4rem);
   border: 0;
   background: transparent;
   text-align: left;
@@ -465,12 +464,7 @@ html:has(.svp-transition[data-active="true"]) {
   gap: 1.75rem;
   padding: clamp(3.5rem, 6vw, 5.25rem) clamp(1.25rem, 4.4vw, 4rem);
   background:
-    radial-gradient(
-      ellipse at 100% 100%,
-      rgba(115, 217, 194, 0.55) 0%,
-      rgba(22, 166, 182, 0.45) 28%,
-      transparent 62%
-    ),
+    radial-gradient(ellipse at 100% 100%, rgba(115, 217, 194, 0.55) 0%, rgba(22, 166, 182, 0.45) 28%, transparent 62%),
     linear-gradient(135deg, #071a3d 0%, #0b5497 58%, #174ea6 100%);
   color: var(--svp-white);
 }
@@ -589,12 +583,7 @@ html:has(.svp-transition[data-active="true"]) {
   justify-content: flex-end;
   padding: clamp(1.5rem, 3.5vw, 2.75rem) clamp(1.25rem, 4.4vw, 4rem);
   background:
-    radial-gradient(
-      ellipse at 100% 100%,
-      rgba(115, 217, 194, 0.68) 0%,
-      rgba(22, 166, 182, 0.68) 20%,
-      transparent 60%
-    ),
+    radial-gradient(ellipse at 100% 100%, rgba(115, 217, 194, 0.68) 0%, rgba(22, 166, 182, 0.68) 20%, transparent 60%),
     linear-gradient(135deg, #071a3d 0%, #0b5497 52%, #174ea6 100%);
   color: #ffffff;
   opacity: 0;
@@ -629,10 +618,8 @@ html:has(.svp-transition[data-active="true"]) {
   will-change: transform;
 }
 
-.svp-transition[data-destination="services"]
-  .svp-transition-word[data-services-word="services"],
-.svp-transition[data-destination="home"]
-  .svp-transition-word[data-services-word="home"] {
+.svp-transition[data-destination="services"] .svp-transition-word[data-services-word="services"],
+.svp-transition[data-destination="home"] .svp-transition-word[data-services-word="home"] {
   display: block;
 }
 
@@ -703,7 +690,7 @@ html:has(.svp-transition[data-active="true"]) {
 
 @media (prefers-reduced-motion: reduce) {
   .svp-nav-home,
-  .svp-reticle,
+  .svp-plus,
   .svp-expand,
   .svp-enquire,
   .svp-enquire-arrow,

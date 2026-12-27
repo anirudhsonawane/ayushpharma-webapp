@@ -639,8 +639,17 @@ export function LandingPage() {
             ORIGINAL SCROLL INDICATOR
         ================================= */}
 
-        <a className="landing-editorial-scroll" href="#about">
-          (Scroll for more)
+        <a
+          className="landing-editorial-scroll"
+          href="#about"
+          aria-label="Scroll for more"
+        >
+          <span className="scroll-cue-viewport" aria-hidden="true">
+            <span className="scroll-cue-track">
+              <span className="scroll-cue-row">(Scroll for more)</span>
+              <span className="scroll-cue-row">(Scroll for more)</span>
+            </span>
+          </span>
         </a>
 
         {/* =================================

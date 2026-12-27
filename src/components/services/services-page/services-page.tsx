@@ -325,22 +325,15 @@ export default function ServicesPage() {
 
           <div className="svp-hero-aside">
             <svg
-              className="svp-reticle"
+              className="svp-plus"
               viewBox="0 0 24 24"
               fill="none"
               aria-hidden="true"
             >
-              <circle
-                cx="12"
-                cy="12"
-                r="5"
-                stroke="currentColor"
-                strokeWidth="1.2"
-              />
               <path
-                d="M12 2v5M12 17v5M2 12h5M17 12h5"
+                d="M12 4v16M4 12h16"
                 stroke="currentColor"
-                strokeWidth="1.2"
+                strokeWidth="1.25"
                 strokeLinecap="round"
               />
             </svg>
