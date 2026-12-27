@@ -1053,6 +1053,12 @@ export default function ContactCTA() {
           detail: { active: "contact" },
         }),
       );
+    } else if (!isOtherOverlayRoute()) {
+      window.dispatchEvent(
+        new CustomEvent("ayush:route-exchange", {
+          detail: { active: "home" },
+        }),
+      );
     }
 
     if (contact && panelRef.current) {
@@ -1199,18 +1205,11 @@ export default function ContactCTA() {
     }
 
     const state = getHistoryState();
-
-    if (state[HISTORY_KEY] === SESSION_ID) {
-      historyPendingRef.current = true;
-
-      window.history.back();
-
-      return;
-    }
-
     delete state[HISTORY_KEY];
 
-    window.history.replaceState(state, "", HOME_ROUTE);
+    // Always return to Home ("/") with the Ocean Blue curtain transition,
+    // even when /contact was opened from /about, /services, or /experts.
+    window.history.pushState(state, "", HOME_ROUTE);
 
     syncRoute();
   }
