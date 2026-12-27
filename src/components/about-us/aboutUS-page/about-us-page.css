@@ -565,6 +565,17 @@ html:has(.aup-transition[data-active="true"]) {
   transform: translateY(-1px);
 }
 
+.aup-hww-pill-arrow {
+  width: 11px;
+  height: 11px;
+  flex: 0 0 auto;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aup-hww-pill:hover .aup-hww-pill-arrow {
+  transform: translate(1.5px, -1.5px);
+}
+
 .aup-hww-pill:focus-visible {
   outline: 2px solid var(--aup-venice);
   outline-offset: 3px;
@@ -1579,6 +1590,7 @@ html:has(.aup-transition[data-active="true"]) {
 @media (prefers-reduced-motion: reduce) {
   .aup-nav-home,
   .aup-hww-pill,
+  .aup-hww-pill-arrow,
   .aup-hww-arrow,
   .aup-hww-track,
   .aup-hww-card,

@@ -705,7 +705,20 @@ export default function AboutUsPage() {
                 className="aup-hww-pill"
               >
                 <span>ISO Certificate</span>
-                <span aria-hidden="true">↗</span>
+                <svg
+                  className="aup-hww-pill-arrow"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M2.5 9.5 9.5 2.5M4.5 2.5h5v5"
+                    stroke="currentColor"
+                    strokeWidth="1.35"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </a>
 
               <div className="aup-hww-rail-bottom">
