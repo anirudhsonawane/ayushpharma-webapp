@@ -896,14 +896,6 @@ export default function AboutUsPage() {
           <div className="aup-cta-actions">
             <button
               type="button"
-              className="aup-btn-ghost"
-              onClick={() => transitionTo("home", true)}
-            >
-              ← Back Home
-            </button>
-
-            <button
-              type="button"
               className="aup-btn-lime"
               onClick={openContactFromAbout}
             >

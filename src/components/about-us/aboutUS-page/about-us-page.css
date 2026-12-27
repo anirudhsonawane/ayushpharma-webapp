@@ -1337,22 +1337,6 @@ html:has(.aup-transition[data-active="true"]) {
   gap: 0.85rem;
 }
 
-.aup-btn-ghost {
-  padding: 0.85rem 1.4rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: transparent;
-  color: var(--aup-white);
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.aup-btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
 .aup-btn-lime {
   display: inline-flex;
   align-items: center;
@@ -1607,7 +1591,6 @@ html:has(.aup-transition[data-active="true"]) {
   .aup-hww-card-tag,
   .aup-hww-toggle,
   .aup-hww-segment,
-  .aup-btn-ghost,
   .aup-btn-lime {
     transition: none;
   }
