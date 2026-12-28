@@ -896,12 +896,13 @@ html:has(.aup-transition[data-active="true"]) .aup-kinetic-symbol {
   width: 100%;
   transform: translate3d(0, 0, 0);
   transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 
 /* Flat editorial card — exact 1/N viewport column width, zero shadow, zero jump */
 .aup-hww-card {
   position: relative;
+  isolation: isolate;
+  contain: layout style paint;
   flex: 0 0 calc((100% - (var(--hww-cols) - 1) * var(--hww-gap)) / var(--hww-cols));
   min-width: 0;
   height: 446px;
@@ -928,14 +929,6 @@ html:has(.aup-transition[data-active="true"]) .aup-kinetic-symbol {
   .aup-hww-card:hover .aup-hww-toggle {
     background: #dbe5f0;
     color: var(--aup-navy);
-  }
-
-  .aup-hww-card:hover .aup-hww-cube--1 {
-    translate: 6px -6px;
-  }
-
-  .aup-hww-card:hover .aup-hww-cube--2 {
-    translate: -5px 4px;
   }
 }
 
