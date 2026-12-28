@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
 import type { MouseEvent } from "react";
 
@@ -48,7 +48,6 @@ const PROFILE_CLIENTS = [
   "Milan Labs",
   "Samrudh Pharma",
   "Getwell Pharma",
-  "Cleanstep Pharma",
   "Wockhardt Hospitals",
   "ESIC",
 ];
@@ -130,19 +129,11 @@ export default function TrustedClients() {
 
   const pausedRef = useRef(false);
 
-  const [paused, setPaused] = useState(false);
-
   useTrustedClientsMotion(
     sectionRef,
 
     pausedRef,
   );
-
-  const togglePlayback = () => {
-    pausedRef.current = !pausedRef.current;
-
-    setPaused(pausedRef.current);
-  };
 
   return (
     <section
@@ -241,33 +232,6 @@ export default function TrustedClients() {
             )}
           </div>
         </div>
-
-        {/* MINIMAL PLAYBACK CONTROL */}
-
-        <button
-          type="button"
-          className="ape-clients-playback"
-          onClick={togglePlayback}
-          aria-pressed={paused}
-          aria-label="Pause automatic logo rotation"
-          aria-controls="ape-clients-logo-viewport"
-        >
-          {paused ? (
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M5 3L13 8L5 13Z" fill="currentColor" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path
-                d="M5 3V13M11 3V13"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          )}
-        </button>
       </div>
 
       {/* =================================
