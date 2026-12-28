@@ -877,7 +877,7 @@ html:has(.aup-transition[data-active="true"]) .aup-kinetic-symbol {
   width: 100%;
   overflow-x: clip;
   overflow-y: visible;
-  padding: 0.35rem 0;
+  padding: 0.6rem 0;
   overscroll-behavior-x: contain;
   touch-action: pan-y;
 }
@@ -891,7 +891,7 @@ html:has(.aup-transition[data-active="true"]) .aup-kinetic-symbol {
 .aup-hww-track {
   position: relative;
   display: flex;
-  align-items: stretch;
+  align-items: flex-start;
   gap: var(--hww-gap);
   width: 100%;
   transform: translate3d(0, 0, 0);
@@ -915,15 +915,22 @@ html:has(.aup-transition[data-active="true"]) .aup-kinetic-symbol {
   gap: 1rem;
   cursor: pointer;
   overflow: hidden;
+  isolation: isolate;
+  contain: layout style paint;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transition:
-    border-color 0.32s ease,
-    background-color 0.32s ease,
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    border-color 0.28s ease,
+    background-color 0.28s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.aup-hww-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(11, 84, 151, 0.38);
+@media (hover: hover) and (pointer: fine) {
+  .aup-hww-card:hover {
+    transform: translate3d(0, -4px, 0);
+    border-color: rgba(11, 84, 151, 0.45);
+  }
 }
 
 .aup-hww-card:focus-visible {
