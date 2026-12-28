@@ -1,3 +1,4 @@
+
 /* ===== landingMenu.css ===== */
 
 /* =========================================
@@ -531,6 +532,7 @@
     animation: none !important;
   }
 }
+
 
 /* ===== landing-pg.css ===== */
 
@@ -2473,7 +2475,7 @@ html.is-loading.is-live-preview .landing-page {
 /* =========================================
    EXPERIENCE LINE
 
-   Built on 12+ years of experience,
+   Built on 18+ years of experience,
 ========================================= */
 
 .landing-page .landing-description-experience {
@@ -2792,6 +2794,7 @@ html.is-loading.is-live-preview .landing-page {
     --experience-plus-size: 20px;
   }
 }
+
 
 /* ===== landing-scroll.css ===== */
 
@@ -3383,6 +3386,7 @@ html:not(.is-loading)
     transition: none !important;
   }
 }
+
 
 /* ===== landing-hero.css ===== */
 
@@ -4066,6 +4070,7 @@ html.is-loading .landing-page {
     transition: none;
   }
 }
+
 
 /* ===== ctc-button.css ===== */
 

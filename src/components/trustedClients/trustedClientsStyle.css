@@ -236,9 +236,9 @@
 
   place-items: center;
 
-  flex: 0 0 max(12.6vw, 140px);
+  flex: 0 0 max(13.8vw, 182px);
 
-  width: max(12.6vw, 140px);
+  width: max(13.8vw, 182px);
 
   min-height: clamp(110px, 15vh, 220px);
 
@@ -308,7 +308,7 @@
 
   white-space: normal;
 
-  word-break: break-word;
+  overflow-wrap: normal;
 }
 
 /* =========================================

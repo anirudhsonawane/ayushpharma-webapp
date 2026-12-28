@@ -22,7 +22,7 @@ const SERVICES: Service[] = [
   {
     id: "01",
     title: ["Airflow", "Visualisation"],
-    image: "/assets/images/services/airflow-visualisation.jpg",
+    image: "/assets/images/services/airflow-visualisation.webp",
     alt: "Airflow visualisation in a pharmaceutical cleanroom",
     details: [
       "Multi-angle videography (smoke study)",
@@ -34,7 +34,7 @@ const SERVICES: Service[] = [
   {
     id: "02",
     title: ["Aseptic Process", "Simulation"],
-    image: "/assets/images/services/aseptic-process.jpg",
+    image: "/assets/images/services/aseptic-process.webp",
     alt: "Pharmaceutical aseptic manufacturing equipment",
     details: [
       "Media fill multi-angle capture",
@@ -46,7 +46,7 @@ const SERVICES: Service[] = [
   {
     id: "03",
     title: ["Pure Steam &", "Gas Sampling"],
-    image: "/assets/images/services/airflow-testing.jpg",
+    image: "/assets/images/services/airflow-testing.webp",
     alt: "Pure steam and compressed gas testing equipment",
     details: [
       "Pure steam quality testing",
@@ -58,7 +58,7 @@ const SERVICES: Service[] = [
   {
     id: "04",
     title: ["HVAC & Thermal", "Validation"],
-    image: "/assets/images/services/cleanroom-validation.jpg",
+    image: "/assets/images/services/cleanroom-validation.webp",
     alt: "Pharmaceutical cleanroom HVAC and thermal validation environment",
     details: [
       "Autoclave, DHS, Tunnel & Lyophilizer",
@@ -70,7 +70,7 @@ const SERVICES: Service[] = [
   {
     id: "05",
     title: ["CSV, PLC &", "Consultancy"],
-    image: "/assets/images/services/technical-consultancy.jpg",
+    image: "/assets/images/services/technical-consultancy.webp",
     alt: "Technical specialists reviewing pharmaceutical CSV and GxP documentation",
     details: [
       "Computer System & PLC Validation",
