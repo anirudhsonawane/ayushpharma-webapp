@@ -384,12 +384,7 @@ export default function ExpertsPage() {
                   <span className="exp-name-line">Anand</span>
                 </span>
                 <span className="exp-name-mask">
-                  <span className="exp-name-line">
-                    <span>Sonawane</span>
-                    <span className="exp-name-sup" aria-label="Established 2012">
-                      ’12
-                    </span>
-                  </span>
+                  <span className="exp-name-line">Sonawane</span>
                 </span>
               </h1>
 
