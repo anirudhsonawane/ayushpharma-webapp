@@ -14,11 +14,11 @@ import "./about-us.css";
 const COMPANY_PARAGRAPHS = [
   "Precision is more than a process.",
 
-  "Established in 2012, Ayush Pharma & Engineering brings technical expertise and a quality-driven approach to pharmaceutical validation, documentation and engineering.",
+  "Established in 2012, Ayush Pharma & Engineering is an ISO 9001:2015 certified organization specializing in Commissioning, Qualification & Validation (CQV) and GxP compliance services.",
 
-  "We specialize in airflow visualization, cleanroom validation and technical services, helping pharmaceutical organizations maintain reliable and compliant environments.",
+  "Led by Anand Sonawane with over 18 years of combined team experience, we deliver airflow visualization with multi-angle videography, aseptic process simulation, pure steam testing, CSV, thermal mapping, HVAC validation, and gas sampling.",
 
-  "Led by Anand Sonawane, our approach is built on experience, consistency, dedication and a commitment to our clients.",
+  "Serving pharmaceutical facilities across Maharashtra, Telangana, Madhya Pradesh, Gujarat, and partner sites nationwide — with dedicated support during regulatory audits.",
 
   "Because in pharmaceutical engineering, every detail matters.",
 ];

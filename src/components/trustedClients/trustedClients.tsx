@@ -34,12 +34,30 @@ const clients = Object.entries(artwork)
     logo,
   }));
 
+const PROFILE_CLIENTS = [
+  "Wockhardt",
+  "Lupin",
+  "Intas Pharmaceuticals",
+  "Gufic Biosciences",
+  "Amneal Oncology",
+  "Shilpa Biologicals",
+  "Shilpa Medicare",
+  "Aspiro Pharma",
+  "Penam Biosciences",
+  "Naprod Life Sciences",
+  "Milan Laboratories",
+  "Samrudh Pharmaceuticals",
+  "Getwell Pharma",
+  "Cleanstep Pharma",
+  "Wockhardt Hospitals",
+  "ESIC",
+];
+
 const isPreview = clients.length === 0;
 
 const items = isPreview
-  ? Array.from({ length: 9 }, (_, index) => ({
-      name: `Logo ${String(index + 1).padStart(2, "0")}`,
-
+  ? PROFILE_CLIENTS.map((name) => ({
+      name,
       logo: "",
     }))
   : clients;
@@ -167,7 +185,7 @@ export default function TrustedClients() {
         </h2>
 
         <p className="ape-clients-label">
-          {isPreview ? "Client logo preview — artwork pending" : "Our clients"}
+          Trusted by leading pharmaceutical organizations
         </p>
       </header>
 
@@ -183,9 +201,7 @@ export default function TrustedClients() {
           className="ape-clients-viewport"
           id="ape-clients-logo-viewport"
           role="region"
-          aria-label={
-            isPreview ? "Placeholder client logos" : "Our client logos"
-          }
+          aria-label="Our pharmaceutical clients"
           tabIndex={0}
         >
           <div className="ape-clients-track">

@@ -286,21 +286,29 @@
 .ape-clients-placeholder {
   display: block;
 
-  color: #858585;
+  padding: 0 14px;
 
-  font-family: Arial, sans-serif;
+  color: #2c3542;
 
-  font-size: clamp(11px, 0.85vw, 18px);
+  font-family: Arial, Helvetica, sans-serif;
 
-  font-weight: 500;
+  font-size: clamp(11px, 0.85vw, 15px);
 
-  line-height: 1;
+  font-weight: 600;
 
-  letter-spacing: 0.12em;
+  line-height: 1.15;
+
+  letter-spacing: 0.08em;
+
+  text-align: center;
 
   text-transform: uppercase;
 
-  white-space: nowrap;
+  max-width: 100%;
+
+  white-space: normal;
+
+  word-break: break-word;
 }
 
 /* =========================================

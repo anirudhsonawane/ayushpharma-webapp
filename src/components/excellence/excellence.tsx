@@ -14,13 +14,13 @@ import "./excellence.css";
 const STATISTICS = [
   {
     id: "experience",
-    label: "Years of experience",
-    value: "12+",
+    label: "Years combined experience",
+    value: "18+",
   },
   {
     id: "disciplines",
-    label: "Core service disciplines",
-    value: "05",
+    label: "Validation services",
+    value: "07",
   },
   {
     id: "established",
@@ -164,7 +164,7 @@ function ExcellenceIntroduction() {
 
       <div className="ape-excellence-right">
         <p className="ape-excellence-description">
-          <RevealWords text="Supporting pharmaceutical organizations through technical excellence, reliability and a commitment to quality." />
+          <RevealWords text="ISO 9001:2015 certified CQV and validation support aligned with EU GMP Annex 1, WHO GMP, PIC/S and FDA guidelines." />
         </p>
       </div>
     </header>

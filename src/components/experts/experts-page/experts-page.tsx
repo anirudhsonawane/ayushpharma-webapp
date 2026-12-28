@@ -32,24 +32,24 @@ const CONTACT_NAVIGATION_EVENT = "ayush:open-contact";
 
 const DISCIPLINES = [
   "Airflow Visualisation",
-  "Aseptic Process Support",
-  "Cleanroom Validation",
-  "Technical Consultancy",
+  "Aseptic Process (Media Fill)",
+  "Pure Steam & Gas Sampling",
+  "CSV, PLC, Thermal & HVAC",
 ] as const;
 
 const SELECTED_DISCIPLINES = [
   {
     id: "01",
     title: "Airflow Visualisation",
-    tag: "Smoke Studies",
+    tag: "EU GMP Annex 1",
     image: "/assets/images/services/airflow-visualisation.webp",
     alt: "Airflow visualisation smoke study in a pharmaceutical cleanroom",
     featured: true,
   },
   {
     id: "02",
-    title: "Cleanroom Validation",
-    tag: "HEPA & Particles",
+    title: "HVAC & Thermal Validation",
+    tag: "EN 285 · ASHRAE",
     image: "/assets/images/services/cleanroom-validation.webp",
     alt: "Pharmaceutical cleanroom validation environment",
     featured: true,
@@ -57,25 +57,25 @@ const SELECTED_DISCIPLINES = [
   {
     id: "03",
     title: "Aseptic Process",
-    tag: "Media Fill",
+    tag: "Media Fill · FDA",
     image: "/assets/images/services/aseptic-process.webp",
     alt: "Pharmaceutical aseptic manufacturing line simulation",
     featured: false,
   },
   {
     id: "04",
-    title: "Airflow Testing",
-    tag: "Velocity & Volume",
+    title: "Pure Steam & Gas Sampling",
+    tag: "HTM 2010 · ISO 8573",
     image: "/assets/images/services/airflow-testing.webp",
-    alt: "Airflow velocity and testing measurement equipment",
+    alt: "Airflow, pure steam and gas testing instrumentation",
     featured: false,
   },
   {
     id: "05",
-    title: "Consultancy",
-    tag: "GxP Documentation",
+    title: "CSV & PLC Validation",
+    tag: "21 CFR Part 11",
     image: "/assets/images/services/technical-consultancy.webp",
-    alt: "Technical specialists reviewing pharmaceutical GxP documentation",
+    alt: "Technical specialists reviewing pharmaceutical CSV and GxP documentation",
     featured: false,
   },
 ] as const;
@@ -85,25 +85,25 @@ const FIELD_CAPABILITIES = [
     id: "01",
     role: "Founder & Principal Review",
     scope:
-      "Anand Sonawane oversees technical strategy, critical smoke study methodology, client consultation, and final sign-off across regulated plant sites.",
+      "Anand Uttam Sonawane leads Ayush Pharma & Engineering with over 18 years of combined team experience across validation strategy, critical smoke studies, and regulatory audit support.",
   },
   {
     id: "02",
-    role: "Airflow Visualisation Engineers",
+    role: "Airflow & Media Fill Crew",
     scope:
-      "Dedicated field crew executing dynamic and static smoke studies across RABS, isolators, LAF benches, and Grade A filling zones with HD capture.",
+      "Specialists executing dynamic/static smoke studies and aseptic process simulations using professional multi-angle videography and on-site review.",
   },
   {
     id: "03",
-    role: "Cleanroom Validation Specialists",
+    role: "CQV, HVAC & Thermal Engineers",
     scope:
-      "Hands-on testing teams running HEPA integrity scans, velocity uniformity, differential pressure cascades, and non-viable particle count assessments.",
+      "Hands-on teams executing HVAC validation, Autoclave/DHS/Tunnel/Lyophilizer thermal mapping, pure steam testing, and compressed air / N2 sampling.",
   },
   {
     id: "04",
-    role: "GxP Documentation & QA Support",
+    role: "CSV, QMS & Audit Support",
     scope:
-      "Structured protocol authoring, timestamped video observation logs, and inspection-ready dossier compilation prepared for smooth regulatory audits.",
+      "21 CFR Part 11 / EU GMP Annex 11 validation, complete raw & final documentation handover, and ongoing support during regulatory inspections.",
   },
 ] as const;
 
@@ -365,9 +365,10 @@ export default function ExpertsPage() {
             <p className="exp-label">(Intro)</p>
 
             <p className="exp-intro-copy">
-              Founder and principal validation engineer in Maharashtra, India.
-              Leading airflow visualisation, cleanroom qualification, and
-              audit-ready GxP documentation since 2012.
+              Founder of Ayush Pharma &amp; Engineering (ISO 9001:2015
+              certified). Over 18 years of combined experience in CQV, airflow
+              visualisation, and GxP compliance across Maharashtra, Telangana,
+              Madhya Pradesh, and Gujarat.
             </p>
           </div>
 
@@ -439,10 +440,10 @@ export default function ExpertsPage() {
 
           <div className="exp-about-content">
             <p className="exp-statement">
-              Twelve+ years inside regulated cleanrooms taught us that
-              compliance is a set of decisions teams can repeat. Every smoke
-              study, qualification, and protocol carries direct senior review
-              and <span className="exp-statement-accent">precision.</span>
+              Over 18 years of combined experience taught us that compliance is
+              a set of decisions teams can repeat. Every smoke study, CQV
+              protocol, and audit response carries direct senior review and{" "}
+              <span className="exp-statement-accent">precision.</span>
             </p>
 
             <button

@@ -39,22 +39,22 @@ const MILESTONES = [
   {
     year: "2012",
     title: "Founded in Maharashtra",
-    body: "Started Ayush Pharma & Engineering with a focused mission: dependable airflow visualisation and technical validation support.",
+    body: "Established Ayush Pharma & Engineering to deliver dependable validation, documentation, and training with a clear focus on patient safety.",
   },
   {
     year: "2016",
-    title: "Cleanroom Expansion",
-    body: "Expanded field capabilities to cover HEPA filter integrity, velocity, differential pressure, and particle count qualification.",
+    title: "Multi-State CQV Growth",
+    body: "Expanded field execution across Maharashtra, Telangana, Madhya Pradesh, and Gujarat covering HVAC, thermal, and cleanroom qualification.",
   },
   {
     year: "2020",
-    title: "Annex 1 Readiness",
-    body: "Adopted structured HD airflow visualization documentation and media fill intervention support for regulated sterile lines.",
+    title: "Annex 1 & Multi-Angle Video",
+    body: "Standardized EU GMP Annex 1 airflow visualisation studies and media fill reviews using professional multi-angle videography.",
   },
   {
     year: "2026",
-    title: "Trusted Validation Partner",
-    body: "Supporting pharmaceutical facilities across India with audit-ready GxP documentation, testing, and technical consultancy.",
+    title: "ISO 9001:2015 Certified Partner",
+    body: "Over 18 years of combined team experience partnering with 16+ leading pharmaceutical organizations on CQV, CSV, pure steam, and audit support.",
   },
 ];
 
@@ -62,51 +62,51 @@ const WORK_CARDS = [
   {
     id: "01",
     variant: "clarity",
-    graphicLabel: "Engineering\nCleanroom\nClarity",
-    body: "Structured cleanroom validation, HD airflow visualisation, and traceable documentation designed to keep sterile operations audit-ready from day one.",
-    detail: "HD smoke studies, Grade A–D airflow mapping & risk-based protocols.",
-    detailLabel: "Core Scope",
-    tag: "Core Focus",
+    graphicLabel: "Requirement\nUnderstanding",
+    body: "We engage closely with your QA and engineering teams to define scope, critical zones, and applicable regulatory guidelines from day one.",
+    detail: "EU GMP Annex 1, WHO GMP, PIC/S, FDA & ISO 14644-3 / -4 alignment.",
+    detailLabel: "Standards",
+    tag: "Step 01",
     icon: "shield",
   },
   {
     id: "02",
     variant: "precision",
-    graphicLabel: "First-Air\nPrecision",
-    body: "Clear verification of unidirectional airflow protecting critical product exposure zones at rest and in dynamic operation.",
-    detail: "Velocity uniformity, HEPA integrity, recovery tests & first-air checks.",
-    detailLabel: "Airflow Flow",
-    tag: "Airflow",
+    graphicLabel: "Multi-Angle\nVideography",
+    body: "High-clarity multi-angle camera capture documents airflow patterns and aseptic interventions as complete, defensible visual evidence.",
+    detail: "Smoke studies & media fill reviews captured from critical angles.",
+    detailLabel: "Visual Proof",
+    tag: "Step 02",
     icon: "wind",
   },
   {
     id: "03",
     variant: "audit",
-    graphicLabel: "Audit-Ready\nDocumentation",
-    body: "Traceable protocols, risk assessments, and structured video evidence compiled for smooth regulatory inspections.",
-    detail: "Timestamped video logs, observation summaries & sign-off packs.",
+    graphicLabel: "QMS Review\n& Handover",
+    body: "Internal quality checks review every observation, raw dataset, and final report to ensure full QMS accuracy before handover.",
+    detail: "Complete raw data, final reports, video logs & sign-off dossiers.",
     detailLabel: "Dossier Pack",
-    tag: "Compliance",
+    tag: "Step 03",
     icon: "doc",
   },
   {
     id: "04",
     variant: "execution",
-    graphicLabel: "Disciplined\nExecution",
-    body: "On-schedule field testing with calibrated instrumentation and minimal disruption to active manufacturing lines.",
-    detail: "Planned shutdown windows, traceable calibration & zero-rush execution.",
-    detailLabel: "Site Schedule",
-    tag: "Field Ops",
+    graphicLabel: "Timely\nExecution",
+    body: "Structured project planning and experienced site engineers deliver on-time execution without compromising quality or plant schedules.",
+    detail: "Maharashtra, Telangana, Madhya Pradesh, Gujarat & pan-India sites.",
+    detailLabel: "Coverage",
+    tag: "Step 04",
     icon: "clock",
   },
   {
     id: "05",
     variant: "integrity",
-    graphicLabel: "Engineering\nIntegrity",
-    body: "Led hands-on by Founder Anand Sonawane with transparent reporting and practical remediation guidance.",
-    detail: "Direct senior review, honest findings & actionable CAPA support.",
+    graphicLabel: "Audit Support\n& Beyond",
+    body: "Dedicated regulatory audit and inspection support continues even after project completion, backed by founder-led review.",
+    detail: "On-site & remote inspection assistance with Anand Sonawane’s oversight.",
     detailLabel: "Oversight",
-    tag: "Leadership",
+    tag: "Step 05",
     icon: "check",
   },
 ] as const;
@@ -197,7 +197,7 @@ function WorkCardIcon({ name }: { name: WorkIconName }) {
 }
 
 const INK_STATEMENT_WORDS =
-  "Precision is more than a process. Since 2012, we engineer inspection-ready cleanrooms and airflow clarity for India’s regulated pharmaceutical facilities.".split(
+  "An ISO 9001:2015 certified partner since 2012, delivering Commissioning, Qualification, Validation (CQV), and audit-ready GxP compliance for regulated pharmaceutical facilities.".split(
     " ",
   );
 
@@ -595,32 +595,34 @@ export default function AboutUsPage() {
 
             <p>
               Established in 2012 in Chhatrapati Sambhaji Nagar, Maharashtra,
-              Ayush Pharma &amp; Engineering brings technical expertise and a
-              quality-driven approach to pharmaceutical validation,
-              documentation, and engineering.
+              Ayush Pharma &amp; Engineering is an ISO 9001:2015 certified
+              organization specializing in Commissioning, Qualification &amp;
+              Validation (CQV) and GxP compliance services.
             </p>
 
             <p>
-              We specialize in airflow visualisation, aseptic process
-              simulation, cleanroom validation, airflow testing, and technical
-              consultancy — helping pharmaceutical organizations maintain
-              reliable, inspection-ready environments.
+              Following EU GMP Annex 1, WHO GMP, PIC/S, FDA, ISO 14644, EN 285,
+              HTM 2010, and 21 CFR Part 11 guidelines, we deliver airflow
+              visualisation with multi-angle videography, aseptic process
+              simulation, pure steam quality testing, CSV &amp; PLC validation,
+              thermal mapping, HVAC validation, and compressed gas sampling.
             </p>
 
             <p>
-              Led by Founder Anand Sonawane, our approach is built on field
-              experience, consistency, dedication, and accountability on every
-              site.
+              Led by Founder Mr. Anand Sonawane alongside our qualified team
+              with over 18 years of combined experience, we serve facilities
+              across Maharashtra, Telangana, Madhya Pradesh, Gujarat, and
+              partner sites nationwide — with dedicated support during audits.
             </p>
 
             <div className="aup-stats" aria-label="Company highlights">
               <div className="aup-stat-card">
-                <span className="aup-stat-value">12+</span>
-                <span className="aup-stat-label">Years of experience</span>
+                <span className="aup-stat-value">18+</span>
+                <span className="aup-stat-label">Years combined experience</span>
               </div>
               <div className="aup-stat-card">
-                <span className="aup-stat-value">05</span>
-                <span className="aup-stat-label">Core disciplines</span>
+                <span className="aup-stat-value">07</span>
+                <span className="aup-stat-label">Validation services</span>
               </div>
               <div className="aup-stat-card">
                 <span className="aup-stat-value">2012</span>
