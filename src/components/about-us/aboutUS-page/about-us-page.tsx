@@ -37,24 +37,24 @@ const CONTACT_NAVIGATION_EVENT = "ayush:open-contact";
 
 const MILESTONES = [
   {
+    year: "ORIGIN",
+    title: "Started as Anirudh Digital Studio",
+    body: "Our journey began delivering dedicated technical, documentation, and videography services under the name Anirudh Digital Studio — building the precision and trust that still guide us today.",
+  },
+  {
     year: "2012",
-    title: "Founded in Maharashtra",
-    body: "Established Ayush Pharma & Engineering to deliver dependable validation, documentation, and training with a clear focus on patient safety.",
+    title: "Launched Ayush Pharma & Engineering",
+    body: "Launched a focused pharmaceutical validation and engineering organization specializing in airflow visualisation, aseptic process simulation, CQV, and GxP compliance.",
   },
   {
-    year: "2016",
-    title: "Multi-State CQV Growth",
-    body: "Expanded field execution across Maharashtra, Telangana, Madhya Pradesh, and Gujarat covering HVAC, thermal, and cleanroom qualification.",
-  },
-  {
-    year: "2020",
-    title: "Annex 1 & Multi-Angle Video",
-    body: "Standardized EU GMP Annex 1 airflow visualisation studies and media fill reviews using professional multi-angle videography.",
-  },
-  {
-    year: "2026",
+    year: "TODAY",
     title: "ISO 9001:2015 Certified Partner",
-    body: "Over 18 years of combined team experience partnering with 16+ leading pharmaceutical organizations on CQV, CSV, pure steam, and audit support.",
+    body: "With over 18 years of combined team experience, we serve leading pharmaceutical organizations across Maharashtra, Telangana, Madhya Pradesh, and Gujarat.",
+  },
+  {
+    year: "FORWARD",
+    title: "Still Moving Forward",
+    body: "Continuing to grow our multi-angle videography, CSV & PLC validation, thermal mapping, pure steam testing, and dedicated audit support for the future of pharma.",
   },
 ];
 
