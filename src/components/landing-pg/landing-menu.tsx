@@ -12,18 +12,6 @@ type LandingMenuProps = {
   navigation: NavigationItem[];
 };
 
-const ROUTE_DESCRIPTIONS: Record<string, string> = {
-  "/": "Return to the main landing experience with our Ocean Blue hero, services overview, and trusted clients.",
-  "/about":
-    "Our journey from Anirudh Digital Studio to ISO 9001:2015 certified CQV & GxP compliance partner since 2012.",
-  "/services":
-    "All 7 validation services: Airflow Visualisation, Media Fill, Pure Steam, CSV/PLC, Thermal Mapping, HVAC & Gas Sampling.",
-  "/experts":
-    "Meet Founder Anand Uttam Sonawane and our specialist field validation engineering team.",
-  "/contact":
-    "Start a project enquiry, request a quote, or call our engineering team directly.",
-};
-
 function easeInOutCubic(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
@@ -43,9 +31,15 @@ function buildTopWavePath(progress: number) {
   return `M0 0 L100 0 L100 ${edgeY.toFixed(2)} Q50 ${ctrlY.toFixed(2)} 0 ${edgeY.toFixed(2)} Z`;
 }
 
+function formatShortLabel(item: NavigationItem) {
+  const lower = item.label.trim().toLowerCase();
+  if (lower === "contact us") return "contact";
+  if (lower === "our experts") return "experts";
+  return lower;
+}
+
 export function LandingMenu({ navigation }: LandingMenuProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [hoveredItem, setHoveredItem] = useState<NavigationItem | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -64,7 +58,7 @@ export function LandingMenu({ navigation }: LandingMenuProps) {
     const hasHome = navigation.some(
       (n) => n.href === "/" || n.href === "#home" || n.label.toLowerCase() === "home",
     );
-    return hasHome ? navigation : [{ label: "Home", href: "#home" }, ...navigation];
+    return hasHome ? navigation : [{ label: "home", href: "#home" }, ...navigation];
   }, [navigation]);
 
   const cancelCharAnimations = () => {
@@ -77,7 +71,7 @@ export function LandingMenu({ navigation }: LandingMenuProps) {
     if (!list) return;
     list.querySelectorAll<HTMLElement>(".ape-svg-char").forEach((ch) => {
       ch.style.transition = "";
-      ch.style.transform = "translateY(118%) rotate(6deg)";
+      ch.style.transform = "translateY(118%) rotate(5deg)";
     });
   };
 
@@ -89,11 +83,11 @@ export function LandingMenu({ navigation }: LandingMenuProps) {
     const rows = Array.from(list.querySelectorAll<HTMLElement>(".ape-svg-menu-link"));
     rows.forEach((row, rowIdx) => {
       const chars = Array.from(row.querySelectorAll<HTMLElement>(".ape-svg-char"));
-      const start = performance.now() + rowIdx * 60;
-      const duration = 800;
+      const start = performance.now() + rowIdx * 55;
+      const duration = 780;
 
       chars.forEach((ch, ci) => {
-        const delay = ci * 20;
+        const delay = ci * 18;
         const tick = (now: number) => {
           if (!isOpenRef.current) return;
           const raw = (now - (start + delay)) / duration;
@@ -104,7 +98,7 @@ export function LandingMenu({ navigation }: LandingMenuProps) {
           const t = Math.min(1, raw);
           const e = easeElasticOut(t);
           const y = (1 - e) * 118;
-          const rot = (1 - Math.min(1, raw * 1.4)) * 6;
+          const rot = (1 - Math.min(1, raw * 1.4)) * 5;
           ch.style.transform = `translateY(${y.toFixed(2)}%) rotate(${rot.toFixed(2)}deg)`;
           if (t < 1) {
             charRafsRef.current.push(requestAnimationFrame(tick));
@@ -127,7 +121,6 @@ export function LandingMenu({ navigation }: LandingMenuProps) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     isOpenRef.current = true;
     setMenuOpen(true);
-    setHoveredItem(null);
     document.body.style.overflow = "hidden";
 
     root.classList.add("is-mounted", "is-open");
@@ -274,12 +267,6 @@ export function LandingMenu({ navigation }: LandingMenuProps) {
     };
   }, []);
 
-  const activeTitle = hoveredItem?.label ?? "Ayush Pharma & Engineering";
-  const activeDesc =
-    (hoveredItem &&
-      ROUTE_DESCRIPTIONS[hoveredItem.href === "#home" ? "/" : hoveredItem.href]) ??
-    "Hover any link to preview the section, or click to navigate cleanly across our site.";
-
   return (
     <div className={`ape-menu ${menuOpen ? "is-open" : ""}`}>
       {/* Existing Navbar Trigger Button (kept identical for GSAP navbar pill) */}
@@ -322,26 +309,19 @@ export function LandingMenu({ navigation }: LandingMenuProps) {
             />
           </svg>
 
-          <div className="ape-svg-ambient" aria-hidden="true" />
-
           <nav
             id="ape-menu-panel"
             className="ape-svg-menu-panel"
             aria-label="Fullscreen navigation"
           >
+            {/* Top Bar: bare wordmark left | bare CLOSE right */}
             <div className="ape-svg-menu-top">
               <a
                 href="#home"
                 className="ape-svg-menu-brand"
                 onClick={() => closeMenu(false)}
               >
-                <img
-                  src="/assets/brand/ap-white.png"
-                  alt=""
-                  className="ape-svg-menu-logo"
-                  draggable={false}
-                />
-                <span>Ayush Pharma &amp; Engineering</span>
+                Ayush
               </a>
 
               <button
@@ -351,108 +331,103 @@ export function LandingMenu({ navigation }: LandingMenuProps) {
                 onClick={() => closeMenu(true)}
                 aria-label="Close navigation menu"
               >
-                <span>CLOSE</span>
-                <span className="ape-svg-close-x" aria-hidden="true" />
+                CLOSE
               </button>
             </div>
 
-            <div className="ape-svg-menu-grid">
-              <div ref={listRef} className="ape-svg-menu-list">
-                {items.map((item, index) => (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    className="ape-svg-menu-link"
-                    onMouseEnter={() => setHoveredItem(item)}
-                    onFocus={() => setHoveredItem(item)}
-                    onClick={(event) => {
-                      const eventName =
-                        item.href === "/about"
-                          ? "ayush:open-about"
-                          : item.href === "/services"
-                            ? "ayush:open-services"
-                            : item.href === "/experts"
-                              ? "ayush:open-experts"
-                              : item.href === "/contact"
-                                ? "ayush:open-contact"
-                                : null;
-
-                      if (
-                        eventName &&
-                        !event.defaultPrevented &&
-                        event.button === 0 &&
-                        !event.metaKey &&
-                        !event.ctrlKey &&
-                        !event.shiftKey &&
-                        !event.altKey
-                      ) {
-                        const req = new CustomEvent(eventName, {
-                          cancelable: true,
-                          detail: {
-                            trigger: buttonRef.current ?? event.currentTarget,
-                            inputMode: event.detail === 0 ? "keyboard" : "pointer",
-                          },
-                        });
-                        if (!window.dispatchEvent(req)) {
-                          event.preventDefault();
-                        }
-                        // Close cleanly behind the incoming route curtain (no Home flash)
-                        const onExchange = () => {
-                          window.removeEventListener("ayush:route-exchange", onExchange);
-                          closeMenu(false, true);
-                        };
-                        window.addEventListener("ayush:route-exchange", onExchange);
-                        window.setTimeout(() => {
-                          window.removeEventListener("ayush:route-exchange", onExchange);
-                          if (isOpenRef.current) closeMenu(false, true);
-                        }, 1200);
-                        return;
-                      }
-
-                      closeMenu(false);
-                    }}
-                  >
-                    <span
-                      className="ape-svg-menu-idx"
-                      style={{
-                        transitionDelay: menuOpen ? `${index * 55 + 80}ms` : "0ms",
-                      }}
-                      aria-hidden="true"
-                    >
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-
-                    <span className="ape-svg-menu-label" aria-label={item.label}>
-                      {Array.from(item.label).map((ch, ci) => (
-                        <span key={`${ch}-${ci}`} className="ape-svg-char" aria-hidden="true">
-                          {ch === " " ? "\u00A0" : ch}
-                        </span>
-                      ))}
-                    </span>
-                  </a>
-                ))}
+            {/* Body: Contact bottom-left | Giant lowercase stack right */}
+            <div className="ape-svg-menu-body">
+              <div className="ape-svg-contact">
+                <p className="ape-svg-contact-label">GET IN TOUCH</p>
+                <a
+                  href="mailto:info@ayushpharmaeng.com"
+                  className="ape-svg-contact-primary"
+                >
+                  info@ayushpharmaeng.com
+                </a>
+                <a
+                  href="tel:+919370111116"
+                  className="ape-svg-contact-primary"
+                >
+                  +91 93701 11116
+                </a>
+                <address className="ape-svg-contact-address">
+                  Plot No. 407, Eknathnagar, Usmanpura
+                  <br />
+                  Chhatrapati Sambhaji Nagar, MH 431001
+                </address>
               </div>
 
-              <aside className="ape-svg-menu-aside">
-                <div>
-                  <p className="ape-svg-aside-eyebrow">Selected Section</p>
-                  <p className="ape-svg-aside-title">{activeTitle}</p>
-                  <p className="ape-svg-aside-copy">{activeDesc}</p>
-                </div>
+              <div ref={listRef} className="ape-svg-menu-list">
+                {items.map((item) => {
+                  const displayLabel = formatShortLabel(item);
+                  return (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      className="ape-svg-menu-link"
+                      onClick={(event) => {
+                        const eventName =
+                          item.href === "/about"
+                            ? "ayush:open-about"
+                            : item.href === "/services"
+                              ? "ayush:open-services"
+                              : item.href === "/experts"
+                                ? "ayush:open-experts"
+                                : item.href === "/contact"
+                                  ? "ayush:open-contact"
+                                  : null;
 
-                <div className="ape-svg-aside-contact">
-                  <strong style={{ color: "#ffffff" }}>Direct Contact</strong>
-                  <a href="tel:+919370111116">+91 93701 11116</a>
-                  <a href="tel:+919370222223">+91 93702 22223</a>
-                  <a href="mailto:info@ayushpharmaeng.com">info@ayushpharmaeng.com</a>
-                  <span>Chhatrapati Sambhaji Nagar, MH</span>
-                </div>
-              </aside>
-            </div>
+                        if (
+                          eventName &&
+                          !event.defaultPrevented &&
+                          event.button === 0 &&
+                          !event.metaKey &&
+                          !event.ctrlKey &&
+                          !event.shiftKey &&
+                          !event.altKey
+                        ) {
+                          const req = new CustomEvent(eventName, {
+                            cancelable: true,
+                            detail: {
+                              trigger: buttonRef.current ?? event.currentTarget,
+                              inputMode: event.detail === 0 ? "keyboard" : "pointer",
+                            },
+                          });
+                          if (!window.dispatchEvent(req)) {
+                            event.preventDefault();
+                          }
+                          // Close cleanly behind the incoming route curtain (no Home flash)
+                          const onExchange = () => {
+                            window.removeEventListener("ayush:route-exchange", onExchange);
+                            closeMenu(false, true);
+                          };
+                          window.addEventListener("ayush:route-exchange", onExchange);
+                          window.setTimeout(() => {
+                            window.removeEventListener("ayush:route-exchange", onExchange);
+                            if (isOpenRef.current) closeMenu(false, true);
+                          }, 1200);
+                          return;
+                        }
 
-            <div className="ape-svg-menu-footer">
-              <span>ISO 9001:2015 Certified · Since 2012</span>
-              <span>Ayush Pharma &amp; Engineering · 2026</span>
+                        closeMenu(false);
+                      }}
+                    >
+                      <span className="ape-svg-menu-label" aria-label={displayLabel}>
+                        {Array.from(displayLabel).map((ch, ci) => (
+                          <span
+                            key={`${ch}-${ci}`}
+                            className="ape-svg-char"
+                            aria-hidden="true"
+                          >
+                            {ch === " " ? "\u00A0" : ch}
+                          </span>
+                        ))}
+                      </span>
+                    </a>
+                  );
+                })}
+              </div>
             </div>
           </nav>
         </div>,
