@@ -323,9 +323,10 @@ export function LandingMenu({ navigation }: LandingMenuProps) {
               <a
                 href="#home"
                 className="ape-svg-menu-brand"
+                aria-label="Ayush Pharma and Engineering home"
                 onClick={() => closeMenu(false)}
               >
-                Ayush
+                <span className="ape-svg-menu-brand-mark" aria-hidden="true" />
               </a>
 
               <button

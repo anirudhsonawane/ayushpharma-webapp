@@ -82,14 +82,35 @@
 .ape-svg-menu-brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: #0b5497;
   text-decoration: none;
-  font-family: "Surgena", "Inter", "Helvetica Neue", Arial, sans-serif;
-  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
-  font-weight: 800;
-  letter-spacing: -0.045em;
   line-height: 1;
+}
+
+.ape-svg-menu-brand-mark {
+  display: block;
+  width: clamp(42px, 3.6vw, 52px);
+  aspect-ratio: 864 / 608;
+  background-color: #0b5497;
+  -webkit-mask-image: url("/assets/brand/ap-white.png");
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  mask-image: url("/assets/brand/ap-white.png");
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ape-svg-menu-brand:hover .ape-svg-menu-brand-mark {
+  opacity: 0.8;
+  transform: scale(1.03);
+}
+
+.ape-svg-menu-brand:focus-visible {
+  outline: 2px solid #0b5497;
+  outline-offset: 6px;
+  border-radius: 6px;
 }
 
 .ape-svg-menu-close {
