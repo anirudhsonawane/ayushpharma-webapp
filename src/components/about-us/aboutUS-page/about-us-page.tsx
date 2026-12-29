@@ -14,6 +14,7 @@ import {
   type AboutDestination,
 } from "./about-us-route-motion";
 import { useAboutUsPageMotion } from "./about-us-page-motion";
+import { applyRouteSeo } from "../../../utils/seo";
 
 import "./about-us-page.css";
 
@@ -365,13 +366,12 @@ export default function AboutUsPage() {
     if (visibleRef.current === wantOpen) return;
 
     const targetUrl = wantOpen ? ABOUT_ROUTE : HOME_ROUTE;
-    const targetTitle = wantOpen ? ABOUT_TITLE : HOME_TITLE;
 
     const applyState = () => {
       visibleRef.current = wantOpen;
       setIsOpen(wantOpen);
       setWebsiteInert(wantOpen);
-      document.title = targetTitle;
+      applyRouteSeo(wantOpen ? "about" : "home");
 
       if (wantOpen) {
         window.dispatchEvent(
@@ -454,7 +454,7 @@ export default function AboutUsPage() {
   useEffect(() => {
     if (isAboutRoute()) {
       setWebsiteInert(true);
-      document.title = ABOUT_TITLE;
+      applyRouteSeo("about");
     }
 
     const handleOpenEvent = (event: Event) => {

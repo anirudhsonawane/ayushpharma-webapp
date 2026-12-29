@@ -8,6 +8,7 @@ import {
   type ExpertsDestination,
 } from "./experts-route-motion";
 import { useExpertsPageMotion } from "./experts-page-motion";
+import { applyRouteSeo } from "../../../utils/seo";
 
 import "./experts-page.css";
 
@@ -183,13 +184,12 @@ export default function ExpertsPage() {
     if (visibleRef.current === wantOpen) return;
 
     const targetUrl = wantOpen ? EXPERTS_ROUTE : HOME_ROUTE;
-    const targetTitle = wantOpen ? EXPERTS_TITLE : HOME_TITLE;
 
     const applyState = () => {
       visibleRef.current = wantOpen;
       setIsOpen(wantOpen);
       setWebsiteInert(wantOpen);
-      document.title = targetTitle;
+      applyRouteSeo(wantOpen ? "experts" : "home");
 
       if (wantOpen) {
         window.dispatchEvent(
@@ -258,7 +258,7 @@ export default function ExpertsPage() {
   useEffect(() => {
     if (isExpertsRoute()) {
       setWebsiteInert(true);
-      document.title = EXPERTS_TITLE;
+      applyRouteSeo("experts");
     }
 
     const handleOpenEvent = (event: Event) => {

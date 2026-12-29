@@ -17,6 +17,7 @@ import {
   prefersRouteReducedMotion,
   type ContactDestination,
 } from "./ctc-route-motion";
+import { applyRouteSeo } from "../../utils/seo";
 
 import "./ctcStyle.css";
 import "./ctc-close-motion.css";
@@ -541,7 +542,7 @@ export default function ContactCTA() {
     window.history.replaceState(state, "", HOME_ROUTE);
 
     visibleRouteRef.current = false;
-    document.title = HOME_TITLE;
+    applyRouteSeo("home");
 
     /* Ensure any other overlay (/about, /services, /experts) closes cleanly */
     window.dispatchEvent(
@@ -1045,15 +1046,15 @@ export default function ContactCTA() {
       resetSendImmediately(!contact && wasSent);
     });
 
-    document.title = contact ? CONTACT_TITLE : HOME_TITLE;
-
     if (contact) {
+      applyRouteSeo("contact");
       window.dispatchEvent(
         new CustomEvent("ayush:route-exchange", {
           detail: { active: "contact" },
         }),
       );
     } else if (!isOtherOverlayRoute()) {
+      applyRouteSeo("home");
       window.dispatchEvent(
         new CustomEvent("ayush:route-exchange", {
           detail: { active: "home" },
@@ -1335,7 +1336,11 @@ export default function ContactCTA() {
 
     lockContactPage(!initialContact);
 
-    document.title = initialContact ? CONTACT_TITLE : HOME_TITLE;
+    if (initialContact) {
+      applyRouteSeo("contact");
+    } else if (!isOtherOverlayRoute()) {
+      applyRouteSeo("home");
+    }
 
     if (initialContact) {
       restoreRouteFocus(true);

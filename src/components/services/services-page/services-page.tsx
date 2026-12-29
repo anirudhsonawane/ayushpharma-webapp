@@ -8,6 +8,7 @@ import {
   type ServicesDestination,
 } from "./services-route-motion";
 import { useServicesPageMotion } from "./services-page-motion";
+import { applyRouteSeo } from "../../../utils/seo";
 
 import "./services-page.css";
 
@@ -188,13 +189,12 @@ export default function ServicesPage() {
     if (visibleRef.current === wantOpen) return;
 
     const targetUrl = wantOpen ? SERVICES_ROUTE : HOME_ROUTE;
-    const targetTitle = wantOpen ? SERVICES_TITLE : HOME_TITLE;
 
     const applyState = () => {
       visibleRef.current = wantOpen;
       setIsOpen(wantOpen);
       setWebsiteInert(wantOpen);
-      document.title = targetTitle;
+      applyRouteSeo(wantOpen ? "services" : "home");
 
       if (wantOpen) {
         window.dispatchEvent(
@@ -267,7 +267,7 @@ export default function ServicesPage() {
   useEffect(() => {
     if (isServicesRoute()) {
       setWebsiteInert(true);
-      document.title = SERVICES_TITLE;
+      applyRouteSeo("services");
     }
 
     const handleOpenEvent = (event: Event) => {
