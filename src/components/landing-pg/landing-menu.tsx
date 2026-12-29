@@ -87,6 +87,7 @@ export function LandingMenu({ navigation }: LandingMenuProps) {
       const duration = 780;
 
       chars.forEach((ch, ci) => {
+        ch.style.transition = "color 0.2s ease";
         const delay = ci * 18;
         const tick = (now: number) => {
           if (!isOpenRef.current) return;
@@ -103,7 +104,10 @@ export function LandingMenu({ navigation }: LandingMenuProps) {
           if (t < 1) {
             charRafsRef.current.push(requestAnimationFrame(tick));
           } else {
+            // Clear inline transform & transition so CSS resting state
+            // (is-content-in -> 0, 0deg) and :hover lift take over cleanly.
             ch.style.transform = "";
+            ch.style.transition = "";
           }
         };
         charRafsRef.current.push(requestAnimationFrame(tick));
