@@ -88,7 +88,7 @@
 
 .ape-svg-menu-brand-mark {
   display: block;
-  width: clamp(42px, 3.6vw, 52px);
+  width: clamp(64px, 5.8vw, 84px);
   aspect-ratio: 864 / 608;
   background-color: #0b5497;
   -webkit-mask-image: url("/assets/brand/ap-white.png");
