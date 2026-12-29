@@ -453,41 +453,9 @@ html:has(.aup-transition[data-active="true"]) .aup-kinetic-symbol {
 ========================================= */
 
 .aup-ink-band {
-  position: relative;
-  overflow: hidden;
-  padding: clamp(5rem, 10vw, 8.75rem) clamp(2rem, 5.2vw, 5.25rem);
-  border-bottom: 1px solid rgba(11, 84, 151, 0.1);
-  background:
-    radial-gradient(ellipse at 12% 20%, rgba(11, 84, 151, 0.22) 0%, transparent 48%),
-    radial-gradient(ellipse at 88% 84%, rgba(22, 166, 182, 0.26) 0%, transparent 50%),
-    radial-gradient(ellipse at 60% 8%, rgba(115, 217, 194, 0.28) 0%, transparent 44%),
-    #f2f6fb;
-}
-
-.aup-ink-band::before {
-  content: "";
-  position: absolute;
-  inset: clamp(1rem, 2.4vw, 2rem) clamp(0.85rem, 2.8vw, 2.5rem);
-  z-index: 0;
-  border-radius: clamp(20px, 2.4vw, 28px);
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.74) 0%,
-    rgba(255, 255, 255, 0.44) 100%
-  );
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    0 24px 54px -26px rgba(7, 26, 61, 0.22),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
-    inset 0 -1px 0 rgba(11, 84, 151, 0.08);
-  pointer-events: none;
-}
-
-.aup-ink-band > * {
-  position: relative;
-  z-index: 1;
+  padding: clamp(4.5rem, 10vw, 8.5rem) clamp(1.25rem, 4.4vw, 4rem);
+  border-bottom: 1px solid var(--aup-divider);
+  background: var(--aup-alt);
 }
 
 .aup-ink-statement {
@@ -668,41 +636,7 @@ html:has(.aup-transition[data-active="true"]) .aup-kinetic-symbol {
 }
 
 .aup-section--alt {
-  position: relative;
-  overflow: hidden;
-  padding: clamp(4.5rem, 7.5vw, 6.75rem) clamp(2rem, 5.2vw, 5.25rem);
-  border-bottom: 1px solid rgba(11, 84, 151, 0.1);
-  background:
-    radial-gradient(ellipse at 14% 18%, rgba(11, 84, 151, 0.2) 0%, transparent 48%),
-    radial-gradient(ellipse at 86% 86%, rgba(22, 166, 182, 0.24) 0%, transparent 50%),
-    radial-gradient(ellipse at 58% 6%, rgba(115, 217, 194, 0.25) 0%, transparent 44%),
-    #f2f6fb;
-}
-
-.aup-section--alt::before {
-  content: "";
-  position: absolute;
-  inset: clamp(1rem, 2.4vw, 2rem) clamp(0.85rem, 2.8vw, 2.5rem);
-  z-index: 0;
-  border-radius: clamp(20px, 2.4vw, 28px);
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.74) 0%,
-    rgba(255, 255, 255, 0.44) 100%
-  );
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    0 24px 54px -26px rgba(7, 26, 61, 0.22),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
-    inset 0 -1px 0 rgba(11, 84, 151, 0.08);
-  pointer-events: none;
-}
-
-.aup-section--alt > * {
-  position: relative;
-  z-index: 1;
+  background: var(--aup-alt);
 }
 
 .aup-section-head {
@@ -767,36 +701,9 @@ html:has(.aup-transition[data-active="true"]) .aup-kinetic-symbol {
 
 .aup-hww {
   position: relative;
-  isolation: isolate;
+  background: #f4f6f9;
   overflow-x: clip;
-  padding: clamp(4.5rem, 7.5vw, 6.75rem) clamp(2rem, 5.2vw, 5.25rem);
-  border-bottom: 1px solid rgba(11, 84, 151, 0.1);
-  background:
-    radial-gradient(ellipse at 10% 85%, rgba(11, 84, 151, 0.2) 0%, transparent 48%),
-    radial-gradient(ellipse at 90% 16%, rgba(22, 166, 182, 0.24) 0%, transparent 50%),
-    radial-gradient(ellipse at 52% 95%, rgba(115, 217, 194, 0.25) 0%, transparent 44%),
-    #f2f6fb;
-}
-
-.aup-hww::before {
-  content: "";
-  position: absolute;
-  inset: clamp(1rem, 2.4vw, 2rem) clamp(0.85rem, 2.8vw, 2.5rem);
-  z-index: 0;
-  border-radius: clamp(20px, 2.4vw, 28px);
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(255, 255, 255, 0.42) 100%
-  );
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    0 24px 54px -26px rgba(7, 26, 61, 0.22),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
-    inset 0 -1px 0 rgba(11, 84, 151, 0.08);
-  pointer-events: none;
+  padding-right: clamp(1.25rem, 4.4vw, 4rem);
 }
 
 .aup-hww-rings {
@@ -805,9 +712,9 @@ html:has(.aup-transition[data-active="true"]) .aup-kinetic-symbol {
   right: -24px;
   width: clamp(260px, 34vw, 440px);
   height: auto;
-  color: rgba(11, 84, 151, 0.2);
+  color: rgba(11, 84, 151, 0.14);
   pointer-events: none;
-  z-index: -1;
+  z-index: 0;
 }
 
 .aup-hww-head {
