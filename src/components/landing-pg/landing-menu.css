@@ -1,0 +1,379 @@
+/* =========================================
+   AYUSH PHARMA & ENGINEERING
+
+   FULLSCREEN SVG MORPHING MENU
+   Poppr / Codegrid-inspired dual-layer curved
+   SVG wipe + elastic character reveal
+========================================= */
+
+.ape-svg-menu-root {
+  position: fixed;
+  inset: 0;
+  z-index: 99980;
+  pointer-events: none;
+  visibility: hidden;
+  font-family: "Surgena", "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+
+.ape-svg-menu-root.is-mounted {
+  visibility: visible;
+}
+
+.ape-svg-menu-root.is-open {
+  pointer-events: auto;
+}
+
+/* Dual-layer morphing curved SVG wipe */
+.ape-svg-wipe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.ape-svg-wave-back {
+  fill: #0b5497;
+}
+
+.ape-svg-wave-front {
+  fill: #071a3d;
+}
+
+/* Subtle Ocean Blue glow inside the fullscreen surface */
+.ape-svg-ambient {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 92% 96%, rgba(115, 217, 194, 0.24) 0%, transparent 50%),
+    radial-gradient(ellipse at 8% 12%, rgba(22, 166, 182, 0.22) 0%, transparent 48%);
+  transition: opacity 0.45s ease;
+}
+
+.ape-svg-menu-root.is-content-in .ape-svg-ambient {
+  opacity: 1;
+}
+
+/* Fullscreen Nav Container */
+.ape-svg-menu-panel {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(20px, 3vw, 30px) clamp(20px, 4.4vw, 56px) clamp(20px, 3vw, 30px);
+  color: #ffffff;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.ape-svg-menu-root.is-visible .ape-svg-menu-panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Top Bar inside Overlay */
+.ape-svg-menu-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ape-svg-menu-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ape-svg-menu-logo {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.ape-svg-menu-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    color 0.24s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ape-svg-menu-close:hover,
+.ape-svg-menu-close:focus-visible {
+  background: #dfff40;
+  border-color: #dfff40;
+  color: #071a3d;
+  transform: scale(1.03);
+  outline: none;
+}
+
+.ape-svg-close-x {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.ape-svg-close-x::before,
+.ape-svg-close-x::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1.6px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.ape-svg-close-x::before {
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.ape-svg-close-x::after {
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+/* Main Split Grid */
+.ape-svg-menu-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.75fr);
+  gap: clamp(24px, 4vw, 60px);
+  align-items: center;
+  margin: auto 0;
+  padding: clamp(20px, 4vh, 40px) 0;
+}
+
+.ape-svg-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 0.8vw, 10px);
+}
+
+.ape-svg-menu-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: clamp(14px, 2vw, 26px);
+  padding: 4px 0;
+  width: fit-content;
+  color: #ffffff;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: opacity 0.26s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ape-svg-menu-list:hover .ape-svg-menu-link:not(:hover) {
+    opacity: 0.28;
+  }
+}
+
+.ape-svg-menu-idx {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.56);
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.42s ease,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.22s ease;
+}
+
+.ape-svg-menu-root.is-content-in .ape-svg-menu-idx {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ape-svg-menu-link:hover .ape-svg-menu-idx,
+.ape-svg-menu-link:focus-visible .ape-svg-menu-idx {
+  color: #dfff40;
+}
+
+.ape-svg-menu-label {
+  display: inline-flex;
+  overflow: hidden;
+  padding: 0.04em 0 0.08em;
+  font-family: "Soiren", "Surgena", "Inter", Arial, sans-serif;
+  font-size: clamp(2.15rem, 6vw, 5.15rem);
+  font-weight: 600;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.ape-svg-char {
+  display: inline-block;
+  transform: translateY(118%) rotate(6deg);
+  transition:
+    color 0.22s ease,
+    transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ape-svg-menu-link:hover .ape-svg-char,
+  .ape-svg-menu-link:focus-visible .ape-svg-char {
+    color: #dfff40;
+    transform: translateY(-6%) rotate(0deg);
+  }
+}
+
+.ape-svg-menu-link:focus-visible {
+  outline: 1px solid #dfff40;
+  outline-offset: 8px;
+  border-radius: 6px;
+}
+
+/* Right Preview / Direct Contact Column */
+.ape-svg-menu-aside {
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+  padding-left: clamp(20px, 3vw, 40px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.52s ease,
+    transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ape-svg-menu-root.is-content-in .ape-svg-menu-aside {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ape-svg-aside-eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #73d9c2;
+}
+
+.ape-svg-aside-title {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.ape-svg-aside-copy {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.68);
+  max-width: 34ch;
+}
+
+.ape-svg-aside-contact {
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.ape-svg-aside-contact a {
+  color: inherit;
+  text-decoration: none;
+  width: fit-content;
+  transition: color 0.2s ease;
+}
+
+.ape-svg-aside-contact a:hover {
+  color: #dfff40;
+}
+
+/* Bottom Footer Strip */
+.ape-svg-menu-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.6);
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.48s ease 0.12s,
+    transform 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+}
+
+.ape-svg-menu-root.is-content-in .ape-svg-menu-footer {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 820px) {
+  .ape-svg-menu-grid {
+    grid-template-columns: 1fr;
+    align-content: center;
+  }
+
+  .ape-svg-menu-aside {
+    display: none;
+  }
+
+  .ape-svg-menu-label {
+    font-size: clamp(2rem, 11vw, 3.35rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ape-svg-ambient,
+  .ape-svg-menu-panel,
+  .ape-svg-menu-idx,
+  .ape-svg-char,
+  .ape-svg-menu-aside,
+  .ape-svg-menu-footer,
+  .ape-svg-menu-close {
+    transition: none;
+  }
+}
